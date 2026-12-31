@@ -1,0 +1,61 @@
+/* The words of what is built inside physics that adds, in English: its Block, one wire on which currents meet, Larger than life and as an idea (places/meet/index.js).
+   They are a part of words/en/analog.js and of words/en/stories/analog.js. Strings only. */
+export default {
+  larger: {
+    name: 'How many can meet?',
+    lead: 'Let fewer meet, or more, and watch the beads.',
+    body: [
+      'Here is one wire. [[Every cream piece|piece]] at it is a number of the mind, and lets through a current as large as itself. All the currents run together into [[the same wire|wire]], and what comes out in front is their sum. The blue bar shows the end of it, seen close.',
+      'Then the door has to say how much that is. [[A bead|reads]] falls on the mark the door takes it for. Every bead is the same sum, read once more. [[The line|meant]] is where all of them should lie.',
+      'No number lets through exactly as much as it should. Each trembles, by itself. With {meets} on the wire a reading is off by {meetsOff}. Some of the trembling cancels, but not all, and so with four times as many on the wire a reading is off by twice as much. Against the whole sum that is less and less. Against one number it is more and more.',
+      'Why not let only a few meet? Because the door takes as much for a sum of four as for a sum of hundreds. {meets} share it now, and a number costs {meetsTakes} of what it costs with [[an adder of today|price]]. With four it would be {meetsDear}.',
+      'So one of the two always gives. A wire on which few numbers meet is dear. On a wire where many meet, one of them can be missing, and nothing tells you.'
+    ],
+    turn: 'Let 4 meet, click a number away, and look where the beads fall. Then do the same with 512.',
+    asks: ['And as an idea?', 'How does an adder do it?', 'How much of that can a mind bear?'],
+    keeps: 'Each sum: all its numbers are really added up, and every one trembles by itself. How the trembling grows, and what the door and an adder take.',
+    guess: 'That the numbers are whole ones from 1 to 9 and none takes away; in a real mind about half of them do. That the same comes in for all. How the wire branches. That the door’s marks reach to the largest sum there could be. And that these numbers tremble as those in another kind of memory do.'
+  },
+  idea: {
+    name: 'A sum laid end to end',
+    lead: 'Each piece trembles a little. Where does the last one end?',
+    body: [
+      'Take [[the numbers|piece]] off their wire and lay them end to end. Where the last one ends is the sum. That is all the wire does.',
+      'But each is a little longer or shorter every time, and pushes all that come after it. So the end is never twice in the same place, and [[the beads|reads]] fall beside [[the line|meant]].',
+      'With few pieces they fall within the length of one. With {meets} they are off by {meetsOff}. You can take a piece out then, and the beads fall where they fell before.',
+      '[[The marks|scale]] below belong to the door. There are always {meetsSteps} of them, from nothing to the largest sum. The longer the row can get, the further apart they stand.'
+    ],
+    turn: 'Find out with how many numbers on the wire you can still see that one is missing.',
+    asks: ['What does the wire look like?', 'What does an adder do instead?', 'What makes a current tremble?'],
+    keeps: 'How long each piece is, how much it trembles, and so where every bead falls.',
+    guess: 'That no number takes away, so that the row only ever goes forward. That the marks reach to the largest sum there could be. And how much each piece trembles: carried over from another kind of memory, a month after it was written.'
+  },
+  labels: { piece: 'a number', wire: 'here they meet', reads: 'what was read', meant: 'the right sum', one: 'one number', here: 'what one number costs', adder: 'and with an adder', costs: 'what one costs' },
+  parts: {
+    piece: { name: 'a number of the mind: {k}', line: 'Click it, and it is missing from the sum.' },
+    wire: { name: 'the wire', line: 'All {meets} currents run together in it.' },
+    reads: { name: 'the same sum, read again and again', line: 'Off by {meetsOff}.' },
+    meant: { name: 'the right sum', line: '{meetsMeant}. Every bead should lie here.' },
+    scale: { name: 'the door’s marks', line: '{meetsSteps} of them, however many numbers meet.' },
+    price: { name: 'what one number costs', line: 'Here {meetsTakes} of what it costs with an adder of today.' }
+  },
+  stories: {
+    piece: { is: 'One number the mind has learned. The longer it is, the more current it lets through.', now: 'This one is a {k}, one of {meets}, and never lets through quite the same.', without: 'Its share would be missing. With few on the wire [[the beads|reads]] show it.', try: 'Take it out, with 4 on the wire and with 512.', guess: 'How much it trembles: carried over from another kind of memory.' },
+    wire: { is: 'One piece of metal with many branches. What flows in anywhere comes out at its end.', now: '{meets} currents meet in it, one from each [[number|piece]], and nobody adds them.', without: 'There would be many small currents, and no sum.', guess: 'How it branches. A real one is straight and very long.' },
+    reads: { is: 'The last sixteen readings of the same sum. A bead lies on the mark that the door took it for.', now: 'They are off by {meetsOff}.', without: 'You would have one reading, and would believe it.', try: 'Let fewer meet, and more. When is a reading off by more than one number?' },
+    meant: { is: 'The sum as an adder would make it: {meetsMeant}, every time.', now: 'It stands here for you. In the machine nobody knows where it is.', without: '[[The beads|reads]] would look just as good.', guess: 'That it is known at all. Only a machine that adds with gates could tell.' },
+    scale: { is: 'What the door can say. Between two marks there is nothing for it, so it takes the nearer one.', now: 'From one mark to the next is {meetsStep}.', without: 'The sum would stay a current, and no chip could use it.', try: 'Let more meet, and the same marks have to reach further.', guess: 'That they reach to the largest sum there could be. A real door is set to reach less far, and is finer.' },
+    price: { is: 'The energy to use one number once. The blue bar is this wire with its door, the grey one an adder of today.', now: 'Here it is {meetsTakes} of the adder’s, and {meetsDoor} of that goes to the door.', without: 'Nobody would see why so many have to meet.', try: 'Let only 4 meet.', guess: 'That what was measured on one chip and worked out for another can be added up.' }
+  },
+  /* what the picture says just now, and what a hand can do */
+  meets: {
+    all: '{meets} meet: a reading is off by {meetsOff}',
+    out: '{s} taken out: a reading is off by {meetsOff}',
+    less: 'less than one number',
+    about: '≈ {n} numbers',
+    part: 'a small part of a number',
+    take: 'Take it out',
+    back: 'Put it back',
+    backAll: 'Put all back'
+  }
+};

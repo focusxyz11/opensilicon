@@ -32,6 +32,7 @@ import { MOST } from '../engines/data/beneath.js';
 import flows, { CHIPS } from '../engines/flows.js';
 import { LONGEST, guessed } from '../engines/cast.js';
 import { AGAIN } from '../engines/analog.js';
+import { MEETS } from '../engines/meet.js';
 import { visitorsOwn } from '../kit/visit.js';
 import { LIMIT, SMALLEST, LARGEST } from '../engines/dark.js';
 import { GOAL, lowestWith } from '../engines/copies.js';
@@ -96,6 +97,7 @@ export const SLIDERS = [
   /* inside one picture only: no machine is changed by them, so nothing races */
   { id: 'daring', at: ['mind/larger'], min: 0, max: 3, start: 1, grid: 0.1, steps: 30, show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
   { id: 'words', at: ['blocks/larger~flows'], min: 1, max: 60, start: 1, log: true, grid: 1, steps: 40, show: n => (n === 1 ? say('oneWord') : say('wordsOf', n)) },
+  { id: 'meet', at: ['blocks/larger~analog', 'blocks/idea~analog'], among: MEETS, start: MEETS.at(-1), show: n => say('meet', n) },
   { id: 'carries', at: ['chip/idea'], min: SMALLEST, max: LARGEST, start: LIMIT, grid: 10, steps: (LARGEST - SMALLEST) / 50, show: v => `${Math.round(v)} W` },
   /* pulled in the text only */
   { id: 'copies', at: [], min: 1e3, max: 1e11, start: GOAL.copies, log: true, steps: 80, show: count },

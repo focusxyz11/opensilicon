@@ -193,7 +193,7 @@ const BED = [(LEFT + RIGHT) / 2, -0.375, RIGHT - LEFT + 0.7, 6.75];   // its boa
 let stood = 0, far = { deep: 1 }, idea = null, first = null, digits = DIGITS, paged = false, pane = null;   // digits: as many as the page has room for; paged: it stands beside its page; pane: paneOf
 const back = () => smooth(2.03, 2.97, stood), to = (x, y, v) => x.map((p, i) => mix(p, y[i], v));
 export function view(room, how) {
-  if (how.made) return [viewBank, viewUnder, viewField][how.made - 1](room, how);
+  const its = how.made && [viewBank, viewUnder, viewField][how.made - 1]; if (its) return its(room, how);   // another brings its own (places/meet)
   const [x0, top, x1] = room, hand = how.most === 2 * how.middle;   // hand: a page as narrow as a hand (kit/app.js)
   /* beside its page it stands in the middle, its names over and under it: the room they would take at its right is its own */
   const by = hand ? 0 : smooth(255, 80, x0); room = [x0, top + (hand && 26 * smooth(20, 80, top)), x1 + 148 * by, room[3]]; paged = hand ? top < 50 : by > 0.5;
@@ -211,7 +211,8 @@ export function createAdder(stage, kit) {
   return {
     show: one.show,
     update(s) {
-      made = s.made && (other[s.made] || s.level > 0) ? s.made : 0;
+      made = s.made && MAKE[s.made] && (other[s.made] || s.level > 0) ? s.made : 0;
+      if (s.made && !MAKE[s.made]) s = { ...s, level: 0, made: 0 };   // what stands in that machine draws itself
       if (made) other[made] ??= MAKE[made](stage, kit);
       other.forEach((o, m) => o.update(m === made ? s : { ...s, level: 0 }));
       stood = made ? 0 : s.level;

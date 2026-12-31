@@ -46,6 +46,7 @@ import { createKeep } from './keep/index.js';
 import { createGrip } from './beneath/index.js';
 import { createHand as createFlowing } from './flows/index.js';
 import { createAcross } from './flows/across.js';
+import { createMeet } from './meet/index.js';
 
 export const OWN = [
   createPackage,
@@ -62,5 +63,6 @@ export const OWN = [
   createKeep,
   createGrip,
   createFlowing,
-  createAcross
+  createAcross,
+  createMeet
 ];
