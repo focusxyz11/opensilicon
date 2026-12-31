@@ -183,7 +183,7 @@ export default {
     dare: 'Find a rule that does not repeat in 3,000 rows.',
     won: 'No row came twice. Could you have known it?',
     lost: 'The rows repeat.',
-    reads: { rows: 'of 3,000 rows are new', one: 'press to go', away: 'presses to go' },
+    reads: { rows: 'of 3,000 rows are new', one: 'press from the goal', away: 'presses from the goal' },
     labels: { rule: 'The rule: three above give the one below', row: 'row', which: 'row {n}', all: '{n} rows', again: 'Row {m} is row {n} again: {why}.', alike: 'all squares alike', still: 'nothing changes', turns: 'a few rows take turns', slides: 'it slid round, and is back', round: 'after a long way' },
     chip: 'A chip is one way to make matter compute: small, fast and easily copied.',
     ai: 'In 1936 Alan Turing showed that there are questions about programs that no program can always answer. Could an AI? Could you?',

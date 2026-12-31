@@ -111,6 +111,6 @@ export default {
   engine, two: true, better: null,
   get start() { const kept = H.begin(); return kept ?? [ORDER.indexOf(FIRST[H.s.turn % 2]) / 255]; },
   input: (u, v) => { const s = H.state(u, v), one = oneAt(s.turn); s.mid = midOf(s.rule, one, s.from, s.mid); return { rule: s.rule, one, from: s.from }; },
-  read: (o, say, i) => { const away = awayOf(i.rule, i.one); return { reads: [[whole(o.values.rows), 'rows', !o.passes], ...(o.passes ? [] : [[whole(away), away === 1 ? 'one' : 'away']])], score: i.rule, said: whole(i.rule) }; },
+  read: (o, say, i) => { const away = awayOf(i.rule, i.one); return { reads: [...(o.passes ? [] : [[whole(away), away === 1 ? 'one' : 'away', true]]), [whole(o.values.rows), 'rows']], score: i.rule, said: whole(i.rule) }; },
   draw: drawn
 };
