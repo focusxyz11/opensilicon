@@ -65,7 +65,7 @@ export default {
       push(p); quick(-q); slow(-s); hand.position.set(FAR * (p - q - s), 1, 2);
       const x = hand.position.x; miss.scale.x = Math.max(0.01, Math.abs(x)); miss.position.x = x / 2;
       /* each name stands on the side that its arrow leaves free, and a memory that holds nothing is pale */
-      names.forEach(([n, y], i) => hang(n, [[-q > 0, -s > 0, true, false, false][i] ? -8.5 : 8.5, y - 1.4, 1], i < 2 ? mix(0.35, 1, clamp(Math.abs(i ? s : q) * 12)) : [clamp(p * 3 - 1), clamp(-p * 3 - 1), v.push ? 0 : clamp(1 - Math.abs(p) * 5)][i - 2]));
+      names.forEach(([n, y], i) => hang(n, [[-q > 0, -s > 0, true, false, false][i] ? -8.5 : i === 3 ? 10 : 8.5, y - 1.4, 1], i < 2 ? mix(0.35, 1, clamp(Math.abs(i ? s : q) * 12)) : [clamp(p * 3 - 1), clamp(-p * 3 - 1), v.push ? 0 : clamp(1 - Math.abs(p) * 5)][i - 2]));
     };
   }
 };
