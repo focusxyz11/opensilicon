@@ -1,12 +1,16 @@
 /* A hand that closes by itself round a stone, by one string; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
 import { runEngine } from '../engines/contract.js';
+import { figure } from '../engines/data/facts.js';
+import fetch from '../engines/fetch.js';
 import pull, { FINGERS, HIGH, LINKS, MOST, stoneAt, THICK, WIDE } from '../engines/pull.js';
-import { TAU, clamp, mix, ss, S, C, INK, WHITE, BLUE, slab, rods, boxes, balls } from './tools.js';
+import { TAU, clamp, mix, ss, rnd, S, C, INK, WHITE, BLUE, slab, rods, boxes, sign, hang, balls } from './tools.js';
+import { word } from '../words/index.js';
 
+/* these numbers are sent in to the chip, one after another; and how many times as much it takes to fetch one from outside as to work with it, a multiply and an add (both counted in adds) */
+const SENT = ['7', '31', '4', '58', '9', '12'], pJ = k => figure('energy-moving-data', k).value, sent = u => 1 + Math.round((SENT.length - 1) * u), DEAR = Math.round(runEngine(fetch, { numbers: 1 }).values.outside / (1 + pJ('multiply') / pJ('add')));
 /* the hand pulls the string */
-const at = u => runEngine(pull, { pull: MOST * u }), works = { hand: u => ({ carries: at(u).values.carries }) }, SKIN = '#cfe3e2', TIP = '#f0b48c', STONE = '#8d8172';
+const at = u => runEngine(pull, { pull: MOST * u }), works = { hand: u => ({ carries: at(u).values.carries }), chip: u => ({ fetch: DEAR * sent(u) }) }, SKIN = '#cfe3e2', TIP = '#f0b48c', STONE = '#8d8172';
 const stoneOf = (h, g, size, col = STONE) => { const geo = new h.T.IcosahedronGeometry(1, 5), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const v = new h.T.Vector3().fromBufferAttribute(p, i).normalize(), k = stoneAt(v.x, v.y, v.z) * size; p.setXYZ(i, v.x * k * WIDE, v.y * k * HIGH, v.z * k); } geo.computeVertexNormals(); return h.mesh(geo, h.mat(col, { rough: 0.9 }), g); };
-
 export default {
   works,
   look: { field: ['#e2a68c', '#efc8b4'], zoom: 1.12, tilt: 0.12, turn: 0.2, show: 0.85 },
@@ -23,13 +27,25 @@ export default {
       f.done(); pins.done(); const top = size * 1.36 + 3.4, end = top + 1.6 + 1.7 * taken; string.rod(0, [0, top, 0], [0, end, 0], 0.5); string.done(); ring.position.y = end + 1.5;
     };
   },
-  /* the same stone, and a chip under glass. All that comes in to it is a string of ones and zeros */
+  /* the same stone, out of reach of a chip under glass. A bead is what it takes to work with one number: one lies on the chip for each that came in, and to fetch it a whole bundle of the same beads was used up on the way */
   chip: h => {
-    const g = h.group(), glass = h.mesh(new h.T.SphereGeometry(11.5, 40, 24, 0, TAU, 0, Math.PI / 2), h.mat('#dfeef0', { see: 0.26, rough: 0.1 }), g), n = 12, b = boxes(h, g, n), c = h.group(g), legs = boxes(h, c, 20, { rough: 0.3, metal: 0.7 }), from = -8.5, to = 4.6;
-    glass.position.set(9, 1.6, 0); h.mesh(new h.T.CylinderGeometry(12.4, 12.4, 1.6, 64), h.mat(h.ink), g).position.set(9, 0.8, 0); stoneOf(h, g, 7).position.set(-13.5, 6.4, 0);
-    c.position.set(9, 4.6, 0); c.rotation.y = 0.3; c.scale.setScalar(0.72); slab(h, c, 0, 0, 0, 13, 1.6, 13, '#59636f'); slab(h, c, 0, 1.4, 0, 7, 1.4, 7, BLUE);
+    const g = h.group(), at = 14.6, D = 1, SIDE = Math.ceil(Math.cbrt(DEAR)), SPAN = SIDE * D + 0.7, N = SENT.length, SLOTS = [[0, 0], [1, 0], [-1, 0], [0.5, 1], [-0.5, 1], [0, 2]], r = rnd(5), warm = [...Array(DEAR * N)].map((_, i) => h.blend('#e8691f', '#ffa945', [0.75, 0.3, 0.3, 0.1, 0.55, 0.9][Math.floor(i / DEAR)] + 0.2 * (r() - 0.5))), heap = h.group(g);
+    const glass = h.mesh(new h.T.SphereGeometry(7.4, 40, 24, 0, TAU, 0, Math.PI / 2), h.mat('#e6f3f4', { see: 0.24, rough: 0.1 }), g), c = h.group(g), legs = boxes(h, c, 20, { rough: 0.3, metal: 0.7 }), tiles = boxes(h, g, N), [far, near] = [[DEAR * N, heap], [N, g]].map(([n, to]) => balls(h, to, n, { rough: 0.5, glow: '#ff5a14', own: true })), up = [], names = SENT.map(n => sign(h, g, n, [0, 0, 0], 2.4)), says = ['fetch', 'work'].map(k => sign(h, g, word(`cards.body.${k}`), [0, 0, 0], 2.7, INK));
+    g.rotation.y = 0.42; glass.position.set(at, 1.2, 0); h.mesh(new h.T.CylinderGeometry(7.9, 7.9, 1.2, 64), h.mat(h.ink), g).position.set(at, 0.6, 0); const stone = stoneOf(h, g, 3.9); stone.position.set(-17.6, 3.5, 0); stone.rotation.set(0.5, 0.4, 2.2); heap.position.set(-3.6, 1, -8); heap.rotation.y = 0.45; slab(h, heap, 0, -0.5, 0, 3 * SPAN + 0.4, 1, SPAN + 0.4, h.ink);
+    c.position.set(at, 3, 0); c.rotation.y = 0.3; c.scale.setScalar(0.5); slab(h, c, 0, 0, 0, 13, 1.6, 13, '#59636f'); slab(h, c, 0, 1.4, 0, 7, 1.4, 7, BLUE);
     for (let i = 0; i < 20; i++) { const s = Math.floor(i / 5), k = (i % 5 - 2) * 2.4; legs.put(i, s === 0 ? [k, -1.8, 7] : s === 1 ? [k, -1.8, -7] : s === 2 ? [7, -1.8, k] : [-7, -1.8, k], [0.8, 4, 0.8], null, '#d5cfbf'); } legs.done();
-    return (u, t) => { const k = Math.round(mix(3, n, u)); for (let i = 0; i < k; i++) { const v = ((i + 0.5) / k + t * 0.05) % 1; b.put(i, [mix(from, to, v), 5.4, 3 * (1 - v)], [1.05, 1.05, 1.05], [0, 0.23, 0], i % 2 ? INK : WHITE); } b.done(k); };
+    return (u, t, dt) => {
+      /* a number stands up as it comes in, and its beads come down to where they lie: never half of one where the hand rests */
+      let b = 0, top = 0; const mid = (SIDE - 1) / 2;
+      for (let n = 0; n < N; n++) {
+        const on = n < sent(u), k = up[n] = dt && up[n] !== undefined ? clamp(up[n] + (on ? 3.5 : -3.5) * dt) : Number(on), e = ss(0, 1, k); if (!k) { hang(names[n], [0, 0, 0], 0); continue; } const x = 4.3 - 3.2 * n, [across, high] = SLOTS[n], w = D * e;
+        tiles.put(n, [x, 1.1 * e, 7], [SENT[n].length > 1 ? 2.5 : 1.8, 2.2 * e, 0.4], null, BLUE); hang(names[n], [x, 1.06, 7.3], e);
+        near.put(n, [at + across * 1.06, 4.05 + (high + 0.5) * D, 0], [w, w, w], null, warm[n * DEAR]);
+        for (let i = 0; i < DEAR; i++) far.put(b, [across * SPAN + (i % SIDE - mid) * D, high * SIDE * D + (Math.floor(i / SIDE ** 2) + 0.5) * D + 5 * (1 - e), (Math.floor(i / SIDE) % SIDE - mid) * D], [w, w, w], null, warm[b++]);
+        top = Math.max(top, (high + e) * SIDE * D);
+      }
+      const there = up.findLastIndex(v => v > 0) + 1; tiles.done(there); near.done(there); far.done(b); hang(says[0], [-3.6, top + 7.2, -8]); hang(says[1], [at, 12.4, 0]);
+    };
   },
   /* a finger and a thumb hold each end, and draw it tight */
   ai: h => {

@@ -51,12 +51,12 @@ export default {
     const g = h.group(), turn = written(h, g), m = boxes(h, g, PLACES * NANDS), ease = Array(PLACES).fill(null), done = ease.map((_, p) => TICKS.findLastIndex((now, k) => k && now.slice(p * NANDS, (p + 1) * NANDS).some((v, j) => v !== TICKS[k - 1][p * NANDS + j]))); slab(h, g, 0, 15.4, -1.6, 43, 11.4, 1.6, h.ink);
     return (u, t, dt) => { const k = tick(u), now = TICKS[k], was = TICKS[k - 1]; for (let i = 0; i < PLACES * NANDS; i++) { const p = Math.floor(i / NANDS), j = i % NANDS; m.put(i, [at(p) + (1 - j % 3) * -2.3, 18.4 - Math.floor(j / 3) * 3, -0.4], [1.9, 2.4, 1.4], null, now[i] !== was[i] ? AMBER : now[i] ? BLUE : PALE); } m.done(); for (let i = 0; i < PLACES; i++) { const to = Number(k >= done[i]); ease[i] = ease[i] === null || !dt ? to : ease[i] + clamp(to - ease[i], -dt / 0.3, dt / 0.3); turn(i, ease[i]); } };
   },
-  /* five tapes, one over another. Dark is written, pale is blank. The one that writes stands over its place, blue for as long as it runs; once it has stopped it is white, and has sat down. At the end of the pull it is said what is known of the two that still run */
+  /* five tapes, one over another. Dark is written, pale is blank. The one that writes stands over its place, blue for as long as it runs; once it has stopped it is white, and has sat down. Its name is blue and then dark, for white would be lost on this ground. At the end of the pull it is said what is known of the two that still run */
   ai: h => {
     const g = h.group(), WIDE = 27, s = 1.12, UP = 7.4, X = -6.2, low = i => 1.6 + (MACHINES - 1 - i) * UP, tiles = boxes(h, g, MACHINES * WIDE), body = boxes(h, g, MACHINES * 3, { rough: 0.45 }), sat = Array(MACHINES).fill(null), stood = Array(MACHINES).fill(null); g.rotation.y = 0.3;
     for (let i = 0; i < MACHINES; i++) slab(h, g, X, low(i) - 0.5, -0.3, WIDE * s + 1.4, 0.8, 3.4, WOOD);
-    const known = [null, null, null, word('cards.nature.will', { n: figure('longest-that-stops', 'steps').value.toLocaleString('en') }), word('cards.nature.open')], name = (text, col, high = 2.25) => sign(h, g, text, [0, 0, 0], high, col);
-    const says = known.map((k, i) => [name(word('cards.nature.runs'), h.ink), k ? name(k, h.ink, 2.05) : name(word('cards.nature.stopped', { n: ran(i, LIMIT).ran }), WHITE)]);
+    const known = [null, null, null, word('cards.nature.will', { n: figure('longest-that-stops', 'steps').value.toLocaleString('en') }), word('cards.nature.open')], name = (text, col, high = 2.3) => sign(h, g, text, [0, 0, 0], high, col), RUNS = '#173f9c';
+    const says = known.map((k, i) => [name(word('cards.nature.runs'), RUNS), k ? name(k, RUNS, 2.15) : name(word('cards.nature.stopped', { n: ran(i, LIMIT).ran }), h.ink)]);
     g.traverse(o => { o.castShadow = false; });   // the shadow of one shelf would lie behind the names of another
     return (u, t, dt) => {
       const n = steps5(u);
@@ -65,7 +65,7 @@ export default {
         for (let k = 0; k < WIDE; k++) { const one = ones.has(first + k); tiles.put(i * WIDE + k, [x(first + k), y + 1, 0], [s * 0.88, 2, 0.9], null, one ? h.ink : PALE); }
         stood[i] = ease(stood[i], x(at), 0.05); sat[i] = ease(sat[i], Number(stopped), 0.12); const col = stopped ? WHITE : BLUE, up = y + 2.1 + (1 - sat[i]) * 0.7, [runs, ends] = says[i], last = stopped || n === LIMIT;
         body.put(i * 3, [stood[i], up + 1, 0.2], [2.5, 1.7, 2.6], null, col); for (const e of [-1, 1]) body.put(i * 3 + (e < 0 ? 1 : 2), [stood[i] + e * 0.95, up - 0.7, 0.2], [0.34, 2.8, 2.2], null, col);
-        const place = [X + WIDE * s / 2 + 6.4, y + 1.7, 0]; hang(runs, place, last ? 0 : 1); hang(ends, place, last ? 1 : 0);
+        const place = [X + WIDE * s / 2 + 6.6, y + 1.7, 0]; hang(runs, place, last ? 0 : 1); hang(ends, place, last ? 1 : 0);
       }
       tiles.done(); body.done();
     };

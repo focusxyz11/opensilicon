@@ -16,8 +16,8 @@ export default {
   },
   trust: {
     do: 'Test more of it', low: 'The lit corner is what was tried.', mid: 'You tried far more. But what there is to try grew faster.', high: 'Nearly all is still dark. And people lean on it.',
-    chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft nobody can see into',
-    does: { chip: 'Test more of it', ai: 'Add one more checker', beyond: 'Light more of it up' },
+    chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft: lit is what you checked', checked: 'checked', who: 'and this one?',
+    does: { chip: 'Test more of it', ai: 'Add one more checker', beyond: 'Check more of it' },
     reads: { tries: 'as many tried', all: 'as many to try' }, against: { hand: 'Compared with one machine and a small adder', chip: 'Compared with a day of 10,000 machines' }, guess: 'In the first picture, each step makes the adder one bit wider, and we chose how many machines are added. The share that is lit is true, if you count the pieces inside the block too. How much the block grows is not true: it would have to grow far more. In the chip there is one adder, for numbers of 35 bits.'
   },
   nature: {
@@ -28,9 +28,9 @@ export default {
   },
   body: {
     do: 'Pull the string', low: 'One string runs through fifteen joints.', mid: 'Each joint bends until it meets the stone.', high: 'It holds the stone. Where was that worked out?',
-    chip: 'A chip touches nothing', ai: 'To tie a knot, feel how it pulls', beyond: 'A bag of coffee lifts an egg',
+    chip: 'A chip touches nothing', ai: 'To tie a knot, feel how it pulls', beyond: 'A bag of coffee lifts an egg', fetch: 'to fetch them', work: 'to work with them',
     does: { chip: 'Send in more numbers', ai: 'Draw it tight', beyond: 'Lower the bag, and lift' },
-    reads: { carries: 'the weight of the stone' }, still: { carries: 'just the weight of the stone' }, against: { hand: 'Held by one string' }, guess: 'In the first picture, we made up the hand, the stone and its weight, the springs in the joints, and how soon a finger slips. We also assume that the stone stays in the middle of the hand.'
+    reads: { carries: 'the weight of the stone', fetch: 'the energy to use one' }, still: { carries: 'just the weight of the stone' }, against: { hand: 'Held by one string', chip: 'To fetch them all' }, guess: 'In the first picture, we made up the hand, the stone and its weight, the springs in the joints, and how soon a finger slips. We also assume that the stone stays in the middle of the hand. In the chip, the numbers are made up. Each is fetched from the memory beside the chip, multiplied once and added once. A bead is the energy for that work, and 125 beads the lowest that was reported in 2021 for fetching one.'
   },
   emergence: {
     do: 'Let them watch each other', low: 'Each goes its own way.', mid: 'Each turns the way the ones beside it go.', high: 'All go one way, and nobody leads.',
@@ -58,9 +58,9 @@ export default {
   },
   moore: {
     do: 'Go on climbing', low: 'Every two years, one step up.', mid: 'A step up is about twice as many switches.', high: 'Known up to 2021. Blue is a guess.',
-    chip: 'Pieces: switches. Height: the clock', ai: 'More computing every year', beyond: 'The track is laid just ahead',
-    does: { chip: 'Let the years go by', ai: 'Let the years go by', beyond: 'Lay more track' },
-    reads: { switches: 'as many switches', ticks: 'as quick a clock' }, against: { hand: 'Compared with a chip of 1971', chip: 'Compared with a chip of 2005' }, guess: 'In the first picture, the height of a step says how many switches a typical chip of that time had, counted in doublings. We worked that out from all chips, and those nearest in time count most. The blue steps are a straight line through all the chips, carried on for ten years. In the chip, there is a plate for every four years, from 2005 to 2021. A plate has ten pieces when chips had ten times as many switches as in 2005. The quicker the clock was, the higher the pieces stand.'
+    chip: 'Every step takes more people', ai: 'More computing every year', beyond: 'The track is laid just ahead',
+    does: { chip: 'Lift the next step', ai: 'Let the years go by', beyond: 'Lay more track' },
+    reads: { switches: 'as many switches', people: 'the researchers' }, against: { hand: 'Compared with a chip of 1971', chip: 'Compared with the early 1970s' }, guess: 'In the first picture, the height of a step says how many switches a typical chip of that time had, counted in doublings. We worked that out from all chips, and those nearest in time count most. The blue steps are a straight line through all the chips, carried on for ten years. In the chip, each figure stands for as many researchers as there were in all in the early 1970s. Only the first number and the last are known. By 2014 there were 18 times as many, or between 8 and 26, by how one counts. We assume that they grew by the same share every year. Of more than twenty steps we show five, all of one size, for each is one doubling.'
   },
   physics: {
     do: 'Shake it harder', low: 'Six yellow wheels and one cord. The pen draws their sum.', mid: 'The blue line is right. Red is more than 5% off.', high: 'It still adds. Is it still good enough?',
@@ -76,13 +76,13 @@ export default {
   },
   time: {
     do: 'Let the world turn faster', low: 'The arrow is what was learned. It nearly points at the world.', mid: 'It points at where the world was. Red is how far that is.', high: 'The world is long gone, and the lesson fades.',
-    chip: 'Quick sums, slow fetches', ai: 'Taught once, and left behind', beyond: 'A wing, a flower, a tree: many speeds at once',
-    does: { chip: 'Make only the sums quicker', ai: 'Let the day go by', beyond: 'Let time go by' },
-    reads: { pace: 'as fast', behind: 'as far behind', sums: 'as quick at sums', words: 'as many words a second' }, against: { hand: 'Compared with the slowest world', chip: 'Compared with today’s machine' }, guess: 'In the first picture, we chose how long a lesson lasts, and that it fades evenly. The pale world is the one that was learned, and it fades with the lesson. In the chip, we let the machine write as many answers at once as find room, and make nothing in it quicker but the sums. The three pendulums swing in the right order, but their speeds are far too alike: a new chip takes years, and no eye could follow a sum.'
+    chip: 'Quick sums, slow fetches', ai: 'Taught once, and left behind', beyond: 'A hand that remembers twice', sums: 'sums in that time', number: 'one number', quick: 'its quick memory', slow: 'its slow memory', right: 'pushed right', left: 'pushed left', rest: 'let go', again: 'it comes back',
+    does: { chip: 'Let one number come', ai: 'Let the day go by', beyond: 'Go on trying' },
+    reads: { pace: 'as fast', behind: 'as far behind', ticks: 'as long', off: 'as far off' }, still: { off: 'just as far off' }, against: { hand: 'Compared with the slowest world', chip: 'Compared with one sum', beyond: 'Compared with the first try' }, guess: 'In the first picture, we chose how long a lesson lasts, and that it fades evenly. The pale world is the one that was learned, and it fades with the lesson. In the chip, the number comes from the near half of the shared memory; from the far half it takes longer. The way it goes is ours, and a real adder does other work meanwhile, if it has any. The two memories of the hand are what fits its tries: nobody has seen them. At the end its mistakes are hidden from it, so it learns nothing new.'
   },
   fluid: {
     do: 'Make more of it soft', low: 'The dark part is hard. It was made for cubes. Later the work comes as balls, and red is what it cannot take.', mid: 'The gold part is soft. It takes any shape, and needs far more energy.', high: 'Now nearly all of it is soft. It takes almost every piece of work. Is that worth the energy?',
-    chip: 'Dark is fixed, gold can be set again', ai: 'The work has moved on', beyond: 'A foal, and a child', kinds: ['sort', 'speak', 'look', 'read', 'other'],
+    chip: 'Dark is fixed, gold can be set again', ai: 'The work has moved on', beyond: 'A foal, and a child', kinds: ['sort', 'speak', 'look', 'read', 'other'], ages: ['first day', 'nine months', 'one year', 'three years', 'six years'],
     does: { chip: 'Leave more of it open', ai: 'Leave more of it open', beyond: 'Let them grow up' },
     reads: { done: 'as much done', energy: 'the energy', room: 'the room', power: 'the power', fits: 'as much of the work' }, against: { hand: 'Compared with a hard one', chip: 'Compared with fixed wires', ai: 'Compared with one cast for 2016' }, guess: 'The board is a model of ours. It is built once, each row is two years of work, and how fast the work changes is our guess. In the chip, nine pieces of work are alike and are left open one by one. What an average circuit then takes was measured. Nobody made a chip that is cast for the work of 2016, but the shares of that work are real. The word under each pile is one thing that such work does. For the machines, we guess that new chips are cast for every better mind. We also guess what a chip costs, and which better minds are still to come.',
     sides: { there: 'Go to this machine', do: 'Months gone by: {months}', all: 'The water rises with every better mind',
@@ -102,7 +102,7 @@ export default {
     do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each is smaller: it takes less. And there are more.', high: 'Less for each, and more in all.',
     chip: 'One part becomes four, and each takes less', ai: 'Halls, planned round power', beyond: 'Better engines, more coal',
     does: { chip: 'Cut each into four', ai: 'Make computing cheaper', beyond: 'Make better engines' },
-    reads: { light: 'as much light', asked: 'as many parts', total: 'as much energy in all' }, against: { hand: 'Compared with the first lamp', chip: 'Compared with a single part' }, guess: 'We also chose how many more lamps and parts are asked for as each gets cheaper. We took it from the light one person used in Britain, from 1800 to 2000. But people also grew much richer in that time. And it did not go evenly: for a while they used more light with less energy. That chips go the same way is our guess too. Every lamp and every glowing part is drawn as large as the energy it takes. For the machines, we chose to show the words of a quarter of a second, and how closely the grains lie. What each machine takes is worked out, and not measured.',
+    reads: { light: 'as much light', asked: 'as many parts', total: 'as much energy in all' }, against: { hand: 'Compared with the first lamp', chip: 'Compared with one part, not yet cut' }, guess: 'We also chose how many more lamps and parts are asked for as each gets cheaper. We took it from the light one person used in Britain, from 1800 to 2000. But people also grew much richer in that time. And it did not go evenly: for a while they used more light with less energy. That chips go the same way is our guess too. Every lamp and every glowing part is drawn as large as the energy it takes. For the machines, we chose to show the words of a quarter of a second, and how closely the grains lie. What each machine takes is worked out, and not measured.',
     sides: {
       there: 'Go to this machine', do: 'Answers at once: {answers}', all: 'A fuller jar draws more power',
       hand: { name: 'Today', side: 'It reads once for all answers', now: '≈ {joules} J for {per} words · {watts} W in all', says: 'The more answers there are, the less each word takes, and the machine draws a little more.' },

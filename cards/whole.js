@@ -36,5 +36,29 @@ export default {
     };
   },
   ai: h => { const g = h.group(), b = balls(h, g, 10), p = rods(h, g, 10, h.ink), top = orb(h, g, 0, 27, 0, 6, AMBER, { rough: 0.45 }), o = [3, 7, 1, 9, 5, 0, 6, 2, 8, 4]; return u => { const k = 1 + u * 7; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, f = ss(o[i], o[i] + 0.7, k), x = C(a) * 17, z = S(a) * 13; b.put(i, [x, 9, z], [6.6, 6.6, 6.6], null, h.blend(WHITE, h.ink, f)); p.rod(i, [x, 9, z], [0, 24, 0], 0.4); } b.done(); p.done(); top.material.color.set(AMBER).lerp(new h.T.Color(h.ink), ss(4.6, 5.8, k)); top.position.y = 27 - ss(4.6, 5.8, k) * 2; }; },
-  beyond: h => { const g = h.group(), r = rnd(11), P = [], inside = (x, y) => (Math.hypot(x, y - 33) < 4.3) || (Math.abs(x) < 5.6 - Math.abs(y - 22) * 0.09 && y > 14 && y < 28.5) || (y <= 15 && y > 0 && Math.abs(Math.abs(x) - 2.9 - (15 - y) * 0.06) < 2.1) || (y > 13 && y < 28 && Math.abs(Math.abs(x) - 7.6 - (27 - y) * 0.16) < 1.7); let q = 0; while (P.length < 560 && q++ < 90000) { const x = r() * 22 - 11, y = r() * 37, z = (r() - 0.5) * 5.4; if (inside(x, y) && P.every(o => (o[0] - x) ** 2 + (o[1] - y) ** 2 + (o[2] - z) ** 2 > 1.75)) P.push([x, y + 0.8, z, r()]); } const b = balls(h, g, P.length); return (u, t) => { P.forEach(([x, y, z, k], i) => { const life = (k * 7 + t * 0.12) % 1, die = life < u * 0.42 ? S(life / (u * 0.42 + 1e-4) * Math.PI) : 0; b.put(i, [x, y - die * 0.4, z], Array(3).fill(2.05 * (1 - 0.72 * die)), null, h.blend(k < 0.5 ? '#f3d9c0' : '#efe6d6', HOT, die)); }); b.done(); }; }
+  /* a body of cells, laid round it in rings, that holds up the lamp from the table. A cell that dies falls down at its feet, shrinks and turns red-grey, and a new, paler one is at once where it was, and takes on the colour of the others: so there
+     are always as many in the body, and at the end more lie on the ground than it has. A few are always on their way down */
+  beyond: h => {
+    const g = h.group(), r = rnd(11), D = 1.34, WAY = 9, body = h.group(g), cells = [];
+    /* its limbs: from here to there, as thick at the one end and at the other */
+    const LIMBS = [[[0, 25.2, 0], [0, 25.9, 0], 3.7, 3.7], [[0, 13.2, 0], [0, 18.6, 0], 3.3, 3.9], [[-2, 12.4, 0], [-2.7, 1.6, 0], 2.1, 1.6], [[2, 12.4, 0], [2.7, 1.6, 0], 2.1, 1.6], [[-4.1, 19.4, 0], [-6.6, 14.4, 0.4], 1.6, 1.4], [[-6.6, 14.4, 0.4], [-6.7, 9.6, 1.4], 1.4, 1.3], [[4.1, 19.6, 0], [7.8, 22.4, 0.3], 1.6, 1.4], [[7.8, 22.4, 0.3], [8.6, 27.6, 0.6], 1.4, 1.3]];
+    const V = (...a) => new h.T.Vector3(...a), limbs = LIMBS.map(([a, b, ra, rb]) => ({ a: V(...a), b: V(...b), ra, rb, l: V(...a).distanceTo(V(...b)) }));
+    const under = (p, { a, b, ra, rb }) => { const d = b.clone().sub(a), t = clamp(p.clone().sub(a).dot(d) / d.lengthSq()); return p.distanceTo(d.multiplyScalar(t).add(a)) - mix(ra, rb, t); };
+    limbs.forEach((L, me) => { const { a, b, ra, rb, l } = L, way = b.clone().sub(a).normalize(), side = V(0, 0, 1).cross(way).normalize(), out = way.clone().cross(side), long = ra * TAU / 4 + l + rb * TAU / 4, rings = Math.round(long / (D * 0.87));
+      for (let k = 0; k <= rings; k++) { const s = k / rings * long, [y, q] = s < ra * TAU / 4 ? [-ra * C(s / ra), ra * S(s / ra)] : s > long - rb * TAU / 4 ? [l + rb * C((long - s) / rb), rb * S((long - s) / rb)] : [s - ra * TAU / 4, mix(ra, rb, (s - ra * TAU / 4) / l)], n = Math.max(1, Math.round(q * TAU / D));
+        for (let j = 0; j < n; j++) { const f = (j + (k % 2) / 2) / n * TAU, p = a.clone().addScaledVector(way, y).addScaledVector(side, C(f) * q).addScaledVector(out, S(f) * q); if (limbs.every((o, i) => i === me || under(p, o) > (i < me ? 0.35 : -0.1)) && cells.every(o => o.distanceTo(p) > D * 0.72)) cells.push(p); } } });
+    const n = cells.length, DEAD = Math.round(n * 1.25), b = balls(h, body, n, { rough: 0.62 }), fallen = balls(h, body, DEAD, { rough: 0.9 });
+    limbs.forEach(({ a, b, ra, rb, l }) => { const m = h.mesh(new h.T.CylinderGeometry(rb - 0.3, ra - 0.3, l, 20), h.mat('#e8d2ba'), body); m.position.copy(a).lerp(b, 0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); for (const [p, q] of [[a, ra], [b, rb]]) orb(h, body, p.x, p.y, p.z, q - 0.3, '#e8d2ba'); });
+    orb(h, body, 8.8, 32.2, 0.8, 3.5, '#ffd98a', { glow: '#f09a20', rough: 0.5 });
+    /* where the dead lie: a heap round the feet, that keeps its shape while it grows */
+    const d = 1.24, heap = []; for (let y = 0; y < 9; y++) for (let x = -20; x <= 20; x++) for (let z = -20; z <= 20; z++) { const p = V((x + (z % 2) / 2 + (y % 2) / 2) * d + (r() - 0.5) * 0.5, d * (0.42 + y * 0.72 + r() * 0.22), (z * 0.87 + (y % 2) * 0.5) * d + (r() - 0.5) * 0.5); if (limbs.slice(2, 4).every(o => under(p, o) > 0.4)) heap.push([p, Math.hypot(p.x, p.z * 1.1) + y * 1.75 + r() * 1.8]); }
+    heap.sort((a, b) => a[1] - b[1]); const order = cells.map((_, i) => [i, r()]).sort((a, b) => a[1] - b[1]).map(a => a[0]), tone = cells.map(() => r()), turn = Array(n).fill(0); order.forEach((c, i) => { turn[c] = i; });
+    body.rotation.y = 0.42; body.position.z = -2;
+    return u => {
+      const gone = u * (DEAD + WAY); let lie = 0;
+      cells.forEach((p, i) => { const times = gone - turn[i], age = times > n ? times - n : times, v = age > 0 ? clamp(age / 3) : 1, pale = age > 0 ? 1 - ss(n * 0.05, n * 0.24, age) : 0, s = D * 1.16 * mix(0.55, 1, v); b.put(i, [p.x, p.y, p.z], [s, s, s], null, h.blend(h.blend('#eac6a6', '#e2b896', tone[i]), h.blend('#fff6e8', '#f3e6d3', tone[i]), pale)); }); b.done();
+      for (let k = 0; k < DEAD; k++) { const f = clamp((gone - k) / WAY); if (!f) break; const from = cells[order[k % n]], to = heap[k][0], s = mix(D * 1.1, d * 1.12, f), off = 1 + 0.5 * S(f * TAU / 2), x = mix(from.x, to.x, f) * off, z = mix(from.z, to.z, f) * off + 3 * S(f * TAU / 2); fallen.put(lie++, [x, mix(from.y, to.y, f * f), z], [s, s, s], null, h.blend('#a4645a', '#a08a86', tone[k % n])); }
+      fallen.done(lie);
+    };
+  }
 };
