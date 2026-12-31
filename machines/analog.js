@@ -15,7 +15,7 @@ export default {
     blocks: { is: 'new', known: 'built', stops: ['sums'], from: ['flash', 'byHeat'], leads: ['gate/stack~analog', 'blocks/larger~analog', 'atom/stack~analog'], inside: { blocks: { larger: { from: ['currents', 'byHeat', 'flash'], leads: ['blocks/idea~analog', 'blocks/larger', 'mind/stack~analog'] }, idea: { from: ['currents', 'flash'], leads: ['blocks/larger~analog', 'blocks/larger', 'atom/stack~analog'] } } } },
     gate: { is: 'gone', goes: 'switch', from: ['word'], leads: ['switch/stack~analog', 'gate/stack', 'mind/stack~analog'] },
     switch: { is: 'new', known: 'built', from: ['flash'], leads: ['atom/stack~analog', 'switch/stack', 'blocks/stack~cast'] },
-    atom: { is: 'same', known: 'built', from: ['currents'], leads: ['mind/stack~analog', 'atom/larger'] }
+    atom: { is: 'new', known: 'built', from: ['currents'], leads: ['mind/stack~analog', 'atom/larger'] }
   },
   /* each piece as dear as a chip of its size that others make (engines/cast.js): a guess, for nobody sells one. off: s until a number in it is off, and nobody notices: the first reading */
   costs: { more: CHIPS * CHIP }, off: READING,

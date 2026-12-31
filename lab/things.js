@@ -61,6 +61,7 @@ export const THINGS = {
   'blocks/idea~analog': 'piece reads meant scale',
   'gate/stack~analog': 'empty through',
   'switch/stack~analog': 'held stream pull atoms',
+  'atom/stack~analog': 'silicon crowd counted',
   'machine/stack~flows': 'chips group answer chip',
   'package/stack~flows': 'chip empty links die',
   'chip/stack~flows': 'memory adders lanes part',
@@ -273,7 +274,10 @@ export const LINKS = {
   'analog.switch.held': { asks: 'time', also: ['blocks/stack~analog.kept', 'switch/stack~adds.skin'] },
   'analog.switch.stream': { asks: 'physics', also: ['blocks/stack~analog.wire', 'atom/larger.electron'] },
   'analog.switch.pull': { also: ['switch/stack.pull', 'package/stack~analog.floors'] },
-  'analog.switch.atoms': { also: ['atom/stack.silicon'] }
+  'analog.switch.atoms': { also: ['atom/stack~analog.silicon'] },
+  'analog.atom.silicon': { also: ['atom/stack.silicon'] },
+  'analog.atom.crowd': { asks: 'digital', also: ['switch/stack~analog.stream', 'atom/larger.electron'] },
+  'analog.atom.counted': { asks: 'perfect', also: ['blocks/stack~analog.reader', 'mind/stack~analog.hundred'] }
 };
 
 import { ADDRESSES, FINDINGS, find } from './atlas.js';
