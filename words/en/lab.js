@@ -44,6 +44,8 @@ export default {
     metal: 'A mind cast in metal: its makers, Taalas, as EE Times reports it, 2026. Nobody else has measured it.',
     largeMetal: 'A far larger mind on thirty such chips: simulated by the same makers, 2026.',
     later: 'The minds that came after ours: Epoch AI, 2026.',
+    coupled: 'A net that learns by being shown, with no processor: built and measured by Dillavou and others, University of Pennsylvania, 2024.',
+    never: 'Why it never comes to rest, and what helps: the same group, 2025, measured.',
     currents: 'How far off its sums may be before a mind goes wrong: Faria and others, 2026, by calculation, on 1,509 simulated chips. The rest is our own sum.',
     flash: 'Memory that adds with currents, in many floors: built and measured by IBM and Micron, 2026.',
     byHeat: 'The same with pieces that keep a number by heat: a chip of IBM’s, Ambrogio and others, 2023.',
@@ -371,6 +373,9 @@ export default {
     chips: { do: 'Lay it over more chips', name: 'How many chips the mind lies on', with: 'Over {chips}', tells: '≈ ${price} million for the chips alone', idle: 'On average, {idle} of {all} chips wait' },
     months: { do: 'Move the months on', name: 'Months since the mind was cast in metal', with: 'Cast {months} ago', tells: '{n} better minds have come since', one: 'A better mind has come already' },
     again: { do: 'Make every sum more often', name: 'How often every sum is made, where currents add', with: 'Every sum {again}' },
+    turn: { do: 'Show both, by turns', name: 'How long each kind is shown before the other', with: 'Shown both by turns', tells: 'Quick enough: it keeps both', slow: 'Too slow: it loses the one it is not shown' },
+    lesson: { name: 'Where you hold the needle' },
+    lamps: { name: 'Which lamp is brighter' },
     meet: { do: 'How many meet', name: 'How many numbers meet on one wire' },
     daring: { do: 'Make it daring', name: 'How daring it chooses' },
     carries: { do: 'Change the cooler', name: 'What the cooler carries' },
@@ -557,6 +562,7 @@ export default {
     ofChips: '{idle} of {all} chips',
     few: { 2: 'two', 4: 'four' },
     once: 'once', pieces: '{n} pieces',
-    justCast: 'just made', oneMonth: '1 month', months: '{n} months', sinceNow: 'the chips have just come', sinceOne: 'the chips are a month old', since: 'the chips are {n} months old', newerOne: 'one better mind has', newer: '{n} better minds have'
+
+    byHand: 'by your hand', each: '{n} s each', leftLamp: 'the left one', rightLamp: 'the right one', neitherLamp: 'neither',    justCast: 'just made', oneMonth: '1 month', months: '{n} months', sinceNow: 'the chips have just come', sinceOne: 'the chips are a month old', since: 'the chips are {n} months old', newerOne: 'one better mind has', newer: '{n} better minds have'
   }
 };

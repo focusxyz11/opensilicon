@@ -140,11 +140,13 @@ test('another machine answers a problem, goes through all eight layers, and is j
     assert.ok(MACHINES.slice(0, m).some(before => x.answers in before.troubles), `${x.id} is an answer to a problem of a machine before it`);
     assert.match(w.whatIf, /\?$/, 'it is offered as a question');
     /* and it fails in a new way: by something that held up no machine before it, brought about with what a visitor can move */
-    const pulls = [{}, ...Object.keys(changes(x.id)).map(k => ({ [k]: PULL[k].max }))], brings = Object.keys(x.troubles).filter(t => !MACHINES.slice(0, m).some(before => t in before.troubles));
+    const pulls = [{}, ...Object.keys(changes(x.id)).map(k => ({ [k]: PULL[k].max ?? PULL[k].among.at(-1) }))], brings = Object.keys(x.troubles).filter(t => !MACHINES.slice(0, m).some(before => t in before.troubles));
     assert.ok(brings.some(t => pulls.some(change => all.some(n => waitAt(n, m, change).limit === t))), `${x.id} is held up by nothing that did not hold up a machine before it`);
     assert.deepEqual(MADE.filter(a => a.machine === x.id && a.level === STACK).map(a => a.place), ['whole', ...LAYERS.map(p => p.id)], `${x.id} is carried through every layer`);
     assert.deepEqual(Object.keys(w.says).sort(), Object.keys(x.says).sort());
     assert.deepEqual(Object.keys(w.lines).sort(), [...x.changes].sort(), `${x.id}: a changed layer says what it is now, and no other does`);
+    /* one with a small job of its own writes nothing, whatever is asked of it: it stands in no race, and says so there */
+    if (x.job) { for (const n of all) assert.ok(waitAt(n, m).none); for (const q of MEASURES) assert.equal(judged(q, waitAt(1, m)).said, null); assert.ok(w.job.of && w.job.said); return; }
     /* it is better at something and worse at something: no machine wins at everything, in words or in energy */
     for (const [count, more] of [['all', 1], ['energy', -1]]) {
       const ahead = (n, a, c) => (waitAt(n, a)[count] - waitAt(n, c)[count]) * more > 0;
@@ -336,6 +338,7 @@ test('a slider stands only where it moves something: where a level says there is
   assert.deepEqual(none, NONE);
   const grip = { 'atom/larger': 'warmth', 'atom/idea': 'warmth' };   // heat and floor are dragged in the picture there (places/free/)
   const still = ['switch/real', 'atom/real'];   // a voltage cannot be seen on metal or on an atom at true size; where heat is followed at the Switch it can
-  assert.deepEqual(none, [...still, ...Object.keys(grip)]); assert.equal(sliderAt('switch/real+heat'), 'supply');
+  const empty = MACHINES.filter(m => m.job).flatMap(m => Object.entries(m.layers).filter(([, l]) => l.is !== 'new').map(([id]) => `${id}/stack~${m.id}`));   // a machine that writes no word cannot be asked for more, and nothing can be changed where nothing is
+  assert.deepEqual(none, [...still, ...Object.keys(grip), ...empty]); assert.equal(sliderAt('switch/real+heat'), 'supply');
   assert.ok(Object.keys(grip).every(a => thingsAt(a).includes(grip[a])), 'the grip can be asked about');
 });

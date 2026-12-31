@@ -141,6 +141,10 @@ export function byTurns({ turn, apart, bias, even, deaf }, rounds = Math.max(3, 
   return { all, first, a, b };
 }
 
+/* of the eight, how many it still says rightly after the worse of the two turns; for the law of the machines (machines/taught.js) */
+export const taughtBy = often => { const { all, a, b } = byTurns({ turn: 1 / often, apart: APART, bias: 1, even: false, deaf: 0 }); return Math.min(knows(a, all).right, knows(b, all).right); };
+export const OFTEN = [0, 0.7, 1.5, 3, 10, 20], KEEPS = 10;   // how many times a second it is shown the other kind, 0: by hand; and from where on it keeps both
+
 export default {
   id: 'taught',
   about: 'A net that learns in what it is made of, taught to say which of two readings is the larger, then shown one kind after the other: how sure it still is of the kind it was not shown',

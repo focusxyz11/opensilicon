@@ -1,11 +1,12 @@
-/* The machines. One file says what a machine is; to invent the next, begin there. Its words are in
-   words/en/<id>.js, and the plates it has of its own in places/stack/<id>.js.
+/* The machines. One file says what a machine is; to invent the next, begin there. Its words:
+   words/en/<id>.js; its own plates: places/stack/<id>.js.
 
    export default {
      id
      answers   which trouble of one before it this one takes away
      asks      a big question, at the end of its pages; never: a measure by which it is never ahead
      first     one by which nothing is ever ahead of it; it loses by another
+     job       it writes no words: judged by a small job of its own (lab/lessons.js)
      whole     { from, leads }: what is said of the whole of it, with its sources (words/en/lab.js) and where it leads
      layers    every layer, from the top, each with
        is      'same' as today's; 'new', a plate of its own; or 'gone', an empty place; `goes` names the layer that does its work
@@ -19,7 +20,7 @@
      law       (hand, promised) => how long each part of a word takes, for the one law that judges all of them (engines/wait.js)
    }
 
-   Numbers come from engines/. check() says what is missing in a file (tests/machines.test.js). */
+   Numbers come from engines/. check() says what is missing (tests/machines.test.js). */
 
 import today from './today.js';
 import adds from './adds.js';
@@ -27,6 +28,7 @@ import beneath from './beneath.js';
 import flows from './flows.js';
 import cast from './cast.js';
 import analog from './analog.js';
+import taught from './taught.js';
 
 export const IS = ['same', 'new', 'gone'], KNOWN = ['built', 'worked out', 'ours'];
 export const UNITS = { reads: 'GB a second', adds: 'sums a second', perGB: 'J for a GB', warms: '°C for a W' };
@@ -59,5 +61,5 @@ export function check(m, layers) {
 }
 
 /* as the lab reads them. troubles: what holds it up, and the layer where that lies; changes: the layers with a plate of their own; says: what stands at each layer; inside: what is built of it inside */
-export const MACHINES = [today, adds, beneath, flows, cast, analog].map(m => ({ ...m, troubles: of(m, ([id, l]) => (l.stops ?? []).map(k => [k, id])), changes: list(m).filter(([, l]) => l.is !== 'same').map(([id]) => id),
+export const MACHINES = [today, adds, beneath, flows, cast, analog, taught].map(m => ({ ...m, troubles: of(m, ([id, l]) => (l.stops ?? []).map(k => [k, id])), changes: list(m).filter(([, l]) => l.is !== 'same').map(([id]) => id),
   ...(m.whole && { says: { whole: m.whole, ...of(m, ([id, l]) => [[id, saysOf(l)]]) }, inside: of(m, ([, l]) => Object.entries(l.inside ?? {})) }) }));

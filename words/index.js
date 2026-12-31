@@ -23,6 +23,7 @@ import beneath from './en/beneath.js';
 import flows from './en/flows.js';
 import cast from './en/cast.js';
 import analog from './en/analog.js';
+import taught from './en/taught.js';
 import questions from './en/questions.js';
 import stuck from './en/stuck.js';
 import cards from './en/cards.js';
@@ -41,14 +42,15 @@ import beneathTold from './en/stories/beneath.js';
 import flowsTold from './en/stories/flows.js';
 import castTold from './en/stories/cast.js';
 import analogTold from './en/stories/analog.js';
+import taughtTold from './en/stories/taught.js';
 import { find } from '../lab/atlas.js';
 
 /* the parts of a place with their stories beside them: a thing has one entry, wherever its words are read */
 const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
 const joined = (a, b) => Object.fromEntries([...new Set([...Object.keys(a ?? {}), ...Object.keys(b)])].map(k => [k, isObject(b[k]) ? joined(a?.[k], b[k]) : b[k] ?? a[k]]));
 const withStories = (words, told) => Object.fromEntries(Object.entries(words).map(([id, w]) => [id, w && told[id] && w.parts ? { ...w, parts: joined(w.parts, told[id]) } : w]));
-export const TOLD = { mind: mindTold, machine: machineTold, package: packageTold, chip: chipTold, blocks: blocksTold, topwires: topwiresTold, wiring: wiringTold, gate: gateTold, switch: switchTold, atom: atomTold, adds: addsTold, beneath: beneathTold, flows: flowsTold, cast: castTold, analog: analogTold };
-export const ENGLISH = withStories({ lab, questions, stuck, cards, whole, mind, machine, package: package_, chip, blocks, topwires, wiring, lowwires, gate, switch: switch_, atom, adds, beneath, flows, cast, analog }, TOLD);
+export const TOLD = { mind: mindTold, machine: machineTold, package: packageTold, chip: chipTold, blocks: blocksTold, topwires: topwiresTold, wiring: wiringTold, gate: gateTold, switch: switchTold, atom: atomTold, adds: addsTold, beneath: beneathTold, flows: flowsTold, cast: castTold, analog: analogTold, taught: taughtTold };
+export const ENGLISH = withStories({ lab, questions, stuck, cards, whole, mind, machine, package: package_, chip, blocks, topwires, wiring, lowwires, gate, switch: switch_, atom, adds, beneath, flows, cast, analog, taught }, TOLD);
 export const LANGUAGES = ['en'];
 
 let now = ENGLISH, language = 'en';

@@ -21,7 +21,7 @@ const by = id => MEASURES.find(m => m.id === id), near = (a, b, d, t) => assert.
 test('every measure has its words, and says a number for every machine at any number of answers', () => {
   for (const m of MEASURES) {
     assert.ok(word(`lab.measures.${m.id}.name`) && word(`lab.measures.${m.id}.line`));
-    MACHINES.forEach((_, k) => [1, 32, 95].forEach(n => { const { v, said } = judged(m, waitAt(n, k)); assert.ok(v > 0 && /\d/.test(said) && !/NaN|undefined/.test(said), `${m.id} ${k} ${n}: ${said}`); }));
+    MACHINES.forEach((x, k) => x.job || [1, 32, 95].forEach(n => { const { v, said } = judged(m, waitAt(n, k)); assert.ok(v > 0 && /\d/.test(said) && !/NaN|undefined/.test(said), `${m.id} ${k} ${n}: ${said}`); }));
     assert.deepEqual(judged(m, { ...waitAt(1), none: true }), { v: 0, said: null }, 'where no chip works, nothing is judged');
   }
   for (const s of SLIDERS) assert.ok(!('judged' in s), `${s.id}: what the race is judged by is turned by the visitor's hand alone, and no layer has one of its own`);

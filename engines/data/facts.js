@@ -1990,6 +1990,7 @@ export const BEHIND = {
   letgo: ['guests-let-go'], steps: ['diamond-gap', 'glass-gap'], aim: ['memory-with-adders'], row: ['one-row'], samsung: ['memory-that-adds'], under: ['adders-in-memory'],
   joined: ['whole-or-tried'], pile: ['h100-in-air', 'heat-through-chips', 'heat-under-memory'], keeping: ['warm-memory'], along: ['a-row-of-chips'],
   alongSpeed: ['words-from-a-row', 'seventy-billion-in-a-row', 'price-of-a-chip-alone'], alone: ['memory-on-the-chip-only'], handed: ['handed-on'], strips: ['chips-in-strips'], metal: ['a-mind-in-metal'], largeMetal: ['a-large-mind-in-metal'], later: ['minds-that-came-after'],
+  coupled: ['a-net-that-teaches-itself'], never: ['it-never-settles', 'deaf-to-what-is-weak'],
   currents: ['a-mind-in-currents'], flash: ['sums-in-flash'], byHeat: ['sums-in-currents'],
   recipe: ['memory-recipe'], skins: ['memory-skins', 'adders-line'], stands: ['raised-voltage', 'glass-gives-way', 'glass-by-field'], keeps: ['memory-keeps'], wire: ['wire-charge'],
   word: [], width: ['narrower-sheets', 'charge-in-wires'], stray: ['ibm-2nm-nanosheet', 'leaking-away'], way: ['moving-on-chip'], asked: ['shared-memory-measured'], apart: ['a100-package'],

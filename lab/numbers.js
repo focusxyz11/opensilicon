@@ -44,6 +44,8 @@ import serve from '../engines/serves.js';
 import { CHIPS, STAGES, HOLDS } from '../engines/flows.js';
 import * as metal from '../engines/cast.js';
 import * as currents from '../engines/analog.js';
+import { ANSWER, PIECES as NET, TEACHING, WIDE as CROSSINGS } from '../engines/taught.js';
+import { SLOWER } from './lessons.js';
 import meeting, { MEETS, USUAL, NUMBERS as KEPT_HERE, STEPS as MARKS } from '../engines/meet.js';
 import spread from '../engines/spread.js';
 import onward, { ROWS, ALONG } from '../engines/onward.js';
@@ -119,6 +121,8 @@ const analogNumbers = (answers, again = PULL.again.start) => {
   return { anWrong: ofHundred(w.wrong), anRight: ofHundred(100 - w.wrong), anFresh: ofHundred(100 - currents.rightAt(1, 1)), anAll: say('pieces', currents.CHIPS), anHolds: say('billions', Math.round(currents.HOLDS / 1e9)), anFloors: String(f('floors')), anHeights: String(f('steps')), anMeet: String(f('meet')), anOut: String(f('out')), anEach: `${f('ns')} ns`, anBefore: sig2(currents.BEFORE).toLocaleString('en-US'),
     anMs: `${w.ms < 9.95 ? w.ms.toFixed(1) : Math.round(w.ms)} ms`, anPass: `${Math.round(currents.PASS * again * 1e6).toLocaleString('en-US')} µs`, anWhole: aSecond(w.all), anTakes: say('joules', joules(w.energy)), anRoom: PULL.answers.show(currents.FULL) };
 };
+/* and of the net that teaches itself (engines/taught.js) */
+const taughtNumbers = () => ({ tnPieces: String(NET.length), tnCrossings: String(CROSSINGS ** 2), tnSlower: String(SLOWER), tnAnswer: (ANSWER * 1e9).toFixed(1), tnTeaching: TEACHING.toFixed(0), tnStore: String(figure('it-never-settles', 'holds').value) });
 /* and on one wire of it, where so many numbers meet (engines/meet.js, places/meet) */
 export const meetNumbers = (n = PULL.meet.start, missing = 0) => {   // missing: how much of the sum a hand has taken out, which every reading lacks
   const values = runEngine(meeting, { meet: n }).values, v = { ...values, off: Math.hypot(values.off, missing / USUAL) }, percent = x => `${Math.round(100 * x)}%`, says = (k, x) => word(`analog.meets.${k}`, { n: x });
@@ -237,7 +241,7 @@ export const groupsAt = s => [
   { lightFar: `${Math.round(runEngine(trip, { far: STRETCH, supply: Math.max(V_LOW, Math.min(V_TOP, s.supply)) }).values.ns * LIGHT / 1e7)} cm`,
     lowestNow: volts(low(s.change?.guests ?? PULL.guests.start)),   // the lowest voltage a chip lives at with so many guests
     slowness: slowness(s.supply), toOpen: count(runEngine(oneWord, { supply: 1 }).values.electrons * s.supply) },
-  waitWords(s.answers ?? 1, s.change), beneathNumbers(s.answers ?? 1, s.high, s.ways), flowNumbers(s.answers ?? 1, s.chips), castNumbers(s.answers ?? 1, s.months), analogNumbers(s.answers ?? 1, s.again), meetNumbers(s.meet), drawn(s.answers ?? 1, s.change), outwardNumbers(s.answers ?? 1, s.change), judgedAs(s.answers ?? 1), packNumbers(s.change), keptNumbers(s.change), idleOf(s.answers ?? 1, s.change), blockNumbers(s.answers ?? 1),
+  waitWords(s.answers ?? 1, s.change), beneathNumbers(s.answers ?? 1, s.high, s.ways), flowNumbers(s.answers ?? 1, s.chips), castNumbers(s.answers ?? 1, s.months), analogNumbers(s.answers ?? 1, s.again), taughtNumbers(), meetNumbers(s.meet), drawn(s.answers ?? 1, s.change), outwardNumbers(s.answers ?? 1, s.change), judgedAs(s.answers ?? 1), packNumbers(s.change), keptNumbers(s.change), idleOf(s.answers ?? 1, s.change), blockNumbers(s.answers ?? 1),
   ...(kept ??= fixed()), Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
   keepNumbers(s.glass, s.reach),
   { batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,
