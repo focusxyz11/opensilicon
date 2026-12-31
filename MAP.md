@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 35 addresses built**, 6 machines, about 60,000 words, one language, 204 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 35 addresses built**, 6 machines, about 62,000 words, one language, 204 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -43,7 +43,7 @@ What each layer promises the one above it, where a file says so (`machines/`); t
 - Adders beneath, Chip: 820 GB a second, 57,000,000,000,000 sums a second, 0.007 J for a GB
 - Adders beneath, Block: 51 GB a second, 3,600,000,000,000 sums a second
 
-Each goes through every layer: 50 findings more, at `place/stack~machine`.
+Each goes through every layer: 52 findings more, at `place/stack~machine`.
 
 ## Beside a brain
 
@@ -159,6 +159,8 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 24 sour
 | `package/stack~analog` | How thick each floor is drawn: a real piece is thousands of times as wide as it is high. And a whole piece as large as today’s big chip, which nobody has made. |
 | `chip/stack~analog` | How many fields there are, and how the next floor is chosen. Only a few of each are drawn. |
 | `blocks/stack~analog` | How few they are here, how slow it is, and how much it trembles: far more than a real one does, so that you see it. And that each number stands a little beside its wire. |
+| `blocks/larger~analog` | That the numbers are whole ones from 1 to 9 and none takes away; in a real mind about half of them do. That the same comes in for all. How the wire branches. That the door’s marks reach to the largest sum there could be. And that these numbers tremble as those in another kind of memory do. |
+| `blocks/idea~analog` | That no number takes away, so that the row only ever goes forward. That the marks reach to the largest sum there could be. And how much each piece trembles: carried over from another kind of memory, a month after it was written. |
 | `gate/stack~analog` | That an empty place is the best picture for that. |
 | `switch/stack~analog` | How many electrons there are: a few dozen stand for them. And the shape: a real one goes all round a thin tube. |
 | `atom/stack~analog` | That this shaking is what counts most. In a real wire there are more things that tremble, and some of them fade. |

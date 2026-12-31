@@ -1,4 +1,6 @@
 /* The stories of the things of one machine, layer by layer, in English: physics that adds. As in words/en/stories/adds.js. */
+import inside from '../analog-inside.js';
+
 export default {
   mind: {
     says: { is: 'An answer of this machine to a sum told as a story. Each tile is a step, and each step leans on the one before.', now: 'Every sum is made {again}. Of a hundred like this it gets {anWrong} wrong.', without: 'You would have only [[today’s answer|holds]], and nothing to doubt.', try: 'Have the sums made again. From when on do the two rows say the same?', guess: 'The story, and at which step it goes wrong.' },
@@ -31,7 +33,8 @@ export default {
     kept: { is: 'A number the mind has learned, as how well a crossing conducts. Large ones let much through.', now: 'It was set to one of {anHeights} steps, and has faded a little since.', without: 'Its share would be missing in [[the sum|wire]], and nobody would notice.', guess: 'That it is drawn larger where it lets more through.' },
     wire: { is: 'A piece of metal. Whatever flows into it anywhere flows out at its end.', now: 'A real one adds {anMeet} numbers in {anEach}.', without: '[[Many small currents|kept]], and no sum.', guess: 'How many meet here: a few for very many.' },
     reader: { is: 'A small cup that the current fills. When it is full it is emptied, and the column beside it grows by one.', now: 'The pale columns are the last three counts, and the line is where all should be. Each is a little off.', without: '[[The sum|wire]] would be a current, and no chip could use it.', guess: 'How far off it is here: far more than in a real one, so that it can be seen.' },
-    cell: { is: 'One crossing of a row and [[a wire|wire]].', now: 'A number is multiplied here, and nothing decides.', without: 'One product less.' }
+    cell: { is: 'One crossing of a row and [[a wire|wire]].', now: 'A number is multiplied here, and nothing decides.', without: 'One product less.' },
+    ...inside.stories
   },
   gate: {
     empty: { is: 'The place where four switches make a gate in every other machine. These are only its outlines.', now: 'Nobody has to decide anything here, for the sum is already made.', without: 'With gates here every mistake would be wiped away, and every sum would take hundreds of them. [[The way|through]] goes on without.' },

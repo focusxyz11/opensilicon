@@ -1,6 +1,8 @@
 /* The words of one machine, in English: physics that adds. As in words/en/adds.js: `says` holds what the whole of it and each layer
    says; the rest only what is other than today's. `takes`, read from the top, is one chain of reasons. `sum`: a sum told as a story, step
    by step, as it holds and as this machine may say it. Strings only. */
+import inside from './analog-inside.js';
+
 export default {
   rail: 'Physics that adds',
   line: 'currents meet in a wire, and that is the sum',
@@ -23,7 +25,7 @@ export default {
     machine: { much: '{anAll}', of: 'hold the mind, and never send it' },
     package: { much: '{anFloors} floors', of: 'of numbers in every piece' },
     chip: { much: 'one floor', of: 'of every field adds at a time' },
-    blocks: { much: 'one wire', of: 'adds {anMeet} numbers by itself' },
+    blocks: { much: 'one wire', of: 'adds all that meets on it' },
     gate: { much: 'no gate', of: 'is needed to add' },
     switch: { much: 'half open', of: 'as far as its number says' },
     atom: { much: 'a few electrons', of: 'too many, and the sum is off' }
@@ -159,12 +161,14 @@ export default {
       guess: 'That this shaking is what counts most. In a real wire there are more things that tremble, and some of them fade.'
     }
   },
+  inside: { blocks: { larger: inside.larger, idea: inside.idea } },
+  meets: inside.meets,
   labels: {
     mind: { says: 'this machine', holds: 'today’s machine', hundred: 'sums that hold' },
     machine: { pieces: 'the mind', rest: 'the other work', said: 'what was said', way: 'to and fro' },
     package: { doors: 'reads them', floors: 'the numbers', joint: 'joined' },
     chip: { fields: 'fields', floor: 'this floor adds', readers: 'counters' },
-    blocks: { comes: 'comes in', kept: 'a number', wire: 'here they meet', reader: 'a counter' },
+    blocks: { comes: 'comes in', kept: 'a number', wire: 'here they meet', reader: 'a counter', ...inside.labels },
     gate: { empty: 'no gate' },
     switch: { held: 'locked in', stream: 'gets through', pull: 'the pull' }
   },
@@ -205,7 +209,8 @@ export default {
       kept: { name: 'a number of the mind', line: 'It lets through as much as it is worth.' },
       wire: { name: 'the wire that adds', line: 'All its currents run together, and that is the sum.' },
       reader: { name: 'a counter', line: 'How much arrived: now, and the last three times.' },
-      cell: { name: 'one crossing', line: 'There is no gate in it.' }
+      cell: { name: 'one crossing', line: 'There is no gate in it.' },
+      ...inside.parts
     },
     gate: {
       empty: { name: 'an empty place', line: 'Gates stand here in every other machine.' },

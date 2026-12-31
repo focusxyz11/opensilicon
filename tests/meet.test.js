@@ -1,0 +1,81 @@
+/* One wire on which currents meet (engines/meet.js, places/meet): the sum is really added up, a reading is off by as much as the law says, few numbers are dear and many are dim, and what
+   the picture shows is what the engine worked out. */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import meet, { LARGEST, MEETS, NUMBERS, STEPS, TREMBLES, USUAL, reading, sharesAt, stepOf } from '../engines/meet.js';
+import { figure } from '../engines/data/facts.js';
+import { checkEngine, runEngine } from '../engines/contract.js';
+import { createMeet, reachOf, view } from '../places/meet/index.js';
+import { createAdder } from '../places/blocks/adder.js';
+import { createHand } from '../places/queue/hand.js';
+import { createBoxes } from '../kit/boxes.js';
+import { styleAt } from '../kit/styles.js';
+import { meetNumbers, valuesAt } from '../lab/numbers.js';
+import { find } from '../lab/atlas.js';
+import { thingsAt } from '../lab/things.js';
+import * as THREE from '../kit/vendor/three.min.js';
+import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
+
+const at = n => runEngine(meet, { meet: n }).values, V = valuesAt({ supply: 0.7, alive: 240, heat: 100, passes: true, reads: '1' }), HERE = find('blocks/larger~analog').at;
+const stageOf = () => ({ THREE, RoundedBoxGeometry, scene: new THREE.Scene() }), STATE = { zoom: HERE.zoom, level: 2, made: HERE.made, style: styleAt({ larger: 1 }), heat: 0, dt: 1 / 30, still: false, held: false, room: [255, 172, 1270, 595], unit: 800, small: false, size: [1440, 900], set: { meet: 512 }, pull() {} };
+const make = (more = {}) => { const s = stageOf(), a = createMeet(s, createBoxes(s)); a.update({ ...STATE, ...more }); return a; };
+
+test('a reading is the sum of what each number lets through, on one of the door’s marks, and it is off by what the law says', () => {
+  assert.deepEqual(checkEngine(meet, 'meet'), []); assert.equal(MEETS.at(-1), figure('sums-in-flash', 'meet').value);
+  assert.ok(NUMBERS.every(v => Number.isInteger(v) && v >= 1 && v <= LARGEST));
+  const q = reading(16, 3); assert.ok(Math.abs(q.sum - [...Array(16).keys()].reduce((s, i) => s + sharesAt(i, 3), 0)) < 1e-9); assert.equal(q.meant, NUMBERS.slice(0, 16).reduce((a, b) => a + b, 0)); assert.equal(q.read / stepOf(16) % 1, 0);
+  for (const n of MEETS) {
+    const all = [...Array(600).keys()].map(r => { const q = reading(n, r); return (q.read - q.meant) / USUAL; }), mean = all.reduce((a, b) => a + b) / 600, off = Math.sqrt(all.reduce((s, v) => s + v * v, 0) / 600);
+    assert.ok(Math.abs(mean) < 0.2 * at(n).off, `${n}: it leans to neither side`); assert.ok(Math.abs(off / at(n).off - 1) < 0.1, `${n}: ${off} and not ${at(n).off}`);
+  }
+  /* each trembles by itself */
+  const one = [...Array(2000).keys()].map(r => (sharesAt(7, r) - NUMBERS[7]) / USUAL); assert.ok(Math.abs(Math.sqrt(one.reduce((s, v) => s + v * v, 0) / 2000) / TREMBLES - 1) < 0.06);
+});
+
+test('the more meet, the cheaper each is and the more numbers the sum is off by; and no number of them is both cheap and sharp', () => {
+  MEETS.slice(1).forEach((n, i) => { const [a, b] = [at(MEETS[i]), at(n)]; assert.ok(b.takes < a.takes && b.off > a.off && b.part < a.part && b.door < a.door); });
+  assert.ok(at(4).takes > 1 && at(4).off < 1 && at(512).takes < 0.5 && at(512).off > 5); assert.equal(MEETS.some(n => meet.run({ meet: n }).passes), false);
+  assert.equal(stepOf(512) * STEPS, 512 * LARGEST);
+});
+
+test('the turn on the page can be done: with four one sees that a number is missing, with 512 not', () => {
+  const gone = (n, i) => { const m = o => [...Array(16).keys()].reduce((s, r) => s + reading(n, r, o).read, 0) / 16; return (m(new Set()) - m(new Set([i]))) / USUAL / at(n).off; };
+  assert.ok(gone(4, 1) > 1.5); assert.ok(gone(512, 1) < 0.3);
+});
+
+test('what is seen first is no lucky sample: the first sixteen beads lie as far off as the law says, few or many', () => {
+  for (const n of MEETS) { const far = [...Array(16).keys()].map(k => reading(n, 1 + k)).map(q => q.sum - q.meant), rms = Math.hypot(...far) / 4 / USUAL; assert.ok(Math.abs(rms / at(n).off - 1) < 0.25, `${n}: ${rms.toFixed(2)} for ${at(n).off.toFixed(2)}`); }
+});
+
+test('the row ends where the sum ends, what is taken out counts in what is said, and a heap stays on the board', () => {
+  for (const n of [4, 64, 512]) { const a = make({ level: 3, set: { meet: n } }), { came, n: m } = a.now(), end = [...Array(m).keys()].reduce((s, i) => s + sharesAt(i, a.now().round), 0); assert.ok(Math.abs(end - came.sum) < 1e-9); }
+  const a = make({ set: { meet: 4 } }), said = () => a.telling().text; assert.match(said(), /less than one/); for (let i = 0; i < 4; i++) a.flip(i); a.update({ ...STATE, set: { meet: 4 } });
+  assert.match(said(), /^4 taken out: .*≈ 4 numbers|^4 taken out: .*≈ 3\.\d numbers/); const gone = [0, 1, 2, 3].reduce((s, i) => s + NUMBERS[i], 0); assert.equal(a.values().meetsOff, meetNumbers(4, gone).meetsOff);
+  const box = a.spots().find(s => s.id === 'reads').boxes[0], door = a.spots().find(s => s.id === 'meant').boxes[0]; assert.ok(box[5] < door[5] + 2e5, 'no bead runs off its board');
+  assert.equal(meetNumbers(512, 5).meetsOff.length > 0 && Math.abs(Math.hypot(at(512).off, 1) - at(512).off) < 0.1, true, 'and among 512 one more or less is not heard');
+});
+
+test('few or many, the beads lie on what was read, a click takes a number out, and the names and stories say what is there', () => {
+  for (const level of [2, 3]) for (const n of MEETS) {
+    const a = make({ level, set: { meet: n } }), now = a.now(); assert.equal(now.n, n); assert.equal(now.heap.length, 16);
+    now.heap.forEach((q, k) => assert.ok(Math.abs(q.x - (reading(n, now.round - k).read - now.came.meant) / reachOf(n) * 7.5) < 1e-9));
+    assert.deepEqual(a.spots().map(s => s.id).sort(), thingsAt(`blocks/${level === 2 ? 'larger' : 'idea'}~analog`).slice().sort());
+    for (const s of a.spots()) { const hit = a.pick([s.at[0], s.at[1] + 9e7, s.at[2]], [0, -1, 0], V); assert.ok(hit, `${level} ${n} ${s.id}`); assert.doesNotMatch(hit.name + hit.line, /[{}]/); }
+    assert.match(a.telling().text, n === 4 ? /^4 meet: .*less than one number/ : /meet: a reading is off by/); assert.equal(a.values().meetsOff, meetNumbers(n).meetsOff);
+  }
+  const a = make({ set: { meet: 4 } }), s = a.spots().find(s => s.id === 'piece'), was = a.now().came.sum; a.pick([s.at[0], s.at[1] + 9e7, s.at[2]], [0, -1, 0], V).act.do(); a.update({ ...STATE, set: { meet: 4 } });
+  assert.equal(a.now().out.length, 1); assert.ok(a.now().came.sum < was); assert.match(a.telling().text, /^1 taken out/); a.labels().find(l => l.is === 'does').do(); assert.equal(a.now().out.length, 0);
+});
+
+test('time goes round by round, and stands still under a hand, under a question and with less motion', () => {
+  const a = make(), { round, u } = a.now(); a.after(8); assert.equal(a.now().round, round + 1);
+  const v = a.now().u; a.update({ ...STATE, held: true }); assert.equal(a.now().u, v); const b = make({ still: true }), w = b.now().u; b.update({ ...STATE, still: true }); assert.equal(b.now().u, w); assert.ok(u > 0);
+});
+
+test('it is there in its own machine only, and all of it stands clear of the words', () => {
+  const a = make(); assert.ok(a.holds(HERE.zoom, 2, HERE.made) && a.holds(HERE.zoom, 3, HERE.made) && !a.holds(HERE.zoom, 2, 0)); assert.equal(a.update({ ...STATE, made: 0 }), null);
+  const s = stageOf(), adder = createAdder(s, createBoxes(s)), hand = createHand(s), step = { level: 3, dt: 1 / 30, still: false, held: false, wide: 900, deep: 1, heat: 0, pace: 1 };
+  adder.update({ ...step, made: HERE.made }); assert.equal(hand.holds(HERE.zoom, 3, HERE.made), false); assert.ok(s.scene.children.every(c => !c.visible)); adder.update({ ...step, made: 0 }); assert.ok(hand.holds(HERE.zoom, 3, 0));
+  for (const [W, room] of [[1440, [255, 172, 1270, 595]], [1100, [255, 130, 930, 370]], [390, [36, 142, 372, 520]]]) for (const t of [0, 1]) { const v = view(room, 800, t); assert.ok(v.at[0] - v.wide / 2 >= room[0] - 1 && v.at[0] + v.wide / 2 <= room[2] + 1 && v.wide > 0.36 * W, `${W}: ${v.wide.toFixed(0)} wide`); }
+});

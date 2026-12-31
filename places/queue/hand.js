@@ -15,7 +15,7 @@ export function createHand(stage) {
     ...all,
     update({ close: id, into }) { close = id; inside = into; return null; },
     labels: () => all.labels().map(l => ({ ...l, w: l.w * smooth(0.7, 1, inside) })),   // its things are soon something else (places/fold/block.js)
-    holds: (zoom, level, made = 0) => all.holds(zoom, level) || (!made && !!standing() && zoom === at && level > 1.95 && level < 2.05),
+    holds: (zoom, level, made = 0) => !made && (all.holds(zoom, level) || (!!standing() && zoom === at && level > 1.95 && level < 2.05)),
     pick: (...a) => standing().pick(...a), spots: () => standing().spots(),
     grab({ o, d }) {
       const what = close === 'digit' ? standing().pick(o, d, {})?.act?.digit : close, up = close === 'digit' ? -1 : 1;   // a number grows upwards, the lanes and adders downwards

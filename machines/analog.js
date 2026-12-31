@@ -12,7 +12,7 @@ export default {
     machine: { is: 'new', known: 'worked out', stops: ['rest', 'road'], from: ['flash', 'busy'], leads: ['package/stack~analog', 'chip/stack', 'machine/stack~cast'] },
     package: { is: 'new', known: 'built', from: ['flash'], leads: ['chip/stack~analog', 'switch/stack~analog', 'package/stack~beneath'] },
     chip: { is: 'new', known: 'built', from: ['flash'], leads: ['blocks/stack~analog', 'machine/stack~flows', 'chip/stack'] },
-    blocks: { is: 'new', known: 'built', stops: ['sums'], from: ['flash', 'byHeat'], leads: ['gate/stack~analog', 'blocks/larger', 'atom/stack~analog'] },
+    blocks: { is: 'new', known: 'built', stops: ['sums'], from: ['flash', 'byHeat'], leads: ['gate/stack~analog', 'blocks/larger~analog', 'atom/stack~analog'], inside: { blocks: { larger: { from: ['currents', 'byHeat', 'flash'], leads: ['blocks/idea~analog', 'blocks/larger', 'mind/stack~analog'] }, idea: { from: ['currents', 'flash'], leads: ['blocks/larger~analog', 'blocks/larger', 'atom/stack~analog'] } } } },
     gate: { is: 'gone', goes: 'switch', from: ['word'], leads: ['switch/stack~analog', 'gate/stack', 'mind/stack~analog'] },
     switch: { is: 'new', known: 'built', from: ['flash'], leads: ['atom/stack~analog', 'switch/stack', 'blocks/stack~cast'] },
     atom: { is: 'same', known: 'built', from: ['currents'], leads: ['mind/stack~analog', 'atom/larger'] }

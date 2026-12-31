@@ -164,6 +164,17 @@ for (const [name, how, after] of [['under', { rows: 3 }, 5.5], ['under-one', { r
   await page.evaluate(() => { window.__lab.pull('ways', 1024); window.__lab.pull('answers', 1); });
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
+/* one wire where currents meet: few, many, one taken out, and the same sum as an idea */
+for (const [name, level, n, off] of [['meet', 'larger', 512], ['meet-few', 'larger', 4, 1], ['meet-idea', 'idea', 512], ['meet-idea-few', 'idea', 8]]) {
+  if (only && !only.includes(name) && !only.includes('meet')) continue;
+  await page.evaluate(([l, n]) => { window.__lab.pull('meet', n); window.__lab.be(`blocks/${l}~analog`); }, [level, n]);
+  await settle(5);
+  await page.evaluate(i => { const p = window.__lab.stage.scene.getObjectByName('meet').userData.place; if (i !== null) p.flip(i); p.after(2.2); }, off ?? null);
+  await settle(14);
+  await shot(name);
+  await page.evaluate(i => { if (i !== null) window.__lab.stage.scene.getObjectByName('meet').userData.place.flip(i); window.__lab.pull('meet', 512); }, off ?? null);
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
 /* one word being chosen: before it, on its way, at its most daring, and with the word that counts covered up */
 for (const [name, daring, how] of [['mind', 1, {}], ['mind-goes', 1, { at: 1.9, falls: 0.4 }], ['mind-daring', 3, {}], ['mind-covered', 1, { hides: [3] }]]) {
   if (only && !only.includes(name) && !only.includes('mind')) continue;
