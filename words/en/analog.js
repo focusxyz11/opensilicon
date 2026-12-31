@@ -151,7 +151,7 @@ export default {
     },
     atom: {
       name: 'It never holds still',
-      lead: 'The same number comes in every time. Heat shakes them, and a different number gets out.',
+      lead: 'The same number comes in each time. Heat shakes them: another number gets out.',
       body: [
         'This is [[silicon|silicon]], as in every machine. A current is a crowd of [[electrons|crowd]] that push through it, and a crowd never passes evenly. Heat shakes them all the time, and there the mistake begins. Count [[those that got out|counted]] in one moment, and in the next: it is not the same.',
         'In every other machine that does not matter. A gate only asks whether many come or few, and there is a wide gap between the two. Here the crowd itself is the number.',
