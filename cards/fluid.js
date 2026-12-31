@@ -51,7 +51,7 @@ export default {
       WORK.forEach(({ then, now }, p) => { for (let k = then; k < now; k++) put(p, k, came-- > 0 ? AMBER : HOT); }); b.done(c);
     };
   },
-  /* both grow up at once. The foal is on its legs from the first day, and a horse is all that it becomes. The child lies, crawls, stands, walks, and then goes on, from book to book, until it is over the
+  /* both grow up at once. The foal is on its legs from the first day, and a horse is all that it becomes: longer, deeper, with a full mane, on legs that were nearly long enough from the start. The child lies, crawls, stands, walks, and then goes on, from book to book, until it is over the
      foal's head. A book is there only once it is climbed. How they stand and step hangs on the hand alone, so that wherever it rests they are seen in the middle of a step */
   beyond: h => {
     const g = h.group(), ball = (to, mat, x, y, z, r, sx = 1, sy = 1, sz = 1) => { const m = h.mesh(new h.T.SphereGeometry(r, 26, 18), mat, to); m.position.set(x, y, z); m.scale.set(sx, sy, sz); return m; };
@@ -59,19 +59,19 @@ export default {
     const joint = (to, x, y, z = 0) => { const j = h.group(to); j.position.set(x, y, z); return j; }, bone = (to, mat, l, a, b) => { h.mesh(new h.T.CylinderGeometry(a, b, l, 20), mat, to).position.y = -l / 2; ball(to, mat, 0, 0, 0, a); ball(to, mat, 0, -l, 0, b); return to; };
     const limb = (to, x, y, z, mats, [l1, l2], [a, b, c]) => { const top = bone(joint(to, x, y, z), mats[0], l1, a, b), low = bone(joint(top, 0, -l1), mats[1], l2, b, c); return { top, low, set: (p, q) => { top.rotation.z = p; low.rotation.z = q - p; } }; };
 
-    const foal = h.group(g), coat = h.mat('#c08a58', { rough: 0.8 }), dark = h.mat('#5b3c28', { rough: 0.9 }), eye = h.mat('#1d1712', { rough: 0.3 }), trunk = h.group(foal);
-    const barrel = h.mesh(new h.T.CapsuleGeometry(2.35, 4.6, 10, 26).rotateZ(Math.PI / 2), coat, trunk); barrel.position.y = 1.5; barrel.scale.z = 0.86; ball(trunk, coat, -2.7, 1.9, 0, 2.55, 1, 1, 0.88); ball(trunk, coat, 2.7, 1.8, 0, 2.5, 1, 1, 0.86);
-    const neck = bone(joint(trunk, 3.5, 2.8), coat, 5.4, 1.75, 1.15); neck.rotation.z = 2.6; const head = joint(trunk, 6.4, 7.6); bone(head, coat, 3.5, 1.45, 0.85).rotation.z = 1.05; ball(head, dark, 0, -3.75, 0, 0.8);
-    for (const e of [-1, 1]) { ball(head, eye, 0.75, -0.9, e * 1.12, 0.34); const ear = h.mesh(new h.T.ConeGeometry(0.62, 2.6, 14), coat, head); ear.position.set(-0.75, 1.5, e * 0.8); ear.rotation.set(e * 0.3, 0, 0.35); }
-    for (let i = 0; i < 6; i++) ball(trunk, dark, 3 + i * 0.52, 4.5 + i * 0.86, 0, 0.72, 1, 1, 0.6); const tail = bone(joint(trunk, -5, 2.7), dark, 3.4, 0.4, 0.75); tail.rotation.z = -0.4;
-    const legs = [[-2.9, 1.25], [-2.9, -1.25], [2.9, 1.25], [2.9, -1.25]].map(([x, z]) => { const l = limb(trunk, x, 0.4, z, [coat, coat], [4.9, 4.6], [1.35, 0.72, 0.52]); const hoof = h.mesh(new h.T.CylinderGeometry(0.58, 0.82, 0.9, 16), dark, l.low); hoof.position.y = -4.75; return l; });
+    const foal = h.group(g), coat = h.mat('#c08a58', { rough: 0.8 }), dark = h.mat('#5b3c28', { rough: 0.9 }), eye = h.mat('#1d1712', { rough: 0.3 }), trunk = h.group(foal), bulk = joint(trunk, 0, 1.6);
+    const barrel = h.mesh(new h.T.CapsuleGeometry(2.35, 4.6, 10, 26).rotateZ(Math.PI / 2), coat, bulk); barrel.position.y = -0.1; barrel.scale.z = 0.86; ball(bulk, coat, -2.7, 0.3, 0, 2.55, 1, 1, 0.88); ball(bulk, coat, 2.7, 0.2, 0, 2.5, 1, 1, 0.86);
+    const neck = bone(joint(trunk, 3.5, 2.8), coat, 5.4, 1.75, 1.15); const head = joint(trunk, 6.4, 7.6); bone(head, coat, 3.5, 1.45, 0.85); ball(head, dark, 0, -3.75, 0, 0.8);
+    for (const e of [-1, 1]) { ball(head, eye, 0.75, -0.9, e * 1.12, 0.34); const ear = h.mesh(new h.T.ConeGeometry(0.62, 2.6, 14), coat, head); ear.position.set(-0.5, 1.6, e * 0.8); ear.rotation.set(e * 0.3, 0, 0.1); }
+    const mane = [...Array(9)].map((_, i) => ball(neck, dark, 1.35 - i * 0.06, -0.3 - i * 0.68, 0, 0.72, 1, 1, 0.6)), lock = ball(head, dark, 0.7, 0.9, 0, 0.8, 1, 1, 0.8), tail = bone(joint(trunk, -5, 2.7), dark, 3.4, 0.4, 0.75);
+    const legs = [[-2.9, 1.25], [-2.9, -1.25], [2.9, 1.25], [2.9, -1.25]].map(([x, z]) => { const l = limb(trunk, x, 0.4, z, [coat, coat], [4.9, 4.6], [1.35, 0.76, 0.54]); const hoof = h.mesh(new h.T.CylinderGeometry(0.58, 0.82, 0.9, 16), dark, l.low); hoof.position.y = -4.75; return l; });
 
     const kid = h.group(g), skin = h.mat('#f0c7a2', { rough: 0.75 }), wool = h.mat(AMBER, { rough: 0.9 }), blue = h.mat('#345fb8', { rough: 0.9 }), hair = h.mat('#6d4426', { rough: 1 }), hips = h.group(kid), chest = h.group(hips), face = h.group(hips), LEG = [2.2, 2.1], ARM = [1.75, 1.7];
     const shirt = h.mesh(new h.T.CapsuleGeometry(1.3, 1.7, 8, 24), wool, chest); shirt.position.y = 1.9; ball(hips, blue, 0, 0, 0, 1.36); ball(face, skin, 0, 0, 0, 2); ball(face, hair, -0.42, 0.42, 0, 1.96); ball(face, skin, 1.95, -0.25, 0, 0.32); for (const e of [-1, 1]) { ball(face, eye, 1.72, 0.12, e * 0.72, 0.26); ball(face, skin, -0.05, -0.2, e * 1.95, 0.42); }
     const arms = [1, -1].map(e => { const l = limb(chest, 0, 2.75, e * 1.3, [wool, skin], ARM, [0.62, 0.5, 0.42]); ball(l.low, skin, 0, -ARM[1] - 0.25, 0, 0.58); return l; }), feet = [1, -1].map(e => { const l = limb(hips, 0, 0, e * 0.72, [blue, blue], LEG, [0.82, 0.68, 0.6]); ball(l.low, h.mat(WHITE), 0.35, -LEG[1] - 0.25, 0, 0.68, 1.45, 0.8, 1); return l; });
 
     /* the books: a pile for each step, one higher than the last */
-    const PILES = 4, T = 2.5, W = 4, x = i => (i < 0 ? 4 : 7.6 + i * W), books = []; for (let i = 0; i < PILES; i++) for (let m = 0; m <= i; m++) books.push([i, m]); const part = boxes(h, g, books.length * 4, { rough: 0.8 }), COVER = ['#7fb069', '#4a78d4', '#e2ac48', '#c57f5e'];
+    const PILES = 4, T = 3, W = 4, x = i => (i < 0 ? 4 : 7.6 + i * W), books = []; for (let i = 0; i < PILES; i++) for (let m = 0; m <= i; m++) books.push([i, m]); const part = boxes(h, g, books.length * 4, { rough: 0.8 }), COVER = ['#7fb069', '#4a78d4', '#e2ac48', '#c57f5e'];
     const ages = [0, 0.13, 0.42, 0.64, 0.84].map((from, i, all) => [from, all[i + 1] ?? 2, sign(h, g, word(`cards.fluid.ages.${i}`), [0, 0, 0], 3.2)]);
 
     /* the ways a child is: how far the chest leans, where the head is and how it is held, both upper arms and lower, both thighs and shins */
@@ -81,18 +81,22 @@ export default {
     const CHEERS = [0, 0, 0.05, 2.95, 2.95, 3.1, 3.1, 0.06, -0.06, 0.04, -0.08], blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
     g.scale.setScalar(0.94); g.position.x = -1;
     return u => {
-      const p = 1 + u * 22, big = mix(0.84, 1.1, ss(0, 1, u)); let low = 0; legs.forEach((l, i) => { const q = p + [0, 3.14, 1.57, 4.71][i], a = 0.42 * S(q) + (i < 2 ? 0.1 : 0), b = a - 0.75 * Math.max(0, C(q)) - (i < 2 ? 0.25 : 0.02); l.set(a, b); low = Math.max(low, 4.9 * C(a) + 5.2 * C(b) - 0.4); });
-      trunk.position.y = low; head.rotation.z = 0.06 * S(p * 2); tail.rotation.z = -0.4 + 0.2 * S(p); foal.scale.setScalar(big); foal.position.set(mix(-14.5, -11.5, u), 0, -2);
+      const p = 1 + u * 22, grown = ss(0.05, 0.84, u), big = mix(0.84, 1.13, grown); let low = 0; legs.forEach((l, i) => { const q = p + [0, 3.14, 1.57, 4.71][i], a = 0.42 * S(q) + (i < 2 ? 0.1 : 0), b = a - 0.75 * Math.max(0, C(q)) - (i < 2 ? 0.25 : 0.02); l.set(a, b); low = Math.max(low, 4.9 * C(a) + 5.2 * C(b) - 0.4); });
+      trunk.position.y = low; bulk.scale.set(mix(0.96, 1.36, grown), mix(0.96, 1.36, grown), mix(0.96, 1.42, grown)); legs.forEach((l, i) => { l.top.position.x = (i < 2 ? -1 : 1) * mix(2.8, 4.1, grown); l.top.position.z = (i % 2 ? -1 : 1) * mix(1.2, 1.75, grown); });
+      /* the neck, and the head at the end of it */
+      const tip = mix(2.6, 2.4, grown), long = mix(0.96, 1.42, grown), from = [mix(3.4, 4.7, grown), mix(2.8, 3, grown)]; neck.position.set(...from, 0); neck.rotation.z = tip; neck.scale.set(mix(1, 1.5, grown), long, mix(1, 1.3, grown)); mane.forEach(m => m.scale.set(mix(0.8, 1.25, grown), 1, mix(0.6, 0.9, grown))); lock.scale.setScalar(mix(0.5, 1.05, grown));
+      head.position.set(from[0] + S(tip) * 5.6 * long, from[1] - C(tip) * 5.6 * long, 0); head.rotation.z = mix(0.3, 0.55, grown) + 0.06 * S(p * 2); head.scale.set(mix(1, 1.12, grown), mix(0.96, 1.36, grown), mix(1, 1.12, grown));
+      tail.position.set(mix(-4.8, -6.7, grown), mix(2.7, 3, grown), 0); tail.rotation.z = mix(-0.4, -0.22, grown) + 0.15 * S(p); tail.scale.set(mix(1, 1.7, grown), mix(0.9, 2.3, grown), mix(1, 1.6, grown)); foal.scale.setScalar(big); foal.position.set(mix(-14.5, -12, u), 0, -2);
 
       const q = clamp((u - 0.62) / 0.33) * PILES, i = Math.min(PILES - 1, Math.floor(q)), f = q - i, way = clamp((u - 0.1) / 0.3), step = clamp((u - 0.44) / 0.18), size = u < 0.5 ? mix(0.8, 0.86, u * 2) : mix(0.86, 1.14, ss(0.5, 1, u));
       let pose = blend(LIES, crawls(S(way * 14 + 0.9)), ss(0.05, 0.16, u)); pose = blend(pose, walks(step * 7.5 + 0.9, 1 - ss(0.5, 0.62, u)), ss(0.38, 0.47, u)); pose = blend(pose, climbs(f, i % 2 ? -1 : 1), ss(0.6, 0.63, u)); const glad = ss(0.93, 0.98, u); pose = blend(pose, CHEERS, glad);
-      const [lean, neck, look, a1, a2, b1, b2, c1, c2, d1, d2] = pose, over = i < 0 ? 0 : ss(0.3, 0.85, f), up = ss(0.12, 0.6, f), y = Math.max(1.3, ...[[c1, d1], [c2, d2]].map(([c, d]) => LEG[0] * C(c) + Math.max(0.66, LEG[1] * C(d) + 0.75)));
-      hips.position.y = y; chest.rotation.z = lean; arms[0].set(a1 - lean, b1 - lean); arms[1].set(a2 - lean, b2 - lean); [1, -1].forEach((e, k) => { arms[k].top.rotation.x = e * 0.62 * glad; }); kid.rotation.y = -0.85 * glad; feet[0].set(c1, d1); feet[1].set(c2, d2); face.position.set(-S(lean) * 3.2 - S(neck) * 1.85, C(lean) * 3.2 + C(neck) * 1.85, 0); face.rotation.z = look;
+      const [lean, nape, look, a1, a2, b1, b2, c1, c2, d1, d2] = pose, over = i < 0 ? 0 : ss(0.3, 0.85, f), up = ss(0.12, 0.6, f), y = Math.max(1.3, ...[[c1, d1], [c2, d2]].map(([c, d]) => LEG[0] * C(c) + Math.max(0.66, LEG[1] * C(d) + 0.75)));
+      hips.position.y = y; chest.rotation.z = lean; arms[0].set(a1 - lean, b1 - lean); arms[1].set(a2 - lean, b2 - lean); [1, -1].forEach((e, k) => { arms[k].top.rotation.x = e * 0.62 * glad; }); kid.rotation.y = -0.85 * glad; feet[0].set(c1, d1); feet[1].set(c2, d2); face.position.set(-S(lean) * 3.2 - S(nape) * 1.85, C(lean) * 3.2 + C(nape) * 1.85, 0); face.rotation.z = look;
       const climbing = u > 0.62; kid.scale.setScalar(size); kid.position.set(climbing ? mix(x(i - 1), x(i), over) : mix(mix(-0.5, 2.6, way), x(-1), step), climbing ? mix(i * T, (i + 1) * T, up) : 0, 2);
 
       books.forEach(([j, m], k) => { const f = climbing ? ss(j - 0.75, j - 0.1, q + 0.55 - 0.1 * (j - m)) : 0, col = COVER[(j * 2 + m * 3) % COVER.length], Y = (m + 0.5) * T + (1 - f) * 5, X = x(j) + S(k * 5) * 0.18, Z = 2 + S(k * 3) * 0.4, D = 8, w = W - 0.2, front = (j + m) % 2 ? -1 : 1, s = f;
         part.put(k * 4, [X, Y, Z], [(w - 0.35) * s, (T - 0.5) * s, (D - 0.5) * s], null, '#f4ecd8'); for (const e of [-1, 1]) part.put(k * 4 + (e < 0 ? 1 : 2), [X, Y + e * (T / 2 - 0.24) * s, Z], [w * s, 0.44 * s, D * s], null, col); part.put(k * 4 + 3, [X, Y, Z + front * (D / 2 - 0.2) * s], [w * s, (T - 0.08) * s, 0.5 * s], null, col); }); part.done();
-      for (const [from, to, s] of ages) hang(s, [0, -3.6, 7], ss(from - 0.012, from + 0.012, u + (from ? 0 : 1)) * (1 - ss(to - 0.012, to + 0.012, u)));
+      for (const [from, to, s] of ages) hang(s, [0, -3.6, 7], ss(from, from + 0.012, u + (from ? 0 : 1)) * (1 - ss(to - 0.012, to, u)));
     };
   }
 };
