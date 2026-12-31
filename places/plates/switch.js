@@ -34,7 +34,7 @@ export function switch_(stage, group, b) {
   function wear(is) {
     old = is; skins.forEach(([q, c]) => { b.set(q, [-7.4, 7.4, c, c + (is ? 0.7 : 0.35), cut, front - (is ? 2.2 : 4)]); b.tint(q, is ? 'old' : 'oxide'); });
     for (let i = 0; i < CAUGHT; i++) { const f = i < 8 ? 2 : i % 2, k = f === 2 ? (i + 0.5) / 8 : (Math.floor((i - 8) / 2) + 0.5) / 4; e.put(n + i, -6.6 + 13.2 * k + 0.5 * (chance(i, 13) - 0.5), skins[f][1] + 0.95, f === 2 ? 4.6 + 1.7 * (i % 2) + 0.8 * chance(i, 14) : front - 3.1, is ? 0.85 : 0); }   // on the top one behind the frame of the layer below, on the others at their front edge
-    pull.boxes = is ? [...boxes, [-7.4, 7.4, sheet(0)[0], sheet(2)[1] + 1.8, cut, front - 1.4]] : boxes;
+    pull.boxes = is ? [...boxes, [-12.4, 7.4, sheet(0)[0], sheet(2)[1] + 1.8, cut, front - 1.4]] : boxes;
   }
   wear(false);
   return {
@@ -44,8 +44,9 @@ export function switch_(stage, group, b) {
       const to = hand ?? set.supply ?? V_TOP;
       volt = still || Math.abs(to - volt) < 1e-3 ? to : volt + (to - volt) * (1 - Math.exp(-Math.max(real, 0.004) / (hand === null ? 0.16 : 0.05)));
       if (seen !== volt) { seen = volt; b.set(full, wire(foot, high(volt))); b.set(rest, wire(high(volt), foot + tall + 0.02)); }
-      turn += dt / (2.6 * (1 + 1.3 * (1 - clock)));
+      turn += dt / ((old ? 4.2 : 2.6) * (1 + 1.3 * (1 - clock)));
       if (old !== set.worn > 0) wear(set.worn > 0);
+      pull.fill = set.tells?.switch && { slowness: set.tells.switch };
       const now = turn % 1, soft = still ? 1 : 1 - Math.exp(-dt / 0.1);
       on += ((now < 0.7 ? 1 : 0) - on) * soft; opens += ((now < 0.7 && now > (old ? LATE : 0) ? 1 : 0) - opens) * soft;   // the gate pulls; and electrons come
       gates.forEach(q => b.tint(q, 'wait', 'work', on * (0.3 + 0.7 * push)));
@@ -54,7 +55,8 @@ export function switch_(stage, group, b) {
       /* those waiting in the source, and those crossing, more of them the more the gate is on */
       for (let i = 0; i < n; i++) {
         const f = i % 3, z = mix(cut + 1.5, front - 2.5, chance(i, 2)), m = sheet(f)[1] + 0.75, u = (t * 0.42 + chance(i, 4)) % 1, x = mix(-19, 19, u), across = i < 30, r = 0.72;
-        if (across) { const held = x > -13 && opens < 0.5; e.put(i, held ? -13.4 - 5 * chance(i, 6) : x, m, z, Math.abs(x) > 12.4 && !held ? 0 : held ? 0 : r * smooth(0.1, 0.5, opens) * Math.max(0, Math.min(1, crossing - i))); }
+        if (old && i < 9 && opens < 0.5) e.put(i, -11.6 + 1.6 * Math.floor(i / 3), m, front - 4.4 + 1.2 * chance(i, 15), r * smooth(0.3, 0.9, on) * smooth(0.5, 0.2, opens));   // they have come, and cannot go on yet
+        else if (across) { const held = x > -13 && opens < 0.5; e.put(i, held ? -13.4 - 5 * chance(i, 6) : x, m, z, Math.abs(x) > 12.4 && !held ? 0 : held ? 0 : r * smooth(0.1, 0.5, opens) * Math.max(0, Math.min(1, crossing - i))); }
         else { const s = i % 2 ? 1 : -1; e.put(i, s * mix(15, 35, chance(i, 8)) + Math.sin(t * 2 + i) * 0.5, y + 10.3, mix(back + 1, front - 1, chance(i, 9)) * 0.98, Math.abs(mix(15, 35, chance(i, 8)) - 24.7) < 6 ? 0 : 0.6); }
       }
       e.send();

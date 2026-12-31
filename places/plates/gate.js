@@ -6,7 +6,7 @@
    rail stays, and where the gate gets narrower the next ones come into view (engines/width.js). How fast it goes is how fast it beats.
 
    In a worn adder it is late (`late`, in %: engines/wrong.js, lab/cases.js). Then one of its inputs goes on and off, and one sees how far along its wire the answer has come when the beat is over: not to the end. The next gate, whose
-   strip the wire leads to, begins with what was there before. Once that was measured (`timed`), both are red until the rest arrives */
+   strip the wire leads to, begins with what was there before. Once that was measured, and as long as somebody waits for it (`timed`), both are red until the rest arrives */
 
 import { mix, smooth } from '../stack/parts.js';
 import { rowAt, WIDE } from '../../engines/width.js';
@@ -76,6 +76,7 @@ export function gate(stage, group, b) {
       if (broad !== to) { broad += (to - broad) * (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / 0.2)); if (Math.abs(broad - to) < 0.05) broad = to; lie(); say(); }
       clock += dt * (which ? 0.45 : pace);   // the same gate, made of slower switches
       if (late !== (set.late ?? 0)) { late = set.late ?? 0; along(comes, 41, 41); along(lacks, 41, 41); b.tint(next, 'wait'); spots[1].boxes = late ? [...answer, b.box(next)] : answer; }
+      spots[1].fill = set.tells?.gate && { slowness: set.tells.gate };
       if (late) { runs(still, set.timed); b.send(); return; }
       const g = OF(clock), want = [g.a, g.c, g.out];
       was = was.map((v, i) => v + (want[i] - v) * (still ? 1 : 1 - Math.exp(-dt / (which ? 0.3 : 0.09))));
