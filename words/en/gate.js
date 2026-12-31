@@ -53,7 +53,7 @@ export default {
     },
     larger: {
       name: 'At work',
-      lead: 'Click an input. Both on, the output fills: 0.',
+      lead: 'Click an input. Both on: output 0.',
       body: [
         'The [[output]] reads {reads}. While it fills or empties it reads neither. A clock tells the rest of the chip when to look, so nobody sees the in-between.',
         'It fills slowly, through [[two switches in a row|n]], and empties through either of [[the other two|p]]. A chip waits for the slower way.',

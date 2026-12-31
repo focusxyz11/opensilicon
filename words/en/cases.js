@@ -2,7 +2,7 @@
    whose: what the machine is called meanwhile; comes, take: how somebody brings it; met: what the right repair did; why: what is still open then, until the layer that shows it was looked at (shows, lab/cases.js), and then: what is open after that; way: where one can go with it; hand: what a hand can do there, in the place of the line of that layer until it did; guess: what in it is guessed; then, at each layer where something is odd, what is read, and its note for the column at the whole stack. */
 export default {
   usual: 'as usual', looking: 'Looking …', anywhere: 'Where did it begin? Click a layer, and look.', on: 'Look on: one layer shows the cause.',
-  strange: '≈ {n} in 100 are strange', right: 'as they should be', fast: 'as fast as ever', quicker: 'faster than ever', before: 'its usual pace', asEver: '≈ {v} words a second', slower: '≈ {v} words a second, not {had}',
+  strange: '≈ {n} in 100 are strange', right: 'as they should be', fast: 'as fast as ever', quicker: 'faster than ever', before: 'its usual pace', asEver: '≈ {v} words a second in all', slower: '≈ {v} words a second, not {had}',
   odd: 'spoon,',   // the strange word itself, where the Mind writes “too narrow,” (words/en/mind.js, places/plates/mind.js): nobody should take it for good English
   done: { none: 'Done, and nothing has changed: {n} words in 100 are still strange. Look at another layer.' },
   repair: { bits: 'Load the mind anew', air: 'Clean its filters', joint: 'New paste under the cooler', worn: 'Give its work to other adders', touch: 'Give its work to another adder' },

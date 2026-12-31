@@ -45,6 +45,23 @@ test('on a phone a finger that taps a name is one step: the browser’s Back put
   } finally { await page.close(); server.close(); }
 });
 
+test('on a phone a slider answers a finger that goes sideways: one that goes up over it means the next layer, or the page; and every picture of a question keeps a hand of its own', { skip }, async () => {
+  const server = await serve(), context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), page = await context.newPage(), cdp = await context.newCDPSession(page), long = { timeout: 90000 }, url = server.url.split('#')[0];
+  const swipe = async (on, dx, dy) => { const r = await page.locator(on).boundingBox(), x = r.x + r.width * 0.3, y = r.y + r.height / 2, touch = (type, ...p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.length ? [{ x: p[0], y: p[1] }] : [] }); await touch('touchStart', x, y); for (let i = 1; i <= 8; i++) { await touch('touchMove', x + dx * i / 8, y + dy * i / 8); await page.waitForTimeout(40); } await touch('touchEnd'); await page.waitForTimeout(400); };
+  try {
+    await page.goto(`${url}?batch=1#switch-stack`); await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 120000 }); await page.evaluate(() => { window.__lab.stage.render = () => {}; }); await page.waitForTimeout(2500);
+    const slider = '.control:not(.give) input', value = q => page.evaluate(q => +document.querySelector(q).value, q), was = await value(slider);
+    await swipe(slider, 6, -120); await page.waitForFunction(() => location.hash === '#atom-stack', null, long);
+    await page.evaluate(() => window.__lab.be('switch/stack')); await page.waitForTimeout(2500); assert.equal(await value(slider), was, 'the voltage was not meant'); await swipe(slider, 90, 4); assert.notEqual(await value(slider), was, 'and sideways it is'); assert.equal(await page.evaluate(() => location.hash.split('-')[0]), '#switch');
+    await page.goto('about:blank'); await page.goto(`${url}?batch=1#ask-trust-read`); await page.waitForFunction(() => window.__lab?.ready && window.__lab.question.worlds.now().ready, null, { timeout: 120000 }); await page.waitForTimeout(2000);
+    const hand = '.worlds-hand input', top = () => page.evaluate(() => document.querySelector('.ask-pane').scrollTop), before = [await value(hand), await top()]; await swipe(hand, 5, -110); assert.equal(await value(hand), before[0]); assert.ok(await top() > before[1] + 40, 'the page went up');
+    /* pulled to its end here, and the next picture still stands where it is to be met; back here, it is where the hand left it */
+    const to = async s => { await page.evaluate(s => { const p = document.querySelector('.ask-pane'), e = p.querySelector(`section[data-scene=${s}]`); p.scrollTop = s === 'hand' ? 0 : p.scrollTop + e.getBoundingClientRect().top - p.getBoundingClientRect().top - p.clientHeight * 0.6; }, s); await page.waitForFunction(s => window.__lab.question.worlds.now().scene === s, s, long); await page.waitForTimeout(1500); };
+    await to('hand'); await page.evaluate(() => { const p = document.querySelector('.worlds-hand input'); p.focus(); p.value = 1000; p.dispatchEvent(new Event('input')); });
+    await to('chip'); assert.equal(await value(hand), before[0]); await to('hand'); assert.equal(await value(hand), 1000);
+  } finally { await context.close(); server.close(); }
+});
+
 for (const [name, size] of [['at a desk', { width: 1440, height: 900 }], ['on a phone', { width: 390, height: 844 }]]) test(`${name} the other plates have left the page before the words of a layer stand there`, { skip }, async () => {
   await visit('#stack', size, async (page, frames) => {
     for (const [i, id] of [[0, 'mind'], [3, 'chip'], [6, 'switch']]) {

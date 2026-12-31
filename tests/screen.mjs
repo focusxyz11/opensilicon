@@ -7,7 +7,10 @@ import { createRequire } from 'node:module';
 export async function open() {
   let kit;
   try { kit = await import('playwright'); } catch { kit = createRequire('/opt/npm-tools/')('playwright'); }
-  return (kit.chromium ?? kit.default.chromium).launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const browser = await (kit.chromium ?? kit.default.chromium).launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  /* a page may take long to open where others are drawn beside it on the same machine: that is no fault of the page */
+  for (const k of ['newPage', 'newContext']) { const make = browser[k].bind(browser); browser[k] = async how => { const p = await make(how); p.setDefaultNavigationTimeout(120000); return p; }; }
+  return browser;
 }
 /* every line of text a visitor can see just now: a question's page covers the lab, so there only its own words count */
 export const texts = root => {

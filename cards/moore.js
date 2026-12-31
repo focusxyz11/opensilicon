@@ -22,7 +22,7 @@ export default {
     return (u, t, dt) => { now = toward(now, step(u, STEPS), dt, 5, 5); const i = Math.min(STEPS - 1, Math.floor(now)), f = now - i, a = turn(now - 0.12); me.position.set(C(a) * 16.4, mix(top(i), top(i + 1), ss(0, 0.6, f)) + BALL + S(f * Math.PI) * 0.5, S(a) * 16.4); ghost.opacity = 0.3 + 0.35 * ss(0.7, 1, now / STEPS); };
   },
   /* five steps of one stair, each as large as the others. A crew holds each of them up, as many as it took, and stands where the stair has come to. The hand has one after another come up out of the ground,
-     its crew under it all the way. It is seen from near by at first, and from evenly further off as the hand goes on, so that all of them stay in sight. Nothing here runs by itself */
+     whole steps only, its crew under it all the way. It is seen from near by at first, and from evenly further off as the hand goes on, so that all of them stay in sight. Nothing here runs by itself */
   chip: h => {
     const g = h.group(), feet = h.group(), n = CREWS.length, X = 8.9, RISE = 3.3, WIDE = 8.7, DEEP = 7.4, HAND = 9.1, HIGH = 2.4, MAN = 1.04, LEDGE = 1.1, ROW = 1.6, EDGE = 0.9, r = rnd(5), x = k => (k - (n - 1) / 2) * X;
     /* they stand in long rows, no row longer by more than one than another. Whoever stands behind looks out between two, from a ledge */
@@ -30,10 +30,11 @@ export default {
     const stone = boxes(h, g, n), base = boxes(h, g, n, { rough: 0.95 }), ledge = boxes(h, g, ledges.length, { rough: 0.95 }), trunk = new h.T.LatheGeometry([[0, -1.3], [0.62, -1.25], [0.7, -0.9], [0.72, 0], [0.95, 0.75], [0.9, 1.05], [0.62, 1.28], [0, 1.35]].map(p => new h.T.Vector2(...p)), 24), body = h.many(trunk, h.mat(WHITE), all.length, g), hair = balls(h, g, all.length, { rough: 0.9 }), eye = balls(h, g, all.length * 2), head = balls(h, g, all.length, { rough: 0.7, glow: '#6b4630' }), arm = h.many(h.cyl, h.mat(WHITE), all.length * 2, g), hand = balls(h, g, all.length * 2), leg = h.many(h.cyl, h.mat(WHITE), all.length * 2, g), shoe = balls(h, g, all.length * 2);
     /* the two that were counted say when, and how many */
     const known = [[0, SINCE], [n - 1, UNTIL]].map(([k, y]) => [k, ...[y, CREWS[k]].map(v => sign(h, feet, `${v}`, [0, 0, 0], 2.8, h.ink))]);
-    return u => {
-      const now = clamp(u) * (n - 1), near = 1.6 * (0.86 / 1.6) ** clamp(u), off = -(x(0) + x(now)) / 2 * near - 2 * u, up = k => ss(k - 0.72, k - 0.28, now), floor = k => 0.6 + k * RISE; g.scale.setScalar(near); g.position.set(off, 0, -4);
+    let stood = null;
+    return (u, t, dt) => {
+      stood = toward(stood, step(u, n - 1), dt, 3, 3); const now = clamp(u) * (n - 1), near = 1.6 * (0.86 / 1.6) ** clamp(u), off = -(x(0) + x(now)) / 2 * near - 2 * u, up = k => ss(k - 0.9, k - 0.1, stood), floor = k => 0.6 + k * RISE; g.scale.setScalar(near); g.position.set(off, 0, -4);
       /* a step, its crew and what they stand on are one: while it comes up all of it is so much smaller, and never one part before another */
-      let c = 0, l = 0, i = 0; CREWS.forEach((_, k) => { const f = up(k); if (f <= 0) return; base.put(c, [x(k), floor(k) * f / 2, 0], [X * f, floor(k) * f, (DEEP + 1) * f], null, '#d9a679'); stone.put(c++, [x(k), (floor(k) + HAND + HIGH / 2) * f, 0], [WIDE * f, HIGH * f, DEEP * f], null, h.blend(WHITE, PALE, ss(k + 0.3, k + 1, now))); }); base.done(c); stone.done(c);
+      let c = 0, l = 0, i = 0; CREWS.forEach((_, k) => { const f = up(k); if (f <= 0) return; base.put(c, [x(k), floor(k) * f / 2, 0], [X * f, floor(k) * f, (DEEP + 1) * f], null, '#d9a679'); stone.put(c++, [x(k), (floor(k) + HAND + HIGH / 2) * f, 0], [WIDE * f, HIGH * f, DEEP * f], null, h.blend(WHITE, PALE, ss(k + 0.3, k + 1, stood))); }); base.done(c); stone.done(c);
       for (const [k, row] of ledges) { const f = up(k); if (f <= 0) continue; const back = -(DEEP + 1) / 2, front = DEEP / 2 - EDGE - row * ROW + ROW / 2; ledge.put(l++, [x(k), (floor(k) + (row - 0.5) * LEDGE) * f, (back + front) / 2 * f], [X * f, LEDGE * f, (front - back) * f], null, '#d9a679'); } ledge.done(l);
       for (const p of all) { const f = up(p.k); if (f <= 0) continue; const X0 = x(p.k) + p.x * f, Z = p.z * f, y = (floor(p.k) + p.row * LEDGE) * f, s = MAN * f, reach = (HAND - p.row * LEDGE) / MAN - 4.3;
         body.put(i, [X0, y + 3.35 * s, Z], [s, s, 0.8 * s], null, p.wool); head.put(i, [X0, y + 5.5 * s, Z], [1.7 * s, 1.75 * s, 1.7 * s], null, p.skin); hair.put(i, [X0, y + 5.78 * s, Z - 0.2 * s], [1.82 * s, 1.66 * s, 1.76 * s], null, p.hair);

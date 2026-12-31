@@ -9,7 +9,7 @@ import { word } from '../words/index.js';
 /* these numbers are sent in to the chip, one after another; and how many times as much it takes to fetch one from outside as to work with it, a multiply and an add (both counted in adds) */
 const SENT = ['7', '31', '4', '58', '9', '12'], pJ = k => figure('energy-moving-data', k).value, sent = u => 1 + Math.round((SENT.length - 1) * u), DEAR = Math.round(runEngine(fetch, { numbers: 1 }).values.outside / (1 + pJ('multiply') / pJ('add')));
 /* the hand pulls the string */
-const at = u => runEngine(pull, { pull: MOST * u }), works = { hand: u => ({ carries: at(u).values.carries }), chip: u => ({ fetch: DEAR * sent(u) }) }, SKIN = '#cfe3e2', TIP = '#f0b48c', STONE = '#8d8172';
+const at = u => runEngine(pull, { pull: MOST * u }), works = { hand: u => ({ carries: at(u).values.carries }), chip: () => ({ fetch: DEAR }) }, SKIN = '#cfe3e2', TIP = '#f0b48c', STONE = '#8d8172';
 const stoneOf = (h, g, size, col = STONE) => { const geo = new h.T.IcosahedronGeometry(1, 5), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const v = new h.T.Vector3().fromBufferAttribute(p, i).normalize(), k = stoneAt(v.x, v.y, v.z) * size; p.setXYZ(i, v.x * k * WIDE, v.y * k * HIGH, v.z * k); } geo.computeVertexNormals(); return h.mesh(geo, h.mat(col, { rough: 0.9 }), g); };
 export default {
   works,
