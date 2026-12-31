@@ -181,7 +181,7 @@ export default {
     stands: 'Dominoes, water and light can all compute. So what can computing not do?',
     drag: 'Press a blue square to change the rule. Go down the rows. What only repeats is pale.',
     dare: 'Find a rule that does not repeat in 3,000 rows.',
-    won: 'No row came twice. Now turn one square over. How long would you wait?',
+    won: 'No row came twice. How long would you wait?',
     lost: 'With this rule the rows repeat.',
     reads: { rows: 'of 3,000 rows are new', one: 'square changed', apart: 'squares changed' },
     labels: { rule: 'The rule: three above give the one below', turn: 'turn one over', row: 'row', which: 'row {n}', all: '{n} rows', again: 'Row {m} is row {n} again: {why}.', alike: 'all squares alike', still: 'nothing changes', turns: 'a few rows take turns', slides: 'it only slid along', round: 'after a long way' },
