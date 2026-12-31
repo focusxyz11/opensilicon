@@ -25,7 +25,7 @@ export const RATE = 1;                 // drawn: ms in a second
 /* where things stand: x from the left, z from the back to the front. The room under the bank is eleven places deep, for the controls and
    the rows together; a row keeps its place, counted from the front, wherever the line lies */
 const HALF = 8, Y = 0.12, BACK = -5.9, PLACES = 11, PITCH = 0.8, DEEP = PLACES * PITCH, EDGE = BACK + DEEP, CELL = 1.72, xOf = i => -7.9 + CELL * (i + 0.5), END = -7.9 + CELL * ABREAST, TOTAL = [END + 0.28, HALF], zOf = j => EDGE - (j + 0.5) * PITCH, SLOTS = 9;
-const HERE = 3.6, THERE = 4.42, FRONT = 4.95, LEFT = -HALF - 0.75, RIGHT = HALF + 0.75, LONG = 15.4 / 19.6, OVER = RIGHT + 0.5, SEEN = (OVER + 7.7) / LONG, PIECES = Math.ceil(SEEN / AGAIN), POST = 1.45, LANES = 4, LINE = 0.09;
+const HERE = 3.6, THERE = 4.42, FRONT = 4.95, LEFT = -HALF - 0.75, RIGHT = HALF + 0.75, LONG = 15.4 / 19.6, OVER = RIGHT + 0.5, SHORT = 0.8, PIECES = Math.ceil((OVER + 7.7) / LONG / SHORT / AGAIN), POST = 1.45, LANES = 4, LINE = 0.09;
 const lineOf = ways => BACK + DEEP * controls(ways), fits = ways => Math.min(SLOTS, Math.floor(PLACES * (1 - controls(ways)))), lanesOf = ways => Math.max(1, Math.min(LANES, Math.round(ways / 256)));
 const FALL = 0.8, RUN = 0.32, SWEEP = 1.15, LEAVE = 1.7;   // drawn: s to fall, s for a place forward, s along a row, and for the answers to leave
 const size = n => 0.05 * Math.cbrt(n);
@@ -58,6 +58,8 @@ export function createUnder(stage, kit) {
 
   /* t: seconds since the bank began to be read; over: since both were done; sent: the round before this, whose numbers fall next */
   let t = 0, q = [0, 0], done = 0, round = 0, share = controls(ways), presence = Array(LANES).fill(0).map((_, l) => (l < lanesOf(ways) ? 1 : 0)), scale = 0, deep = 1, small = false, fade = 1, stands = null, moving = false, seen = 0, unit = 40, tells = null;
+  /* on a phone the times are drawn a little shorter, so that a name has room after its line */
+  const long = () => LONG * (small ? SHORT : 1), seenTo = () => (OVER + 7.7) / long();
   const count = () => Math.min(want, fits(ways)), cost = () => under.run({ ways, answers: want, own }).values;   // the times are those of all that are asked for, drawn or not
   const laneOf = k => k % lanesOf(ways), laneZ = l => BACK + DEEP * share * (l + 0.5) / lanesOf(ways), launch = k => k * cost().here / RATE / WAVES;
   const meets = (k, j) => launch(k) + FALL + (zOf(j) - laneZ(laneOf(k))) * RUN, begins = () => Math.max(0, FALL + (zOf(0) - laneZ(0)) * RUN + SWEEP - cost().here / RATE / WAVES), waveOf = k => round * WAVES + k;
@@ -68,14 +70,14 @@ export function createUnder(stage, kit) {
   const other = () => { const all = stops(); setWays(all[(all.indexOf(ways) + all.length - 1) % all.length]); };
   function step(dt) {
     t += dt;
-    const c = cost(), all = [c.here, c.there].map(v => Math.min(v, SEEN)), from = begins();
+    const c = cost(), all = [c.here, c.there].map(v => Math.min(v, seenTo())), from = begins();
     if (t > from) q = q.map((v, i) => Math.min(all[i], v + Math.min(dt, t - from) * RATE * (q[0] >= all[0] ? 2 : 1)));   // what is still read there goes on a little quicker once all is done here
     for (const r of rows.slice(0, count())) { let total = 0; for (let k = 0; k < WAVES; k++) if (t > meets(k, r.j) + SWEEP) total = pass(waveOf(k), r.j, total).total; r.total = total; }
     if (q[0] >= all[0]) done += dt;
     if (q[0] >= all[0] && q[1] >= all[1] && done > LEAVE + 1.4) { round = (round + 1) % 50; anew(); fade = 1; }
   }
   /* with less motion: a moment that stands, with numbers on every step of their way */
-  function stand() { if (stands) return; anew(); t = Math.max(meets(1, 0), meets(0, 0) + SWEEP) + 0.45; fade = 1; const c = cost(); q = [c.here, c.there].map(v => Math.min(v, SEEN)); stands = true; for (const r of rows.slice(0, count())) { let total = 0; for (let k = 0; k < WAVES; k++) if (t > meets(k, r.j) + SWEEP) total = pass(waveOf(k), r.j, total).total; r.total = total; } }
+  function stand() { if (stands) return; anew(); t = Math.max(meets(1, 0), meets(0, 0) + SWEEP) + 0.45; fade = 1; const c = cost(); q = [c.here, c.there].map(v => Math.min(v, seenTo())); stands = true; for (const r of rows.slice(0, count())) { let total = 0; for (let k = 0; k < WAVES; k++) if (t > meets(k, r.j) + SWEEP) total = pass(waveOf(k), r.j, total).total; r.total = total; } }
 
   /* state: as the bank's (places/adds/bank.js) */
   function update({ level, dt, still, held, wide, deep: d }) {
@@ -130,7 +132,7 @@ export function createUnder(stage, kit) {
     times.forEach(({ z, bed, gone }, w) => {
       const each = w ? AGAIN : c.here, many = w ? want : 1, gap = 0.035;
       for (let i = 0; i < PIECES; i++) {
-        const x0 = -7.7 + i * each * LONG, x1 = Math.min(OVER, x0 + each * LONG), g = Math.max(0, Math.min(1, (q[w] - i * each) / each));
+        const x0 = -7.7 + i * each * long(), x1 = Math.min(OVER, x0 + each * long()), g = Math.max(0, Math.min(1, (q[w] - i * each) / each));
         b.set(bed[i], i < many && x0 < OVER ? at(x0 + (i ? gap : 0), x1 - gap, Y, Y + 0.06, z - 0.2, z + 0.2) : null);
         b.set(gone[i], i < many && x0 < OVER && g > 0.01 ? at(x0 + (i ? gap : 0), mix(x0 + gap, x1 - gap, g), Y, Y + 0.2, z - 0.2, z + 0.2) : null);
         b.tint(gone[i], w ? 'rest' : 'work', 'ink', w ? 0.7 : 0);
@@ -171,11 +173,11 @@ export function createUnder(stage, kit) {
     if (near) return ['ways', 'controls', 'line', 'row', 'here', 'there'].map(id => { const own = things()[id === 'row' ? 'adders' : id][0]; return { id, text: names[id], at: placed(id === 'here' || id === 'there' ? -5.6 : -2, own[3], (own[4] + own[5]) / 2), down: id === 'there', on: id !== 'here' && id !== 'there' }; });
     const tall = 23 / (unit * deep * Math.sin(TILT)), px = t => (t.length * 7.1 + 18) / unit;
     /* the names of the two times each where its line ends; the lower one further on, where there is no room under the other */
-    const [here, there] = [['here', c.here], ['there', c.there]].map(([id, v]) => ({ id, text: names[id], x: Math.min(OVER, -7.7 + v * LONG) + 0.25 }));
+    const [here, there] = [['here', c.here], ['there', c.there]].map(([id, v]) => ({ id, text: names[id], x: Math.min(OVER, -7.7 + v * long()) + 0.25 }));
     if (small) for (const one of [here, there]) if (one.x + px(one.text) > RIGHT + 0.8) one.x = -7.9;   // no room after it: over where it begins, for it is read at its end
     if (THERE - HERE < tall && there.x < here.x + px(here.text) && here.x < there.x + px(there.text)) there.x = here.x + px(here.text);
     const times_ = [l('here', here.x, 0.1, HERE), l('there', there.x, 0.1, !small && THERE - HERE < tall ? (HERE + THERE) / 2 : THERE)];
-    if (small) return [{ id: 'ways', text: names.ways, at: placed(0, POST + 0.5, BACK - 0.4) }, ...(more ? [{ ...more, at: placed(0, 0.1, spot), on: true }] : []), ...times_];
+    if (small) return [...(edge - BACK > 1.7 ? [{ id: 'ways', text: names.ways, at: placed(0, POST + 0.5, BACK - 0.4) }] : []), ...(more ? [{ ...more, at: placed(0, 0.1, spot), on: true }] : []), ...times_];
     /* the names at its right, from the back to the front, none closer to the last than a line of words is high */
     const right = [['ways', 0.9, BACK], ...(edge - BACK > 1.7 ? [['controls', 0.3, (BACK + edge) / 2 + 0.2]] : []), ['line', 0.3, edge], ...(more ? [['place', 0.1, spot]] : []), ['row', 0.3, zOf(0)]];
     let far = -99;
@@ -190,7 +192,7 @@ export function createUnder(stage, kit) {
       ways: [[-HALF, HALF, 0.55, POST + 0.35, BACK - 0.8, edge - 0.3]], controls: [[-HALF, HALF, Y, Y + 0.32, BACK, edge - 0.27]],
       adders: Array.from({ length: n }, (_, k) => row(k, -7.9, END, 0.42)), answer: Array.from({ length: n }, (_, k) => row(k, ...TOTAL, 0.42)),
       ...(j < 0 ? {} : { place: Array.from({ length: fits(ways) - n }, (_, k) => row(n + k, -7.9, TOTAL[1], 0.05)) }),
-      here: [[-7.7, Math.min(OVER, -7.7 + cost().here * LONG), Y, Y + 0.2, HERE - 0.25, HERE + 0.25]], there: [[-7.7, Math.min(OVER, -7.7 + want * AGAIN * LONG), Y, Y + 0.2, THERE - 0.25, THERE + 0.25]]
+      here: [[-7.7, Math.min(OVER, -7.7 + cost().here * long()), Y, Y + 0.2, HERE - 0.25, HERE + 0.25]], there: [[-7.7, Math.min(OVER, -7.7 + want * AGAIN * long()), Y, Y + 0.2, THERE - 0.25, THERE + 0.25]]
     };
   }
   const boxOf = v => { const a = placed(v[0], v[2], v[4]), c = placed(v[1], v[3], v[5]); return a.flatMap((x, i) => [x, c[i]]); };

@@ -256,6 +256,7 @@ body:not(.fab) .spine-name.up b::after, .step.up::after { content: ' ↑'; } bod
 .find { position: absolute; right: 30px; top: 18px; z-index: 7; width: 320px; text-align: right; }
 .find > button { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer; border-radius: 4px; }
 .find input { width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--paper) 95%, transparent); font: 400 16px Inter, system-ui, sans-serif; color: var(--ink); }
+.find:has(input:not([hidden])) { z-index: 8; } .find:has(input:not([hidden])) :is(input, .found) { background: var(--paper); }   /* open, it lies over the bar, and nothing shows through */
 .find input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
 .found { margin: 8px 0 0; padding: 0; border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--paper) 95%, transparent); text-align: left; }
 .found button, .found p { appearance: none; display: block; width: 100%; margin: 0; padding: 9px 12px; border: 0; background: none; font: 400 13px/1.4 Inter, system-ui, sans-serif; color: var(--ink); text-align: left; cursor: pointer; }
@@ -528,7 +529,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 }
 
 @media (max-width: 900px) {
-  .find { right: 20px; top: 11px; width: 220px; }
+  .find { right: 20px; top: 11px; width: 220px; } .find:has(input:not([hidden])) { width: calc(100% - 40px); background: var(--paper); box-shadow: 0 0 0 20px var(--paper); }
   body:not(.whole, .asked, .fab) .ways, body.reading .ways { display: none; }   /* the way back to the whole stack stands there */
   .caption { bottom: calc(219px - var(--spare, 0px)); width: calc(100% - 40px); }
   .caption::before { inset: -40px -40px -240px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky) 94%, transparent) 40px); }
@@ -695,7 +696,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 @media (min-width: 901px) {
   body.layer .caption { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 18px; } body.layer .caption .now { flex: 0 0 100%; }
   body.layer .caption h1 { font-size: 42px; } body.layer .caption :is(.clock, .strip, .before) { display: none; }
-  body.layer .caption :is(.level-line, .telling, .trouble, .acts) { margin: 0; min-height: 30px; line-height: 30px; font-size: 15px; } body.layer .caption :is(.acts > button) { padding-block: 0; } body.layer .caption .acts:not(:has(> button:not([hidden]))) { display: none; } body.layer .caption .level-line { order: 5; font-size: 13.5px; } body.layer .caption .trust { margin-left: 0; }
+  body.layer .caption :is(.level-line, .telling, .trouble, .acts) { margin: 0; min-height: 30px; line-height: 30px; font-size: 15px; } body.layer .caption :is(.acts > button) { padding-block: 0; } body.layer .caption .acts:not(:has(> button:not([hidden]))) { display: none; } body.layer .caption .level-line { order: 5; font-size: 13.5px; } body.layer .caption .trust { margin-left: 8px; }
   body.layer .caption .did { margin-top: 5px; width: auto; } body.layer .caption .did p { margin: 0 auto; font-size: 17px; }
   body.layer:not(.quiet) .caption .telling:has(~ .trouble:not([hidden])), body.quiet .caption :is(.trouble, .acts) { display: none; }
   body.layer:not(.near) .control:not(.none) { min-height: 196px !important; } body.layer:not(.near) .control.two:not(.none) { min-height: 218px !important; } body.layer:not(.near) .control.two:not(.used) { --heads: 20px; } body.layer:not(.near) .control.two:not(.used) .dare { display: none; }

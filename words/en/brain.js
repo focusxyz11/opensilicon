@@ -21,7 +21,7 @@ export default {
   borrow: {
     back: 'Give it back', whole: 'What did it do to the whole?', where: 'Where is the problem now?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.', heldBack: 'Let go of it over the brain, and it is given back.', pullBack: 'Pull it back over the line', own: 'A brain\'s part for the {layer}',
     chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', places: 'places to stand on', before: 'Today\'s machine', wholeName: 'One part from a brain', sheets: 'memory chips', degrees: '°C at the warmest', warmest: '°C where it is warmest',
-    supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' }, high: { name: 'Pieces on each other', at: '{high}' }, stream: { name: 'How fast the water runs', at: '{flow} ml a minute' }, ease: { name: 'How easily it changes', at: '{ease}%' }, rest: { name: 'Rest at night', at: '{dreams} dreams' }, days: { name: 'Days with the boy', at: '{day}' }, pinch: { name: 'How big the pinch', at: '{pinch}' }, none: 'none', one: 'one in {among}',
+    supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Ask for more answers', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' }, high: { name: 'Pieces on each other', at: '{high}' }, stream: { name: 'How fast the water runs', at: '{flow} ml a minute' }, ease: { name: 'How easily it changes', at: '{ease}%' }, rest: { name: 'Rest at night', at: '{dreams} dreams' }, days: { name: 'Days with the boy', at: '{day}' }, pinch: { name: 'How big the pinch', at: '{pinch}' }, none: 'none', one: 'one in {among}',
     gate: {
       put: 'Put this gate into the machine', machine: 'With a borrowed gate', after: 'with a borrowed gate', name: 'A borrowed gate',
       keeps: 'What it saves is calculated by the law of the race. How low it may go is calculated as for today\'s switch: the push gets smaller, the difference between two switches does not.',
@@ -230,7 +230,7 @@ export default {
       keeps: 'How such a cell is built. The two are partners only by their job: a cell does far more than a gate.', guess: 'The branches of this one, grown by rule and drawn thicker than they are. Its pulse is slowed down.'
     },
     switch: {
-      name: 'On, or off', lead: 'Its charges move together, so a small push opens it. In a transistor each is alone, and needs about {times} times that.',
+      name: 'On, or off', lead: 'A brain’s charges move together: a small push is enough. In a transistor each is alone, and needs about {times} times that.',
       brain: 'A gate of protein, {step} millivolts a step', machine: 'A transistor, {push} millivolts a step', much: 'a gate of protein', of: 'that opens with a small push',
       down: 'What runs through it', next: 'what runs through',
       keeps: 'Every atom of the gate, shut and open, as measured in a bacterium\'s relative of ours. A step is the push that lets nearly three times as much through, for a transistor at its best.', guess: 'The way between shut and open, and where the salt is.'

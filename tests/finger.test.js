@@ -142,3 +142,11 @@ test('on a phone nobody is dared before a hand has changed something, and the co
     assert.ok(scale.on > 0.9 && scale.left > 0 && scale.right < trust.left && Math.abs(scale.middle - trust.middle) < 6, JSON.stringify([scale, trust]));
   });
 });
+
+test('on a phone Find lies over the bar: nothing shows through what is typed and what is found', { skip }, async () => {
+  for (const hash of ['#stack', '#gate-stack', '#ask-perfect-read']) await visit(hash, { width: 390, height: 844 }, async page => {
+    await page.locator('.find > button').click(); await page.locator('.find input').fill('memory'); await page.waitForTimeout(400);
+    const under = await page.evaluate(() => { const box = document.querySelector('.find'), r = box.getBoundingClientRect(); return [...document.querySelectorAll('.ways *, .form *, .spine-home')].filter(e => !e.children.length && e.getClientRects().length).map(e => e.getBoundingClientRect()).filter(q => q.top < r.bottom).map(q => document.elementFromPoint(Math.max(r.left, Math.min(r.right - 1, q.x + q.width / 2)), Math.max(r.top + 3, q.y + q.height / 2))).filter(e => !box.contains(e)).length; });
+    assert.equal(under, 0, `${hash}: the bar lies on what is typed`);
+  });
+});

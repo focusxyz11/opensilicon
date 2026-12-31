@@ -91,6 +91,14 @@ test('everything in it answers the pointer, and all of it stands clear of the wo
   }
 });
 
+test('on a phone "here" stands after its line, wherever the line between ways and rows lies', () => {
+  const a = make(); for (const ways of stops()) {
+    a.set({ ways }); for (let i = 0; i < 90; i++) a.update({ ...STEP, wide: 330 });
+    const name = a.labels().find(l => l.id === 'here'), bar = a.spots().find(s => s.id === 'here').boxes[0];
+    assert.ok(name.at[0] >= bar[1], `${ways} ways: the name lies on its line`);
+  }
+});
+
 test('it is made when it is first seen, and in each machine its own Block is there and no other', () => {
   const s = stageOf(), a = createAdder(s, createBoxes(s)), n = s.scene.children.length, grip = createGrip(s);
   a.update({ ...STEP, pace: 1, made: 2 }); assert.equal(s.scene.children.length, n + 1);

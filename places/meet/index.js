@@ -80,7 +80,7 @@ export function createMeet(stage, kit) {
 
     /* where each number lies: at its wire, or in its place in the row of them all */
     const g = grid(), flat = smooth(0.1, 0.75, t), gone = 1 - smooth(0, 0.35, t), shift = smooth(...SHIFT, u), tall = Math.min(0.42, 0.16 + g.deep * 0.16);
-    let from = 0, inked = 0;
+    let from = 0, inked = 0; const px = 2 * HALF * 1.05 / v.wide, point = Math.max(0.022, 0.9 * px), gap = Math.max(0.012, 0.55 * px);   // a line is never thinner than a point of the screen, or it comes out torn
     const to = (k, i, x) => (eased[k][i] += (x - eased[k][i]) * ease);
     for (let i = 0; i < MOST; i++) {
       const here = i < n, c = i % g.cols, r = Math.floor(i / g.cols), x1 = here ? g.x(c) - g.wire / 2 : HALF * (c / g.cols * 2 - 1), long = here ? NUMBERS[i] / LARGEST * g.cw * 0.7 : 0, z = here ? g.z(r) : BACK, d = here ? Math.min(0.62, g.deep * 0.33) : 0;
@@ -91,10 +91,10 @@ export function createMeet(stage, kit) {
         const share = mix(sharesAt(i, round - 1), sharesAt(i, round), shift), a = X(from + Math.min(0, share)), e = X(from + Math.max(0.05, share)); from += share * (1 - off);   // a small one may tremble below nothing: then the row goes back by that
         const lift = off * 0.98; box = [mix(box[0], a, flat), mix(box[1], e, flat), mix(box[2], CHAIN[0] - lift, flat), mix(box[3], CHAIN[1] - lift, flat)];
       }
-      const q = [box[0] + 0.012 * flat, box[1] - 0.012 * flat, 0.02, mix(mix(tall, 0.1, off), 0.14, t) + 0.5 * Math.sin(Math.PI * flat) * (t < 1 ? 1 : 0), box[2], box[3]], seen = cut(q);
+      const q = [box[0] + gap * flat, box[1] - gap * flat, 0.02, mix(mix(tall, 0.1, off), 0.14, t) + 0.5 * Math.sin(Math.PI * flat) * (t < 1 ? 1 : 0), box[2], box[3]], seen = cut(q);
       b.set(pieces[i], seen);
       if (off > 0.5) b.tint(pieces[i], 'dull', 'faint', t); else b.tint(pieces[i], 'memory', 'paper', 0.9 * t);
-      if (t > 0) { const l = 0.022 * smooth(0.6, 1, t); if (seen && l > 0.002) { inked++; kit.set(hull, i, at([q[0] - l, q[1] + l, -0.05, q[3] - 0.03, q[4] - l / stretch, q[5] + l / stretch].map((v, k) => (k === 0 ? (v < LEFT ? LEFT + 0.03 : v) : k === 1 ? Math.min(HALF, v) : v)))); } else kit.set(hull, i, null); }
+      if (t > 0) { const l = point * smooth(0.6, 1, t); if (seen && l > 0.002) { inked++; kit.set(hull, i, at([q[0] - l, q[1] + l, -0.05, q[3] - 0.03, q[4] - l / stretch, q[5] + l / stretch].map((v, k) => (k === 0 ? (v < LEFT ? LEFT + 0.03 : v) : k === 1 ? Math.min(HALF, v) : v)))); } else kit.set(hull, i, null); }
     }
     hull.visible = t > 0.6; if (hull.visible) { kit.sent(hull); hull.instanceColor.needsUpdate = true; }
 
@@ -110,11 +110,11 @@ export function createMeet(stage, kit) {
     b.set(fill, there && arrives > LEFT + 0.36 ? cut([Math.max(LEFT + 0.34, X(0)), arrives, 0.02, h(0.2), ...FILL]) : null);
     b.set(one, there ? at([0, USUAL / half * HALF, 0.02, h(0.12), ...ONE]) : null);
 
-    /* the door's marks: always as many, from nothing to the largest sum, so the more there are on the wire the further apart. Too close to be told apart they are one line */
-    const apart = stepOf(n) / half * HALF, lies = apart > 0.085, a0 = Math.max(0, Math.ceil((total_ - half) / stepOf(n))), flush = [0.02, 0.05], thin = Math.min(0.028, apart * 0.2);
-    b.set(rule, cut([X(0), X(n * LARGEST), ...flush, ...(lies ? [MARKS[1] - 0.03, MARKS[1]] : [MARKS[1] - 0.14, MARKS[1]])]));
-    b.tint(rule, 'mark', 'ink', lies ? 0.6 * t : 0);
-    marks.forEach((q, k) => { const i = a0 + k, x = X(i * stepOf(n)); b.set(q, lies && i <= STEPS && x < HALF - 0.02 ? at([x - thin, x + thin, ...flush, ...MARKS]) : null); b.tint(q, 'mark', 'ink', 0.6 * t); });
+    /* the door's marks: always as many, from nothing to the largest sum, so the more there are on the wire the further apart. Too close to be told apart, only every eighth is drawn, or every sixteenth */
+    const apart = stepOf(n) / half * HALF, every = [1, 8, 16, 32].find(k => k * apart > 0.17 || (k === 1 && apart > 0.085)) ?? 64, a0 = every * Math.max(0, Math.ceil((total_ - half) / stepOf(n) / every)), flush = [0.02, 0.05], thin = Math.min(0.028, every * apart * 0.2);
+    b.set(rule, cut([X(0), X(n * LARGEST), ...flush, MARKS[1] - 0.03, MARKS[1]]));
+    b.tint(rule, 'mark', 'ink', 0.6 * t);
+    marks.forEach((q, k) => { const i = a0 + k * every, x = X(i * stepOf(n)); b.set(q, i <= STEPS && x < HALF - 0.02 ? at([x - thin, x + thin, ...flush, ...MARKS]) : null); b.tint(q, 'mark', 'ink', 0.6 * t); });
     b.set(meant, at([-0.028, 0.028, 0.02, mix(0.26, 0.17, t), mix(DOOR[0] - 0.3, CHAIN[0] - 0.3, t), DOOR[1] - 0.1]));
     { const x = X(from); b.set(end, t > 0.9 && Math.abs(x) < HALF ? at([x - 0.014, x + 0.014, 0.02, 0.06, CHAIN[1], MARKS[0]]) : null); }
     /* what a sum takes, here and by an adder */
@@ -173,7 +173,7 @@ export function createMeet(stage, kit) {
     const names = labelsOf('blocks', 'analog'), l = (id, x, z, more) => ({ id, text: names[id], at: [x * K, UP + 0.2 * K, z * stretch * K], w: 1, ...more }), i = mine(), p = pieceBox(i), again = out.size ? [l('back', HALF - 1.3, idea() ? CHAIN[0] - 0.4 : back - 0.45, { text: say('backAll'), is: 'does', do: () => { out.clear(); changed(); }, on: true })] : [];
     const own = [...(p && !(small && idea() && p[0] + p[1] > -6.4 * K) ? [{ id: 'piece', text: names.piece, at: [(p[0] + p[1]) / 2, p[3], (p[4] + p[5]) / 2], w: 1 }] : []), idea() ? l('meant', 0, CHAIN[0] - 0.3) : l('meant', 0, (TRUNK + DOOR[0]) / 2 + 0.12, { on: true }), ...again], free = spread()[1] + 0.3, beads_ = free < 0.25 && free > (small ? -4.4 : -2.8) ? 0.25 : free;   // no name lies on the line
     if (idea() || low) return [...own, l('reads', beads_, BEADS + 0.5, { beside: true, on: true })];
-    return [...own, ...(small ? [] : [l('one', USUAL / half * HALF + 0.1, (ONE[0] + ONE[1]) / 2, { beside: true, on: true }), l('reads', beads_, BEADS + 0.6, { beside: true, on: true })]), ...(small ? [l('price', LEFT + 5.35, COST[1] + 0.1, { beside: true, on: true})] : [l('price', LEFT + judge().takes * 5.2 + 0.15, COST[0] - 0.05, { beside: true, on: true }), l('adder', LEFT + 5.35, COST[1] + (judge().takes > 0.95 ? 0.3 : 0.05), { beside: true, on: true })])];
+    return [...own, ...(small ? [] : [l('one', USUAL / half * HALF + 0.1, (ONE[0] + ONE[1]) / 2, { beside: true, on: true }), l('reads', beads_, BEADS + 0.6, { beside: true, on: true })]), ...(small ? [l('price', LEFT + Math.min(9.3, Math.max(5.35, judge().takes * 5.2 + 0.15)), COST[0] - 0.3, { beside: true, on: true }), l('adder', LEFT + 5.35, COST[1] + 0.4, { beside: true, on: true })] : [l('price', LEFT + judge().takes * 5.2 + 0.15, COST[0] - 0.05, { beside: true, on: true }), l('adder', LEFT + 5.35, COST[1] + (judge().takes > 0.95 ? 0.3 : 0.05), { beside: true, on: true })])];
   }
   const place = { group, update, holds, pick, labels, bars: () => [], telling, spots, values: fillOf,
     /* for the look check and the tests */
