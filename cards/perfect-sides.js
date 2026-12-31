@@ -19,7 +19,7 @@ const wrongOf = (scene, again) => (AGE[scene] ? 100 - rightAt(again, AGE[scene])
 export const missOf = (scene, again) => { if (!AGE[scene]) return 0; const { current, door } = offBy(FRESH * AGE[scene], DOORS); return Math.hypot(current / Math.sqrt(again), door) / BEARS; };
 const works = Object.fromEntries(Object.keys(AGE).map(scene => [scene, u => { const again = againAt(u), wrong = wrongOf(scene, again); return { again, wrong, joules: digits(energyOf(scene, again) * PER), per: PER, more: digits(TODAY / energyOf('ai', again)) }; }]));
 /* where on the stack each is met */
-const to = { hand: 'blocks/stack~analog', chip: 'switch/stack~analog', ai: 'mind/stack~analog', beyond: 'gate/stack' };
+const to = { hand: 'blocks/stack~analog', chip: 'blocks/stack~analog', ai: 'mind/stack~analog', beyond: 'gate/stack' };
 
 /* ten columns stand for a hundred hard sums, five before and five behind, under one roof of glass. By how much each misses it, as such misses mostly lie; how high it lies, and how far a miss is drawn that
    a mind can just bear */

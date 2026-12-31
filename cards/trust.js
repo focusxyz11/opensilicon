@@ -16,13 +16,13 @@ const MORE = [0, 0.015, 0.45, 0.88];
 
 export default {
   works: { hand: u => { const now = HAND[step(u)]; return { tries: now.tried / HAND[0].tried, all: (now.tried + now.dark) / (HAND[0].tried + HAND[0].dark) }; }, chip: u => ({ tries: chip(u).tried / FIRST.tried }) },
-  look: { field: ['#15181e', '#252a33'], dark: true, night: true, zoom: 1, up: -2.5, tilt: 0.34, turn: 0.62, key: 1.7, rim: ['#ffb44a', 3.2], show: 0.5 },
+  look: { field: ['#15181e', '#252a33'], dark: true, night: true, zoom: 1, up: -2.5, tilt: 0.34, turn: 0.62, key: 1.7, rim: ['#ffb44a', 3.2], show: 0.55 },
   /* each piece of the block, seen or within it, stands for as much of all there is: as many are lit, from the corner on, as the day's share says. With each step two of its three sides get one row of pieces more,
      away from the lit corner, which hardly moves on the page: so what is lit stays lit, and a few more join it, while the dark outgrows it. From one step to the next it goes gently */
   hand: h => {
-    const g = h.group(), LEAST = 4, LOWER = 6, s = 2.6, w = s * 0.93, side = (k, a) => LEAST + Math.floor((2 * k + 2 - a) / 3), all = k => side(k, 0) * side(k, 1) * side(k, 2), [X, Y, Z] = [0, 1, 2].map(a => side(STEPS, a)), born = (i, a) => { let k = 0; while (side(k, a) <= i) k++; return k; }, r = rnd(14), cells = []; let now = null;
+    const g = h.group(), LEAST = 4, LOWER = 6, s = 2.36, w = s * 0.93, side = (k, a) => LEAST + Math.floor((2 * k + 2 - a) / 3), all = k => side(k, 0) * side(k, 1) * side(k, 2), [X, Y, Z] = [0, 1, 2].map(a => side(STEPS, a)), born = (i, a) => { let k = 0; while (side(k, a) <= i) k++; return k; }, r = rnd(14), cells = []; let now = null;
     for (let x = 0; x < X; x++) for (let y = 0; y < Y; y++) for (let z = 0; z < Z; z++) cells.push({ p: [(X / 2 - x - 0.5) * s, (Y - y - 0.5) * s, (Z / 2 - z - 0.5) * s], far: Math.hypot(x, y, z) + r() * 0.5, comes: Math.max(born(x, 0), born(y, 1), born(z, 2)), late: (x + y + z) / (X + Y + Z) });
-    cells.sort((a, b) => a.far - b.far); const dark = h.many(h.box, h.mat(INK, { rough: 0.45, metal: 0.15 }), cells.length, g), lit = h.many(h.box, h.mat(AMBER, { glow: AMBER, rough: 0.6 }), cells.length, g);
+    cells.sort((a, b) => a.far - b.far); const dark = h.many(h.box, h.mat(INK, { rough: 0.45, metal: 0.15 }), cells.length, g), lit = h.many(h.box, h.mat(AMBER, { glow: AMBER, rough: 0.6 }), cells.length, g); sign(h, g, word('cards.trust.day'), [X / 2 * s, Y * s + 9.4, Z / 2 * s], 2.7, '#ffc861');
     return (u, t, dt) => { const to = step(u); now = now === null || Math.abs(to - now) < 0.03 ? to : now + (to - now) * (1 - Math.exp(-dt / 0.16)); const k = Math.min(STEPS - 1, Math.floor(now)), part = now - k, many = Math.round(mix(all(k), all(k + 1), part) * HAND[k].share * (HAND[k + 1].share / HAND[k].share) ** part); let a = 0, b = 0;
       cells.forEach(({ p, comes, late }, i) => { const f = comes <= k ? 1 : comes > k + 1 ? 0 : ss(late * 0.5, late * 0.5 + 0.5, part), size = w * f; if (i < many) lit.put(a++, p, [size, size, size]); else if (f > 0.05) dark.put(b++, p, [size, size, size]); });
       lit.done(a); dark.done(b); g.position.set((mix(side(k, 0), side(k + 1, 0), part) - X) / 2 * s, -LOWER * (1 - now / STEPS), (mix(side(k, 2), side(k + 1, 2), part) - Z) / 2 * s); };

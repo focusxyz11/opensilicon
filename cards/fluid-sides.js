@@ -43,8 +43,8 @@ export default named('fluid', -8, {
   hand: h => { const water = sea(h, -1), b = boxes(h, h.group(), CHIPS); return u => { water(u); casting(h, b, 0, FLOOR, INK); b.done(); }; },
   /* every new casting is laid on the old ones, which are thrown away */
   chip: h => { const water = sea(h), b = boxes(h, h.group(), CHIPS * (LATER.length + 1)); return u => {
-    water(u); const months = monthsAt(u), here = LATER.map(m => came(m, months, LATE)), n = here.filter(s => s > 0).length; casting(h, b, 0, FLOOR, n ? '#777b80' : INK);
-    for (let i = 1; i <= n; i++) { const s = here[i - 1]; casting(h, b, i, FLOOR + i * STEP + 9 * (1 - s), i === n ? INK : '#777b80', ss(0, 0.4, s)); } b.done(CHIPS * (n + 1)); }; },
+    water(u); const months = monthsAt(u), here = LATER.map(m => came(m, months, LATE)), n = here.filter(s => s > 0).length; const old = i => h.blend(INK, '#777b80', ss(0.4, 1, here[i] ?? 0)).clone(); casting(h, b, 0, FLOOR, old(0));
+    for (let i = 1; i <= n; i++) { const s = here[i - 1]; casting(h, b, i, FLOOR + i * STEP + 9 * (1 - s), old(i), ss(0.12, 0.5, s)); } b.done(CHIPS * (n + 1)); }; },
   /* a raft of all the chips that one mind takes */
   ai: h => { const water = sea(h), n = FLOWS.chips, X = 20, Z = Math.ceil(n / X), b = boxes(h, h.group(), n + 1); return u => {
     const y = water(u); b.put(n, [0, y + 0.5, 0], [X * 1.9 + 1.4, 1.6, Z * 1.9 + 1.4], null, '#b98a3a'); for (let i = 0; i < n; i++) b.put(i, [(i % X - (X - 1) / 2) * 1.9, y + 1.7, (Math.floor(i / X) - (Z - 1) / 2) * 1.9], [1.62, 1, 1.62], null, AMBER); b.done(); }; },
