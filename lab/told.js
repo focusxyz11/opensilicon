@@ -154,7 +154,7 @@ export const TOLD = {
     }
   },
   perfect: {
-    from: ['eighty-cores-unlike', 'nvidia-gh100-plan', 'work-that-breaks-off', 'built-to-break-off', 'bridge-that-twisted', 'many-ways-to-a-rhythm'].map(fact),
+    from: ['eighty-cores-unlike', 'nvidia-gh100-plan', 'work-that-breaks-off', 'built-to-break-off', 'bridge-that-twisted', 'many-ways-to-a-rhythm', 'a-mind-in-currents', 'sums-in-flash'].map(fact),
     fill: () => {
       const run = clock => runEngine(wafer, { clock }).values, core = k => F('eighty-cores-unlike', k), gate = k => F('many-ways-to-a-rhythm', k), broke = k => F('work-that-breaks-off', k);
       return { drawn: run(1).late, all: run(1).all, tenth: run(1.1).late, cores: core('cores'), high: core('high'), low: core('low'), made: F('nvidia-gh100-plan', 'cores'), on: F('nvidia-gh100-plan', 'sold'), hours: Math.round(broke('days') * 24 / broke('times')), machines: F('built-to-break-off', 'machines'), helped: F('built-to-break-off', 'helped'),
