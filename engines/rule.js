@@ -37,6 +37,21 @@ function apart(n, rows, row, cell) {
   return out;
 }
 
+/* how it is that a row came back: from the first of the two on, every square is alike; nothing moves; a few rows take turns; one row slides along the ring; or none of
+   these, and it took a long way round */
+export const HOW = ['alike', 'still', 'turns', 'slides', 'round'], FEW = 60;
+function howOf(rows, was, period) {
+  const a = rows[was], full = a.reduce((n, x) => n + x, 0), slid = (b, by) => a.every((x, i) => x === b[(i + by + CELLS) % CELLS]);
+  if (period === 1) return full === 0 || full === CELLS ? 'alike' : 'still';
+  for (let k = 1; k < Math.min(period, 21); k++) for (let by = 1; by <= 20; by++) if (slid(rows[was + k], by) || slid(rows[was + k], -by)) return 'slides';
+  return period <= FEW ? 'turns' : 'round';
+}
+
+/* the rules under which no row comes back within LIMIT, from a single cell and from the row drawn by chance, as this engine finds them when it runs all 256 (tests/ask-physics.test.js
+   does); and how many of its eight results a rule is away from the nearest of them. Nobody can tell that from a rule by looking at it: it is known because all were run */
+export const NEVER = { one: [18, 22, 26, 30, 45, 60, 73, 75, 82, 86, 89, 90, 101, 102, 105, 110, 122, 124, 126, 129, 135, 137, 146, 149, 150, 153, 154, 161, 165, 167, 169, 181, 182, 193, 195, 210, 225], chance: [18, 22, 26, 30, 45, 54, 60, 75, 86, 89, 90, 101, 102, 105, 106, 110, 120, 124, 135, 137, 146, 147, 149, 150, 151, 153, 165, 169, 182, 193, 195, 225] };
+export const awayOf = (rule, one) => NEVER[one ? 'one' : 'chance'].reduce((least, r) => { let n = 0; for (let x = r ^ rule; x; x >>= 1) n += x & 1; return Math.min(least, n); }, 8);
+
 export default {
   id: 'rule',
   about: 'What one rule of eight bits makes of a row of cells: how soon a row comes back, if it does',
@@ -55,9 +70,9 @@ export default {
       }
       while (rows.length < LIMIT + SHOWN) rows.push(period ? rows[rows.length - period] : step(n, rows.at(-1)));   // what has come back once comes back for ever
       if (kept.size > 12) kept.clear();
-      kept.set(which, { period, drawn, rows, shown: null });
+      kept.set(which, { period, drawn, rows, shown: null, back: period ? { was: drawn - period, again: drawn, how: howOf(rows, drawn - period, period), row: rows[drawn] } : null });
     }
-    const it = kept.get(which), first = Math.round(from), { period, drawn, rows } = it, { picture, fresh } = it.shown?.from === first ? it.shown : (it.shown = windowOf(rows, first));
-    return { values: { period, rows: drawn }, verdict: period ? `It repeats every ${period} rows.` : `${drawn} rows, and nothing has come back.`, tradeoffs: ['To learn what some rules do, there may be no shorter way than to run them.'], passes: !period, picture, fresh, number: n, apart: apart(n, picture, Math.round(at), Math.round(cell)) };
+    const it = kept.get(which), first = Math.round(from), { period, drawn, rows, back } = it, { picture, fresh } = it.shown?.from === first ? it.shown : (it.shown = windowOf(rows, first));
+    return { values: { period, rows: drawn }, verdict: period ? `It repeats every ${period} rows.` : `${drawn} rows, and nothing has come back.`, tradeoffs: ['To learn what some rules do, there may be no shorter way than to run them.'], passes: !period, back, picture, fresh, number: n, apart: apart(n, picture, Math.round(at), Math.round(cell)) };
   }
 };
