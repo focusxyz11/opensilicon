@@ -1,7 +1,8 @@
 /* A dark block of which one corner has been tried; it grows as more of it is; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
 import { runEngine } from '../engines/contract.js';
+import { word } from '../words/index.js';
 import exhaust, { MACHINES } from '../engines/exhaust.js';
-import { TAU, clamp, mix, ss, rnd, S, C, INK, WHITE, AMBER, GLOW, slab, boxes } from './tools.js';
+import { TAU, clamp, mix, ss, rnd, S, C, INK, WHITE, AMBER, BLUE, GLOW, slab, rods, boxes, balls, sign, hang } from './tools.js';
 
 /* a day of trying, by so many machines, at every pair of numbers an adder of so many bits could be given: the picture's own engine (questions/trust.js). The hand goes on by whole bits: with
    each the adder is one wider, so there is four times as much to try, and more machines try it, up to as many as the engine goes: not quite four times as many each time, so ever less of it is lit. In the chip
@@ -10,7 +11,8 @@ const FROM = 25, STEPS = 11, WIDE = 35, FEW = MACHINES / 100, step = u => Math.r
 const day = (bits, machines) => { const { cases, day: share } = runEngine(exhaust, { bits, machines }).values; return { share, tried: cases * share, dark: cases * (1 - share) }; };
 const HAND = [...Array(STEPS + 1)].map((_, k) => day(FROM + k, Math.round(MACHINES ** (k / STEPS)))), chip = u => day(WIDE, Math.round(mix(FEW, MACHINES, u))), FIRST = chip(0);
 
-const mixed = (a, b, f) => a.map((x, k) => mix(x, b[k], f));
+/* where the hand adds one more checker */
+const MORE = [0, 0.015, 0.34, 0.67];
 
 export default {
   works: { hand: u => { const now = HAND[step(u)]; return { tries: now.tried / HAND[0].tried, all: (now.tried + now.dark) / (HAND[0].tried + HAND[0].dark) }; }, chip: u => ({ tries: chip(u).tried / FIRST.tried }) },
@@ -26,13 +28,22 @@ export default {
   },
   /* the probe goes along one row and back along the next; the cell under it is lit as far as it has come */
   chip: h => { const g = h.group(), n = 22, s = 1.72, w = s * 0.86, mid = (n - 1) / 2, b = boxes(h, g, n * n), a = h.many(h.box, h.mat(AMBER, { glow: GLOW }), n * n, g), pin = h.mesh(new h.T.ConeGeometry(1.5, 16, 24).rotateX(Math.PI), h.mat('#c9ced8', { rough: 0.3, metal: 0.7 }), g), row = i => Math.floor(i / n), way = i => (row(i) % 2 ? -1 : 1), at = i => [(way(i) > 0 ? i % n : n - 1 - i % n) - mid, row(i) - mid].map(v => v * s); g.scale.setScalar(0.85); g.position.set(-3.3, 0, -7.3); return (u, t) => { const lit = n * n * chip(u).share, k = Math.floor(lit), part = lit - k; let c = 0, d = 0; for (let i = 0; i < n * n; i++) { const [x, z] = at(i), f = i < k ? 1 : i === k ? part : 0; if (f < 1) b.put(d++, [x, 1, z], [w, 2, w], null, h.ink); if (f > 0.02) a.put(c++, [x - way(i) * (w * (1 - f) / 2 + 0.02), 1.3, z], [w * f, 2.2, w * 1.03]); } a.done(c); b.done(d); const [x, z] = at(k); pin.position.set(x + way(k) * w * (part - 0.5), 10.6 + 0.4 * S(t * 5), z); }; },
-  /* each checker is smaller than what it looks at, and comes as a whole. All their fronts are in one plane, so that no block hides where another looks */
+  /* closed machines in a row; each new one bends its lamp over the one before it, and that one stands in the light and wears a tick. The last is lit by nobody, and is asked about. The first step comes as soon as
+     the hand moves; there are always two at least */
   ai: h => {
-    const g = h.group(), n = 5, FACE = 3, glow = { glow: GLOW, rough: 0.5 }, b = boxes(h, g, n, { rough: 0.45 }), [e, w] = [h.ball, h.cyl].map(m => h.many(m, h.mat(AMBER, glow), n, g)), L = [...Array(n)].map((_, i) => { let x = -14; for (let k = 0; k < i; k++) x += 7 * 0.74 ** k * 1.74 + 2.6; const s = 14 * 0.74 ** i; return { x, s, y: i % 2 ? 9 : 0, eye: [x - s * 0.16, (i % 2 ? 9 : 0) + s * 0.62, FACE + 0.6] }; }); let now = null; g.scale.setScalar(0.82); g.position.set(-4.6, 0, 0);
+    const T = h.T, g = h.group(), n = 5, APART = 8.7, WIDE = 5.8, TALL = 8.4, x = i => -17.9 + i * APART, dim = '#4a5262', b = h.many(h.box, h.mat(WHITE, { rough: 0.55 }), n, g), arms = rods(h, g, n * 2, '#8b93a3', { rough: 0.4, metal: 0.4 }), knee = balls(h, g, n), shine = (geo, see) => { const at = geo.getAttribute('position'), m = h.mat('#ffb873', { glow: '#ff8a2a', see: 1 }), col = []; for (let k = 0; k < at.count; k++) col.push(1, 1, 1, see(at.getX(k), at.getY(k), at.getZ(k))); geo.setAttribute('color', new T.Float32BufferAttribute(col, 4)); m.vertexColors = true; m.depthWrite = false; return h.many(geo, m, n, g); };
+    const FAR = 17, hood = h.many(new T.CylinderGeometry(1.9, 0.9, 2.8, 28).rotateX(TAU / 4), h.mat(WHITE, { rough: 0.4 }), n, g), lens = h.many(new T.SphereGeometry(1.6, 24, 16).scale(1, 1, 0.45).translate(0, 0, 1.35), h.mat('#ffe2a0', { glow: '#ffb02e', rough: 0.4 }), n, g), ray = shine(new T.CylinderGeometry(5.4, 1.6, FAR, 40, 12, true).rotateX(TAU / 4).translate(0, 0, FAR / 2 + 1.4), (a, c, z) => 0.42 * (1 - (z - 1.4) / FAR) ** 1.3), pool = shine(new T.RingGeometry(0, 6.4, 40, 8).rotateX(-TAU / 4), (a, c, z) => 0.3 * (1 - Math.hypot(a, z) / 6.4));
+    const mark = new T.Shape(); [[-1.75, 0.1], [-1.1, 0.75], [-0.4, 0.05], [1.3, 1.75], [1.95, 1.1], [-0.4, -1.25]].forEach((p, i) => (i ? mark.lineTo(...p) : mark.moveTo(...p))); const tick = h.many(new T.ExtrudeGeometry(mark, { depth: 0.2, bevelEnabled: false }), h.mat(BLUE, { rough: 0.5 }), n, g), ask = sign(h, g, word('cards.trust.who'), [0, 0, 0], 3), warm = new T.Color('#ffe2a0'); let now = null; g.rotation.y = 0.24;
     return (u, t, dt) => {
-      const to = Math.round(clamp(u) * (n - 1)); now = now === null || !dt ? to : now + Math.sign(to - now) * Math.min(Math.abs(to - now), dt * Math.max(2.4, 5 * Math.abs(to - now))); let c = 0;
-      L.forEach(({ x, s, y, eye }, i) => { const f = i ? ss(i - 1, i - 0.5, now) : 1, look = ss(i - 0.5, i, now); if (f < 0.02) return; const a = s * f, was = L[i - 1]; b.put(i, [x, y + a / 2, FACE - a / 2], [a, a, a], null, h.ink); c = i + 1; if (!i) return; e.put(i - 1, [x + (eye[0] - x) * f, y + s * 0.62 * f, FACE + 0.6 * f], Array(3).fill(s * 0.34 * f)); w.rod(i - 1, eye, mixed(eye, [was.x + was.s * 0.2, was.y + was.s * 0.42, FACE + 0.35], look), 0.5 * Math.min(f, look * 4 + 0.02)); });
-      b.done(c); e.done(c - 1); w.done(c - 1);
+      const to = MORE.filter(a => u >= a).length; now = now === null || !dt ? to : now + Math.sign(to - now) * Math.min(Math.abs(to - now), dt * Math.max(2.2, 4 * Math.abs(to - now))); let c = 0;
+      for (let i = 0; i < n; i++) {
+        const f = ss(i - 1, i - 0.45, now), seen = ss(i + 0.55, i + 1, now), beam = ss(i - 0.5, i, now), X = x(i); if (i > 1 && f < 0.02) break; const v = i > 1 ? f : 1, col = h.blend(dim, '#eadfc6', seen); c = i + 1;
+        b.put(i, [X, TALL / 2 * v, 0], [WIDE * v, TALL * v, WIDE * v], null, col); tick.put(i, [X, TALL * 0.5, WIDE / 2 + 0.02], [seen, seen, 1]); pool.put(i, [X, 0.06, 0.6], [seen, 1, seen]);
+        if (!i) continue; const foot = [X + 0.6 * v, TALL * v, 0], bend = [X + 2.3 * v, 13 * v, 0], eye = [X - 1.6 * v, 17.2 * v, 0], look = [x(i - 1), 3.6, 1.6];
+        arms.rod(i * 2 - 2, foot, bend, 0.75 * v); arms.rod(i * 2 - 1, bend, eye, 0.75 * v); knee.put(i - 1, bend, Array(3).fill(1.5 * v), null, '#8b93a3'); hood.aim(i - 1, eye, look, v, h.blend(dim, '#eadfc6', seen)); lens.aim(i - 1, eye, look, v, warm); ray.aim(i - 1, eye, look, Math.max(0.001, beam), warm);
+      }
+      b.done(c); tick.done(c); pool.done(c); arms.done(c * 2 - 2); for (const m of [knee, hood, lens, ray]) m.done(c - 1);
+      const on = Math.max(1, now); hang(ask, [mix(x(Math.floor(on)), x(Math.ceil(on)), ss(0.1, 0.9, on % 1)) - 0.8, 23, 0]);
     };
   },
   /* an airliner whose skin is cut open along the side that is seen: inside, part lies by part. From the nose on they are lit, one after another, and even at the end of the hand most of them are dark */
@@ -53,7 +64,9 @@ export default {
     const q = rnd(29), P = [], LONG = FRONT - BACK - 0.5, ROWS = [0.8, 1.45, 0.8, 0.95, 1.6, 0.8, 1.15], KINDS = [[0, 0.7], [0, 1.3], [1, 1.9], [2, 1], [0, 2.1], [1, 2.9]]; let s = -ROWS.reduce((a, b) => a + b) / 2;
     for (const d of ROWS) { s += d / 2; for (let x = 0; x < LONG - 0.3;) { const [kind, one] = KINDS[Math.floor(q() * 6)], w = kind === 2 ? d : one, tone = q(), high = q() * 0.5; for (let k = Math.ceil((2 + q() * 3) * 1.4 / w); k > 0 && x < LONG - 0.3; k--) { const wide = LONG - x - w < 0.4 ? LONG - x : w; P.push({ kind, x: FRONT - 0.25 - x - wide / 2, s, w: wide - 0.13, d: d - 0.13, top: Math.sqrt(R * R - (Math.abs(s) + d / 2) ** 2) - 0.25 - high, tone: tone + q() * 0.15, when: x + q() * 4 }); x += wide; } } s += d / 2; }
     P.sort((a, b) => a.when - b.when); const inside = h.group(a), deep = R * C(half) - 1.4, glow = () => h.mat(WHITE, { rough: 0.45, metal: 0.1, glow: GLOW, own: true }), parts = [h.box, new T.CylinderGeometry(0.5, 0.5, 1, 18).rotateZ(TAU / 4), new T.CylinderGeometry(0.5, 0.5, 1, 22).rotateX(TAU / 4)].map(g => h.many(g, glow(), P.length, inside)); inside.rotation.x = -m; slab(h, inside, (FRONT + BACK) / 2, 0, deep - 0.4, FRONT - BACK, 2 * R * S(half) - 0.2, 0.8, '#14181f');
+    /* over the hull, a line as long as what is lit, and what lit means */
+    const over = slab(h, a, 0, R + 1.7, 0, 1, 0.4, 0.4, AMBER, { glow: GLOW }), says = sign(h, a, word('cards.trust.checked'), [0, 0, 0], 3.2, '#ffc861');
     a.position.set(-0.9, 18.6, 0); a.scale.setScalar(0.97); a.rotation.set(0.42, 0.2, 0.09, 'YXZ');
-    return u => { const lit = mix(1, P.length * 0.24, u), n = [0, 0, 0]; P.forEach(({ kind, x, s, w, d, top, tone }, i) => { const tall = kind === 1 ? d : top - deep; parts[kind].put(n[kind]++, [x, s, top - tall / 2], [w, d, tall], null, h.blend(h.blend('#2a3140', '#66718a', tone), AMBER, clamp(lit - i))); }); parts.forEach((p, k) => p.done(n[k])); };
+    return u => { const lit = mix(1, P.length * 0.24, u), n = [0, 0, 0]; P.forEach(({ kind, x, s, w, d, top, tone }, i) => { const tall = kind === 1 ? d : top - deep; parts[kind].put(n[kind]++, [x, s, top - tall / 2], [w, d, tall], null, h.blend(h.blend('#2a3140', '#66718a', tone), AMBER, clamp(lit - i))); }); parts.forEach((p, k) => p.done(n[k])); const far = mix(FRONT - 0.9, FRONT - 0.24 * (FRONT - BACK) - 1, u); over.position.x = (FRONT + far) / 2; over.scale.x = FRONT - far; hang(says, [(FRONT + far) / 2, R + 4.4, 0]); };
   }
 };

@@ -36,7 +36,7 @@ export default {
     };
   },
   ai: h => { const g = h.group(), b = balls(h, g, 10), p = rods(h, g, 10, h.ink), top = orb(h, g, 0, 27, 0, 6, AMBER, { rough: 0.45 }), o = [3, 7, 1, 9, 5, 0, 6, 2, 8, 4]; return u => { const k = 1 + u * 7; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, f = ss(o[i], o[i] + 0.7, k), x = C(a) * 17, z = S(a) * 13; b.put(i, [x, 9, z], [6.6, 6.6, 6.6], null, h.blend(WHITE, h.ink, f)); p.rod(i, [x, 9, z], [0, 24, 0], 0.4); } b.done(); p.done(); top.material.color.set(AMBER).lerp(new h.T.Color(h.ink), ss(4.6, 5.8, k)); top.position.y = 27 - ss(4.6, 5.8, k) * 2; }; },
-  /* a body of cells, laid round it in rings, that holds up the lamp from the table. A cell that dies falls down at its feet, shrinks and turns red-grey, and a new, paler one is at once where it was: so there
+  /* a body of cells, laid round it in rings, that holds up the lamp from the table. A cell that dies falls down at its feet, shrinks and turns red-grey, and a new, paler one is at once where it was, and takes on the colour of the others: so there
      are always as many in the body, and at the end more lie on the ground than it has. A few are always on their way down */
   beyond: h => {
     const g = h.group(), r = rnd(11), D = 1.34, WAY = 9, body = h.group(g), cells = [];
@@ -56,7 +56,7 @@ export default {
     body.rotation.y = 0.42; body.position.z = -2;
     return u => {
       const gone = u * (DEAD + WAY); let lie = 0;
-      cells.forEach((p, i) => { const times = gone - turn[i], one = clamp(times / 3), two = clamp((times - n) / 3), v = two > 0 ? two : times > 0 ? one : 1, s = D * 1.16 * mix(0.55, 1, v); b.put(i, [p.x, p.y, p.z], [s, s, s], null, h.blend(h.blend('#eac6a6', '#e2b896', tone[i]), h.blend('#fff6e8', '#f3e6d3', tone[i]), one)); }); b.done();
+      cells.forEach((p, i) => { const times = gone - turn[i], age = times > n ? times - n : times, v = age > 0 ? clamp(age / 3) : 1, pale = age > 0 ? 1 - ss(n * 0.05, n * 0.24, age) : 0, s = D * 1.16 * mix(0.55, 1, v); b.put(i, [p.x, p.y, p.z], [s, s, s], null, h.blend(h.blend('#eac6a6', '#e2b896', tone[i]), h.blend('#fff6e8', '#f3e6d3', tone[i]), pale)); }); b.done();
       for (let k = 0; k < DEAD; k++) { const f = clamp((gone - k) / WAY); if (!f) break; const from = cells[order[k % n]], to = heap[k][0], s = mix(D * 1.1, d * 1.12, f), off = 1 + 0.5 * S(f * TAU / 2), x = mix(from.x, to.x, f) * off, z = mix(from.z, to.z, f) * off + 3 * S(f * TAU / 2); fallen.put(lie++, [x, mix(from.y, to.y, f * f), z], [s, s, s], null, h.blend('#a4645a', '#a08a86', tone[k % n])); }
       fallen.done(lie);
     };

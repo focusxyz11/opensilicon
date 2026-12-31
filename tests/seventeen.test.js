@@ -181,7 +181,7 @@ test('Compute: both threads in the hand and every part on the chip lie as the en
 });
 
 test('Trust: far more is tried and there is far more to try, what is lit is what was tried, and nearly all of it stays dark', () => {
-  const { works, hand, chip, beyond } = CARDS.trust, at = [0, 0.25, 0.5, 0.75, 1]; for (const k of ['hand', 'chip']) { const w = at.map(works[k]); assert.deepEqual(w[0], k === 'hand' ? { tries: 1, all: 1 } : { tries: 1 }); for (let i = 1; i < 5; i++) assert.ok(w[i].tries > w[i - 1].tries && (k !== 'hand' || w[i].all > w[i - 1].all), `${k} ${i}`); }
+  const { works, hand, chip, ai, beyond } = CARDS.trust, at = [0, 0.25, 0.5, 0.75, 1]; for (const k of ['hand', 'chip']) { const w = at.map(works[k]); assert.deepEqual(w[0], k === 'hand' ? { tries: 1, all: 1 } : { tries: 1 }); for (let i = 1; i < 5; i++) assert.ok(w[i].tries > w[i - 1].tries && (k !== 'hand' || w[i].all > w[i - 1].all), `${k} ${i}`); }
   { const left = at.map(u => 1 - runEngine(exhaust, { bits: 35, machines: 1e4 * works.chip(u).tries }).values.day); left.forEach((d, i) => assert.ok(d > 0.9 && (!i || d < left[i - 1]), `and nearly all of it is left, ${i}`)); }
   assert.ok(works.hand(0.3).tries > 10 && works.hand(0.3).all > 10, 'far more, and it grew');
   /* the scenes themselves, with nothing to draw on: what is put is counted */
@@ -193,6 +193,10 @@ test('Trust: far more is tried and there is far more to try, what is lit is what
   const h = createTools(THREE, class extends THREE.BoxGeometry {}); h.home = new THREE.Group(); const set = beyond(h), many = [], c = new THREE.Color(), gold = new THREE.Color('#eeab3c'); h.home.traverse(m => m.isInstancedMesh && many.push(m));
   const lit = at.map(u => { set(u, 0, 0); return many.flatMap((m, k) => [...Array(m.count).keys()].filter(i => { m.getColorAt(i, c); return Math.hypot(c.r - gold.r, c.g - gold.g, c.b - gold.b) < 1e-3; }).map(i => `${k} ${i}`)); }), parts = many.reduce((n, m) => n + m.count, 0);
   assert.ok(parts > 100 && lit[0].length === 1); lit.forEach((l, i) => assert.ok(!i || (l.length > lit[i - 1].length && lit[i - 1].every(p => l.includes(p))), `aircraft ${i}`)); assert.ok(lit[4].length > parts / 6 && lit[4].length < parts / 3);
+  /* the checkers: one more with every step, the first as soon as the hand moves; whoever is looked at is light and wears a tick, and the last one never is and does not */
+  { const h = createTools(THREE, class extends THREE.BoxGeometry {}); h.home = new THREE.Group(); const set = ai(h), many = [], m4 = new THREE.Matrix4(), size = (m, i) => { m.getMatrixAt(i, m4); return Math.hypot(...m4.elements.slice(0, 3)); }; h.home.traverse(m => m.isInstancedMesh && many.push(m)); const [box] = many, tick = many.find(m => m.geometry.type === 'ExtrudeGeometry'), hoods = many.find(m => m.geometry.type === 'CylinderGeometry' && m.geometry.parameters.radiusTop === 1.9), light = i => { box.getColorAt(i, c); return c.r > 0.5; };
+    for (const [u, all] of [[0, 2], [0.02, 3], [0.3, 3], [0.6, 4], [1, 5]]) { set(u, 0, 0); assert.equal(box.count, all, `machines, ${u}`); assert.equal(hoods.count, all - 1, 'each but the first looks at one'); for (let i = 0; i < all; i++) { assert.equal(light(i), i < all - 1, `light, ${u} ${i}`); assert.equal(size(tick, i) > 0.9, i < all - 1, `tick, ${u} ${i}`); } }
+    set(0, 0, 0); for (let k = 0; k < 90; k++) set(1, 0, 1 / 60); assert.ok(box.count === 5 && light(3) && !light(4), 'and it comes to that where a hand has moved'); }
 });
 
 test('Build: as many pieces as the engine gives each machine, red where it says they are wrong, on steps as high as was asked for; the line grows, and then it breaks off', () => {
@@ -360,6 +364,8 @@ test('Whole: far steadier than a leg, then no better, then worse; a word is lost
   const h = createTools(THREE, class extends THREE.BoxGeometry {}); h.home = new THREE.Group(); const set = beyond(h), many = [], m4 = new THREE.Matrix4(), where = (m, i) => { m.getMatrixAt(i, m4); return new THREE.Vector3().setFromMatrixPosition(m4); }; h.home.traverse(m => m.isInstancedMesh && many.push(m));
   const [cells, dead] = many, all = m => [...Array(m.count).keys()].map(i => where(m, i)); set(0, 0, 0); const first = all(cells); assert.equal(dead.count, 0); let before = 0;
   for (const u of at.slice(1)) { set(u, 0, 0); assert.equal(cells.count, first.length); assert.ok(all(cells).every((p, i) => p.distanceTo(first[i]) < 1e-6 && m4.getMaxScaleOnAxis() > 0.7), `body, ${u}`); const lie = all(dead).filter(p => p.y < 7).length; assert.ok(lie > before && lie > dead.count - 12, `ground, ${u}`); before = lie; } assert.ok(before > first.length);
+  /* a new cell comes in pale and takes on the colour of the body: at every position a few are pale, and most are as warm as at the start */
+  const tint = new THREE.Color(), pale = () => first.filter((_, i) => { cells.getColorAt(i, tint); return tint.b > 0.6; }).length; set(0, 0, 0); assert.equal(pale(), 0); for (const u of at.slice(1)) { set(u, 0, 0); assert.ok(pale() > first.length / 50 && pale() < first.length / 4, `pale, ${u}`); }
 });
 
 test('Humans: as many vases stand there as are made, sixty of them in the light, and the blue one is the nearest to the wish of all of them; and in the chip the blue plans are those that no other beats', () => {
