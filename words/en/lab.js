@@ -370,7 +370,7 @@ export default {
     chips: { do: 'Lay it over more chips', name: 'How many chips the mind lies on', with: 'Over {chips}', tells: '≈ ${price} million for the chips alone', idle: 'On average, {idle} of {all} chips wait' },
     months: { do: 'Move the months on', name: 'Months since the mind was cast in metal', with: 'Cast {months} ago', tells: '{n} better minds have come since', one: 'A better mind has come already' },
     again: { do: 'Make every sum more often', name: 'How often every sum is made, where currents add', with: 'Every sum {again}' },
-    meet: { do: 'Let more of them meet', name: 'How many numbers meet on one wire' },
+    meet: { do: 'How many meet', name: 'How many numbers meet on one wire' },
     daring: { do: 'Make it daring', name: 'How daring it chooses' },
     carries: { do: 'Change the cooler', name: 'What the cooler carries' },
     copies: { name: 'Switches on a chip' },
