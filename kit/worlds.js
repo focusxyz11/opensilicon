@@ -30,6 +30,7 @@ export function createWorlds({ still, onPlace, onAsk, onStuck, tries }) {
 
   const link = (label, on, cls = '') => { const b = el('button', cls, label); b.addEventListener('click', on); return b; };
   function write() {
+    kept = {};
     const Q = (k, f) => word(`questions.${id}.${k}`, f), { from = [], fill = () => ({}) } = TOLD[id] ?? {}, more = moreOf(id), f = fill(), sides_ = cards[id].sides;
     const part = (at, head, ...rest) => { const s = el('section'); s.dataset.scene = at; s.append(el('h2', '', head), ...rest.flat().filter(Boolean)); return s; };
     const p = s => el('p', '', s), told = k => (more[k] ?? []).map(s => p(s.replace(/\{(\w+)\}/g, (a, n) => f[n] ?? a)));
@@ -67,7 +68,7 @@ export function createWorlds({ still, onPlace, onAsk, onStuck, tries }) {
   }
   return {
     root,
-    async show(to) { if (!cards) await load(); if (id === to) return; id = to; u = want = cards[id].look.show; touched = false; kept = {}; scene = 'hand'; fig.classList.remove('tries', 'all'); mid = 0; wide = 0; stood = ''; write(); if (sides.length) tellSides(fillOf(cards[id].sides.look.show)); const { field: [a, b], split, dark } = cards[id].look; field.style.background = split ? `linear-gradient(90deg, ${split} 50%, ${a} 50%)` : `linear-gradient(${a}, ${b})`; field.classList.toggle('dark', !!dark); wake(0.5); },
+    async show(to) { if (!cards) await load(); if (id === to) return; id = to; u = want = cards[id].look.show; touched = false; scene = 'hand'; fig.classList.remove('tries', 'all'); mid = 0; wide = 0; stood = ''; write(); if (sides.length) tellSides(fillOf(cards[id].sides.look.show)); const { field: [a, b], split, dark } = cards[id].look; field.style.background = split ? `linear-gradient(90deg, ${split} 50%, ${a} 50%)` : `linear-gradient(${a}, ${b})`; field.classList.toggle('dark', !!dark); wake(0.5); },
     /* on every frame while it is read. page: what scrolls. Drawn only while something moves */
     tick(page) {
       const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
