@@ -22,7 +22,7 @@ import wait from '../engines/wait.js';
 import { FITS } from '../engines/today.js';
 import cast, { CHIPS, dayOf, LATER } from '../engines/cast.js';
 import { COMES, FLOOR, monthsAt, STEP } from '../cards/fluid-sides.js';
-import { FAR as GLASS, HIGH as MIDDLE, missOf } from '../cards/perfect-sides.js';
+import * as glass from '../cards/perfect-sides.js';
 import { STOPS } from '../cards/time.js';
 import exhaust from '../engines/exhaust.js';
 import line, { evenly, MOST as SIXTH } from '../engines/line.js';
@@ -468,11 +468,11 @@ test('perfect, what the machines do: nothing is off on paper and today, the rest
   const { sides } = CARDS.perfect, { works } = sides, us = [0, 0.2, 0.4, 0.6, 0.8, 1], analog = again => runEngine(wait, { answers: 1, machine: MACHINES.findIndex(m => m.id === 'analog'), again }).values;
   assert.deepEqual(us.map(u => works.ai(u).again), [1, 2, 3, 4, 5, 6]);
   for (const u of us) { const now = works.ai(u), law = analog(now.again); assert.ok(Math.abs(now.wrong - law.wrong) < 1e-9 && Math.abs(now.joules / now.per / law.energy - 1) < 0.05, 'the machine of the race, as it stands there'); assert.deepEqual([works.hand(u).wrong, works.beyond(u).wrong], [0, 0]); assert.ok(works.chip(u).wrong <= now.wrong && works.beyond(u).joules > 10 * now.joules); }
-  const off = us.map(u => missOf('ai', works.ai(u).again)); assert.ok(off.every((x, i) => !i || x < off[i - 1]) && off[0] > 1 && off[2] < 1, 'over the edge once, and back under it'); assert.equal(missOf('hand', 1), 0); assert.ok(missOf('chip', 1) < off[0]);
+  const off = us.map(u => glass.missOf('ai', works.ai(u).again)); assert.ok(off.every((x, i) => !i || x < off[i - 1]) && off[0] > 1 && off[2] < 1, 'over the edge once, and back under it'); assert.equal(glass.missOf('hand', 1), 0); assert.ok(glass.missOf('chip', 1) < off[0]);
   const any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any });
   for (const [scene, u] of [['hand', 0], ['beyond', 1], ...['chip', 'ai'].flatMap(k => us.map(u => [k, u]))]) {
     const columns = [], set = sides[scene]({ T: any, box: 'box', cyl: 'cyl', group: () => any, mat: () => any, mesh: () => any, blend: (a, b, t) => t, many: geo => ({ put: (i, p, size, r, red) => { if (geo === 'cyl') columns[i] = { top: p[1] + size[1] / 2, red }; }, done: () => {} }) }); set(u, 0, 0);
-    const tops = columns.map(c => c.top), wide = Math.max(...tops) - Math.min(...tops), red = columns.filter(c => c.red > 0.5).length; assert.equal(columns.length, 10); assert.equal(red, Math.round(works[scene](u).wrong / 10), `${scene} ${u}`); assert.ok(columns.every(c => c.red > 0.5 === Math.abs(c.top - MIDDLE) > GLASS), 'red is what ends outside the glass'); assert.ok(['hand', 'beyond'].includes(scene) ? wide < 1e-9 : wide > 1, `${scene}: ${wide}`);
+    const tops = columns.map(c => c.top), wide = Math.max(...tops) - Math.min(...tops), red = columns.filter(c => c.red > 0.5).length; assert.equal(columns.length, 10); assert.equal(red, Math.round(works[scene](u).wrong / 10), `${scene} ${u}`); assert.ok(columns.every(c => c.red > 0.5 === Math.abs(c.top - glass.HIGH) > glass.FAR), 'red is what ends outside the glass'); assert.ok(['hand', 'beyond'].includes(scene) ? wide < 1e-9 : wide > 1, `${scene}: ${wide}`);
   }
 });
 test('fluid, what the machines do: on its first day a cast mind already lacks a better one, and its own words say why', () => {
