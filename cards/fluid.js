@@ -44,9 +44,9 @@ export default {
   /* a hundredth of the chip, or of the work, is a block. Dark: cast, and of use. Nearly as the ground it stands before: cast, and its work has gone. Red: work that nobody does. What is open is gold, and goes where the work is.
      Under each kind stands one thing that it did, by what the makers say of their nets: one sorted what a search had found, one spoke, one looked at pictures, one read whole texts */
   ai: h => {
-    const g = h.group(), s = 2.05, b = boxes(h, g, 160), GONE = '#6b9fa0', X = p => (p - (WORK.length - 1) / 2) * 8.6, at = (p, k) => [X(p) + (k % 3 - 1) * s, (Math.floor(k / 6) + 0.5) * s, (Math.floor(k / 3) % 2 - 0.5) * s]; g.rotation.y = 0.4; WORK.forEach((_, p) => sign(h, g, word(`cards.fluid.kinds.${p}`), [X(p), -0.6, 3.2], 2.8));
+    const g = h.group(), s = 2.05, b = boxes(h, g, 160), GONE = '#6b9fa0', X = p => (p - (WORK.length - 1) / 2) * 8.6, at = (p, k) => [X(p) + (k % 3 - 1) * s, (Math.floor(k / 6) + 0.5) * s, (Math.floor(k / 3) % 2 - 0.5) * s]; g.rotation.y = 0.4; WORK.forEach((_, p) => sign(h, g, word(`cards.fluid.kinds.${p}`), [X(p), -0.6, 3.2], 2.8)); const idles = sign(h, g, word('cards.fluid.idle'), [0, 0, 0], 2.3), undone = sign(h, g, word('cards.fluid.undone'), [0, 0, 0], 2.3), over = (n, p) => [X(p), Math.ceil(n / 6) * s + 4.4, 0];
     return u => {
-      let c = 0, gone = Math.round(100 * (chipOf(u).fits - chipOf(0).fits)), came = gone; const put = (p, k, col) => b.put(c++, at(p, k), [s * 0.93, s * 0.93, s * 0.93], null, col);
+      let c = 0, gone = Math.round(100 * (chipOf(u).fits - chipOf(0).fits)), came = gone; const pale = Math.max(0, WORK[0].then - WORK[0].now - gone), red = Math.min(WORK[3].now, WORK.reduce((n, w) => n + Math.max(0, w.now - w.then), 0) - gone); hang(idles, over(WORK[0].now + pale, 0), clamp(pale / 4)); hang(undone, over(WORK[3].now, 3), clamp(red / 4)); const put = (p, k, col) => b.put(c++, at(p, k), [s * 0.93, s * 0.93, s * 0.93], null, col);
       WORK.forEach(({ then, now }, p) => { const same = Math.min(then, now), idle = then - same, off = Math.min(idle, gone); gone -= off; for (let k = 0; k < then - off; k++) put(p, k, k < same ? INK : GONE); });
       WORK.forEach(({ then, now }, p) => { for (let k = then; k < now; k++) put(p, k, came-- > 0 ? AMBER : HOT); }); b.done(c);
     };
