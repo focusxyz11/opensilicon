@@ -52,6 +52,7 @@ export const THINGS = {
   'package/stack~cast': 'chip empty links die',
   'chip/stack~cast': 'metal same writes part',
   'blocks/stack~cast': 'number comes sum gate',
+  'atom/stack~analog': 'silicon crowd counted',
   'mind/stack~analog': 'says holds hundred learned pieces',
   'machine/stack~analog': 'pieces rest said way piece',
   'package/stack~analog': 'doors floors joint die',
@@ -61,7 +62,6 @@ export const THINGS = {
   'blocks/idea~analog': 'piece reads meant scale',
   'gate/stack~analog': 'empty through',
   'switch/stack~analog': 'held stream pull atoms',
-  'atom/stack~analog': 'silicon crowd counted',
   'machine/stack~flows': 'chips group answer chip',
   'package/stack~flows': 'chip empty links die',
   'chip/stack~flows': 'memory adders lanes part',
@@ -243,6 +243,9 @@ export const LINKS = {
   'cast.blocks.number': { tries: 'months', asks: 'digital', also: ['chip/stack~cast.metal', 'blocks/stack~flows.learned'] },
   'cast.blocks.comes': { also: ['blocks/stack~flows.passes'] },
   'cast.blocks.sum': { also: ['blocks/larger~adds.total'] },
+  'analog.atom.silicon': { also: ['atom/stack.silicon'] },
+  'analog.atom.crowd': { asks: 'digital', also: ['switch/stack~analog.stream', 'atom/larger.electron'] },
+  'analog.atom.counted': { asks: 'perfect', also: ['blocks/stack~analog.reader', 'mind/stack~analog.hundred'] },
   'analog.mind.says': { tries: 'again', asks: 'trust', also: ['mind/stack.next'] },
   'analog.mind.holds': { asks: 'copy', also: ['mind/stack.next'] },
   'analog.mind.hundred': { tries: 'again', asks: 'whole' },
@@ -274,10 +277,7 @@ export const LINKS = {
   'analog.switch.held': { asks: 'time', also: ['blocks/stack~analog.kept', 'switch/stack~adds.skin'] },
   'analog.switch.stream': { asks: 'physics', also: ['blocks/stack~analog.wire', 'atom/larger.electron'] },
   'analog.switch.pull': { also: ['switch/stack.pull', 'package/stack~analog.floors'] },
-  'analog.switch.atoms': { also: ['atom/stack~analog.silicon'] },
-  'analog.atom.silicon': { also: ['atom/stack.silicon'] },
-  'analog.atom.crowd': { asks: 'digital', also: ['switch/stack~analog.stream', 'atom/larger.electron'] },
-  'analog.atom.counted': { asks: 'perfect', also: ['blocks/stack~analog.reader', 'mind/stack~analog.hundred'] }
+  'analog.switch.atoms': { also: ['atom/stack.silicon'] }
 };
 
 import { ADDRESSES, FINDINGS, find } from './atlas.js';
