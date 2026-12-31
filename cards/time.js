@@ -41,30 +41,31 @@ export default {
   /* one number goes the long way from the memory to the adder. For every tick that it is under way lies a cube there: a sum that the adder could have done */
   chip: h => {
     const g = h.group(), W = k => word(`cards.time.${k}`), way = [[15.6, -3], [15.6, 6], [7, 6], [7, -3], [-1, -3], [-1, 6], [-5.4, 6]].map(([x, z]) => [x, 2.1, z]), long = way.slice(1).map((p, i) => Math.hypot(p[0] - way[i][0], p[2] - way[i][2])), all = long.reduce((a, b) => a + b, 0), WIDE = 5, one = 2.1, X = -12, Z = 0, names = ['sums', 'number'].map(k => sign(h, g, W(k), [0, 0, 0], 2.9));
-    g.position.set(0, 2.5, -4); g.scale.setScalar(0.9);
+    g.position.set(0, 4.6, -4); g.scale.setScalar(0.9);
     slab(h, g, 0, 0.8, 0, 40, 1.6, 20, h.ink); const lane = rods(h, g, long.length, CU), gone = h.many(h.cyl, h.mat(BLUE, { glow: BLUE, rough: 0.5 }), long.length, g), store = boxes(h, g, 24, { rough: 0.5 }), sums = boxes(h, g, TICKS, { rough: 0.55 }), one_ = slab(h, g, 0, 0, 0, 3, 3, 3, WHITE, { glow: '#8fb0ff', rough: 0.4 });
     for (let i = 0; i < 24; i++) store.put(i, [12.4 + (i % 4) * 1.9, 2.6 + Math.floor(i / 8) * 1.9, -7.6 + Math.floor((i % 8) / 4) * 1.9], [1.7, 1.7, 1.7], null, BLUE); store.done();
     way.slice(1).forEach((p, i) => lane.rod(i, way[i], p, 0.5)); lane.done(); slab(h, g, X, 1.9, Z, WIDE * one + 2.4, 0.8, WIDE * one + 2.4, PALE);
     return u => {
       const n = ticks(u); let left = all * n / TICKS, at = way[0], c = 0; for (let i = 0; i < long.length && left > 1e-9; i++) { const k = Math.min(1, left / long[i]); at = way[i].map((v, j) => mix(v, way[i + 1][j], k)); gone.rod(c++, way[i], at, 0.8); left -= long[i] * k; } gone.done(c);
       one_.position.set(at[0], 3.4, at[2]);
-      hang(names[1], [at[0] - 7 * (1 - ss(0, 0.3, n / TICKS)) + 6.5 * ss(0.78, 0.95, n / TICKS), 7.8, at[2]]); hang(names[0], [X, 7.6 + Math.ceil(n / WIDE ** 2) * one, Z]);
+      hang(names[1], [at[0] - 1.5, -1.4, 11]); hang(names[0], [X, 7.6 + Math.ceil(n / WIDE ** 2) * one, Z]);
       for (let i = 0; i < n; i++) { const q = i % (WIDE * WIDE), y = Math.floor(i / (WIDE * WIDE)); sums.put(i, [X + (q % WIDE - (WIDE - 1) / 2) * one, 2.3 + (y + 0.5) * one, Z + (Math.floor(q / WIDE) - (WIDE - 1) / 2) * one], Array(3).fill(one * 0.86), null, AMBER); } sums.done(n);
     };
   },
   ai: h => { const g = h.group(), post = slab(h, g, 0, 9, 0, 1.6, 18, 1.6, PALE), sign = h.group(g), sun = orb(h, g, 0, 0, 0, 4.2, AMBER, { glow: GLOW, rough: 0.5 }), n = 26, tr = balls(h, g, n), A = 2.6, at = v => { const a = A - v * 2.3; return [C(a) * 17, 16 + S(a) * 13, -3]; }; slab(h, sign, 6, 0, 0, 13, 4.2, 1, WHITE); const tip = h.mesh(new h.T.ConeGeometry(3.6, 5, 4).rotateZ(-Math.PI / 2), h.mat(WHITE), sign); tip.position.x = 15; sign.position.set(0, 16, 0); sign.rotation.z = A; return u => { const p = at(u); sun.position.set(...p); const k = Math.round(u * n); for (let i = 0; i < k; i++) tr.put(i, at(i / n), [0.9, 0.9, 0.9], null, AMBER); tr.done(k); }; },
   /* the raised hand is to stay over its mark, and the machine pushes it aside. The two arrows over it are what it has learned to push back, by a quick memory and by a slow one, as long as the engine says */
   beyond: h => {
-    const g = h.group(), W = k => word(`cards.time.${k}`), LONG = 21, FAR = 10, arrow = (y, col, o) => { const a = h.group(g), rod = slab(h, a, 0, 0, 0, 1, 2.4, 1.6, col, o), tip = h.mesh(new h.T.ConeGeometry(2.7, 4, 28).rotateZ(-Math.PI / 2), h.mat(col, o), a); a.position.set(0, y, 0); return x => { const l = Math.abs(x) * LONG, d = Math.sign(x) || 1, k = clamp(l / 4); a.visible = l > 0.05; tip.scale.setScalar(Math.max(0.01, k)); tip.rotation.y = d < 0 ? Math.PI : 0; rod.scale.x = Math.max(0.01, l - 3 * k); rod.position.x = d * (l - 3 * k) / 2; tip.position.x = d * (l - 2 * k); }; };
-    g.position.y = 2; slab(h, g, 0, 17.5, 0, 1.2, 34, 1.2, PALER); slab(h, g, 0, 0.5, 2, 42, 1, 7, PALER); slab(h, g, 0, 1.1, 2, 1.2, 0.4, 7, AMBER);
-    const names = [['quick', 33.6], ['slow', 25.4], ['push', 17.2], ['rest', 17.2]].map(([k, y]) => [sign(h, g, W(k), [0, 0, 0], 2.7), y]);
+    const g = h.group(), W = k => word(`cards.time.${k}`), LONG = 21, FAR = 10, arrow = (y, col, o) => { const a = h.group(g), rod = slab(h, a, 0, 0, 0, 1, 2.4, 1.6, col, o), tip = h.mesh(new h.T.ConeGeometry(2.7, 3, 28).rotateZ(-Math.PI / 2), h.mat(col, o), a); a.position.set(0, y, 0); return x => { const l = Math.abs(x) * LONG, d = Math.sign(x) || 1, k = clamp(l / 3.4); a.visible = l > 0.05; tip.scale.setScalar(Math.max(0.01, k)); tip.rotation.y = d < 0 ? Math.PI : 0; rod.scale.x = Math.max(0.01, l - 2.6 * k); rod.position.x = d * (l - 2.6 * k) / 2; tip.position.x = d * (l - 1.5 * k); }; };
+    g.position.y = 2; slab(h, g, 0, 17.5, 0, 1.2, 34, 1.2, PALER); slab(h, g, 0, 0.5, 2, 42, 1, 7, PALER); slab(h, g, 0, 1.1, 2, 1.2, 0.5, 7, WHITE); const miss = slab(h, g, 0, 1.1, 2, 1, 0.4, 2.6, HOT);
+    const names = [['quick', 33.6], ['slow', 25.4], ['right', 17.2], ['left', 17.2], ['rest', 17.2]].map(([k, y]) => [sign(h, g, W(k), [0, 0, 0], 2.7), y]);
     const quick = arrow(32, AMBER), slow = arrow(23.8, BLUE), push = arrow(15.6, HOT), hand = h.group(g), skin = h.mat('#dfe9ee', { rough: 0.6 }), cap = (x, y, r, l, lean) => { const m = h.mesh(new h.T.CapsuleGeometry(r, l, 6, 18), skin, hand); m.position.set(x, y, 0); m.rotation.z = lean; }; let was = null;
     cap(0, 2.6, 1.6, 2.4, 0); const palm = h.mesh(new h.T.SphereGeometry(1, 28, 20), skin, hand); palm.position.set(0, 5.6, 0); palm.scale.set(3, 3, 1.5); [-2.1, -0.7, 0.7, 2.1].forEach((x, i) => cap(x * 1.08, 9.2 + [0, 0.7, 0.8, 0.2][i], 0.68, 3.2, -x * 0.05)); cap(3.4, 6.6, 0.75, 2.6, -0.75);
     return (u, t, dt) => {
       const v = remembered(u), to = [v.push, v.quick, v.slow]; was = was && dt ? was.map((x, i) => x + (to[i] - x) * (1 - Math.exp(-dt / 0.12))) : to; const [p, q, s] = was;
       push(p); quick(-q); slow(-s); hand.position.set(FAR * (p - q - s), 1, 2);
-      /* each name stands on the side that its arrow leaves free */
-      names.forEach(([n, y], i) => hang(n, [[-q, -s, p, -1][i] > 0 ? -8.5 : 8.5, y - 1.4, 1], i < 2 ? 1 : i < 3 ? clamp(Math.abs(p) * 2 - 0.2) : clamp(1 - Math.abs(p) * 5) * Number(v.push === 0)));
+      const x = hand.position.x; miss.scale.x = Math.max(0.01, Math.abs(x)); miss.position.x = x / 2;
+      /* each name stands on the side that its arrow leaves free, and a memory that holds nothing is pale */
+      names.forEach(([n, y], i) => hang(n, [[-q > 0, -s > 0, true, false, false][i] ? -8.5 : 8.5, y - 1.4, 1], i < 2 ? mix(0.35, 1, clamp(Math.abs(i ? s : q) * 12)) : [clamp(p * 3 - 1), clamp(-p * 3 - 1), v.push ? 0 : clamp(1 - Math.abs(p) * 5)][i - 2]));
     };
   }
 };
