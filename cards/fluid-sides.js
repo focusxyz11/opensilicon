@@ -41,9 +41,9 @@ export default named('fluid', -8, {
   look: { field: ['#1f5f63', '#3b8285'], dark: true, zoom: 1, tilt: 0.2, turn: TURN, key: 2.2, show: 0.5 },
   /* what it was on the first day */
   hand: h => { const water = sea(h, -1), b = boxes(h, h.group(), CHIPS); return u => { water(u); casting(h, b, 0, FLOOR, INK); b.done(); }; },
-  /* every new casting is laid on the old ones, which are thrown away */
+  /* every new casting is laid on the old ones, which are thrown away: each turns pale as the next one comes down on it */
   chip: h => { const water = sea(h), b = boxes(h, h.group(), CHIPS * (LATER.length + 1)); return u => {
-    water(u); const months = monthsAt(u), here = LATER.map(m => came(m, months, LATE)), n = here.filter(s => s > 0).length; const old = i => h.blend(INK, '#777b80', ss(0.4, 1, here[i] ?? 0)).clone(); casting(h, b, 0, FLOOR, old(0));
+    water(u); const months = monthsAt(u), here = LATER.map(m => came(m, months, LATE)), n = here.filter(s => s > 0).length, OLD = '#777b80', old = i => { const s = ss(0.4, 1, here[i] ?? 0); return s === 1 ? OLD : s ? h.blend(INK, OLD, s) : INK; }; casting(h, b, 0, FLOOR, old(0));
     for (let i = 1; i <= n; i++) { const s = here[i - 1]; casting(h, b, i, FLOOR + i * STEP + 9 * (1 - s), old(i), ss(0.12, 0.5, s)); } b.done(CHIPS * (n + 1)); }; },
   /* a raft of all the chips that one mind takes */
   ai: h => { const water = sea(h), n = FLOWS.chips, X = 20, Z = Math.ceil(n / X), b = boxes(h, h.group(), n + 1); return u => {
