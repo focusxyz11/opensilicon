@@ -21,7 +21,8 @@ export const NUMBERS = Array.from({ length: MEETS.at(-1) }, (_, i) => 1 + Math.f
 export const USUAL = Math.sqrt(NUMBERS.reduce((s, v) => s + v * v, 0) / NUMBERS.length);   // their usual size, as the study counts it
 export const TREMBLES = offBy(FRESH * AGED, DOORS).current;                                   // of that, how much one is off
 /* what number i lets through in reading r: itself, and what trembles */
-export const sharesAt = (i, r) => NUMBERS[i] + TREMBLES * USUAL * Math.sqrt(-2 * Math.log(1 - chance(i, r * 2 + 1001))) * Math.cos(2 * Math.PI * chance(i, r * 2 + 1002));
+/* chance has many beginnings: from this one the first readings that are seen lie as widely apart as the law says, not by luck closer or wider (tests/meet.test.js) */
+export const sharesAt = (i, r) => NUMBERS[i] + TREMBLES * USUAL * Math.sqrt(-2 * Math.log(1 - chance(i, r * 2 + 10701))) * Math.cos(2 * Math.PI * chance(i, r * 2 + 10702));
 export const stepOf = n => n * LARGEST / STEPS;
 /* one reading of n numbers, without those in `out`: what arrives, what the door makes of it, and what the sum should be */
 export function reading(n, r, out = new Set()) {

@@ -44,7 +44,7 @@ import serve from '../engines/serves.js';
 import { CHIPS, STAGES, HOLDS } from '../engines/flows.js';
 import * as metal from '../engines/cast.js';
 import * as currents from '../engines/analog.js';
-import meeting, { MEETS, NUMBERS as KEPT_HERE, STEPS as MARKS } from '../engines/meet.js';
+import meeting, { MEETS, USUAL, NUMBERS as KEPT_HERE, STEPS as MARKS } from '../engines/meet.js';
 import spread from '../engines/spread.js';
 import onward, { ROWS, ALONG } from '../engines/onward.js';
 import { PACKAGE } from '../places/machine/size.js';
@@ -120,8 +120,8 @@ const analogNumbers = (answers, again = PULL.again.start) => {
     anMs: `${w.ms < 9.95 ? w.ms.toFixed(1) : Math.round(w.ms)} ms`, anPass: `${Math.round(currents.PASS * again * 1e6).toLocaleString('en-US')} µs`, anWhole: aSecond(w.all), anTakes: say('joules', joules(w.energy)), anRoom: PULL.answers.show(currents.FULL) };
 };
 /* and on one wire of it, where so many numbers meet (engines/meet.js, places/meet) */
-export const meetNumbers = (n = PULL.meet.start) => {
-  const v = runEngine(meeting, { meet: n }).values, percent = x => `${Math.round(100 * x)}%`, says = (k, x) => word(`analog.meets.${k}`, { n: x });
+export const meetNumbers = (n = PULL.meet.start, missing = 0) => {   // missing: how much of the sum a hand has taken out, which every reading lacks
+  const values = runEngine(meeting, { meet: n }).values, v = { ...values, off: Math.hypot(values.off, missing / USUAL) }, percent = x => `${Math.round(100 * x)}%`, says = (k, x) => word(`analog.meets.${k}`, { n: x });
   return { meets: String(n), meetsOff: v.off < 0.95 ? says('less') : says('about', v.off < 9.5 && Math.abs(v.off - Math.round(v.off)) > 0.15 ? v.off.toFixed(1) : String(Math.round(v.off))), meetsStep: v.step < 0.95 ? says('part') : says('about', v.step.toFixed(1)), meetsMeant: KEPT_HERE.slice(0, n).reduce((a, b) => a + b, 0).toLocaleString('en-US'), meetsDoor: `${Math.round(v.door)}%`, meetsTakes: percent(v.takes), meetsDear: percent(runEngine(meeting, { meet: MEETS[0] }).values.takes), meetsSteps: String(MARKS) };
 };
 /* what the chips of that machine keep and do, for so many answers (engines/spread.js), and one field of adders in one of them, for so many words at once */

@@ -44,6 +44,18 @@ test('the turn on the page can be done: with four one sees that a number is miss
   assert.ok(gone(4, 1) > 1.5); assert.ok(gone(512, 1) < 0.3);
 });
 
+test('what is seen first is no lucky sample: the first sixteen beads lie as far off as the law says, few or many', () => {
+  for (const n of MEETS) { const far = [...Array(16).keys()].map(k => reading(n, 1 + k)).map(q => q.sum - q.meant), rms = Math.hypot(...far) / 4 / USUAL; assert.ok(Math.abs(rms / at(n).off - 1) < 0.25, `${n}: ${rms.toFixed(2)} for ${at(n).off.toFixed(2)}`); }
+});
+
+test('the row ends where the sum ends, what is taken out counts in what is said, and a heap stays on the board', () => {
+  for (const n of [4, 64, 512]) { const a = make({ level: 3, set: { meet: n } }), { came, n: m } = a.now(), end = [...Array(m).keys()].reduce((s, i) => s + sharesAt(i, a.now().round), 0); assert.ok(Math.abs(end - came.sum) < 1e-9); }
+  const a = make({ set: { meet: 4 } }), said = () => a.telling().text; assert.match(said(), /less than one/); for (let i = 0; i < 4; i++) a.flip(i); a.update({ ...STATE, set: { meet: 4 } });
+  assert.match(said(), /^4 taken out: .*≈ 4 numbers|^4 taken out: .*≈ 3\.\d numbers/); const gone = [0, 1, 2, 3].reduce((s, i) => s + NUMBERS[i], 0); assert.equal(a.values().meetsOff, meetNumbers(4, gone).meetsOff);
+  const box = a.spots().find(s => s.id === 'reads').boxes[0], door = a.spots().find(s => s.id === 'meant').boxes[0]; assert.ok(box[5] < door[5] + 2e5, 'no bead runs off its board');
+  assert.equal(meetNumbers(512, 5).meetsOff.length > 0 && Math.abs(Math.hypot(at(512).off, 1) - at(512).off) < 0.1, true, 'and among 512 one more or less is not heard');
+});
+
 test('few or many, the beads lie on what was read, a click takes a number out, and the names and stories say what is there', () => {
   for (const level of [2, 3]) for (const n of MEETS) {
     const a = make({ level, set: { meet: n } }), now = a.now(); assert.equal(now.n, n); assert.equal(now.heap.length, 16);
