@@ -9,12 +9,11 @@ import { STAGES, roomFor } from '../../engines/flows.js';
 const swell = u => smooth(0, 0.05, u) * smooth(1, 0.95, u), list = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
 /* Machine: every chip of it. A group of them holds one layer of the mind, and one way winds through all the groups. A word of an
-   answer is a light on that way: the group it is in works, and all the others wait. Answers that find no room stand in line at the edge,
-   before the first group */
+   answer is a light on that way: the group it is in works, and all the others wait. Answers that find no room stand in line at the edge */
 const ACROSS = 12, ROWS = 5, PX = 7.7, PZ = 8, MOST = 16, SHOWN = 95, STAY = 1.15;   // STAY: s in a group
-/* where the chips of a group lie, by how many there are: rows at both sides of the way, [how many, how far from it] */
+/* how the chips of a group lie: rows at both sides of the way, [how many, how far]. Many are drawn smaller, so there is room round a group */
 const LIE = { 5: [[3, -1], [2, 1]], 6: [[3, -1], [3, 1]], 8: [[4, -1], [4, 1]], 12: [[2, -2], [4, -1], [4, 1], [2, 2]], 16: [[4, -2], [4, -1], [4, 1], [4, 2]] };
-const placesOf = n => LIE[n].flatMap(([many, r]) => list(many, i => [(i - (many - 1) / 2) * 1.86, Math.sign(r) * (1.65 * Math.abs(r) - 0.35)]));
+const placesOf = n => LIE[n].flatMap(([many, r]) => { const s = n > 6 ? 0.86 : 1.15; return list(many, i => [(i - (many - 1) / 2) * 1.86 * s, Math.sign(r) * (1.65 * Math.abs(r) - 0.35) * s, s]); });
 function machine(stage, group, b) {
   const y = 0.8, edge = 47.6, odd = g => Math.floor(g / ACROSS) % 2, cx = g => ((odd(g) ? ACROSS - 1 - g % ACROSS : g % ACROSS) - (ACROSS - 1) / 2) * PX, cz = g => (Math.floor(g / ACROSS) - (ROWS - 1) / 2) * PZ, tiles = [], row = r => cz(r * ACROSS), field = (g, y0, y1) => [cx(g) - 3.4, cx(g) + 3.4, y0, y1, cz(g) - 3.2, cz(g) + 3.2];
   b.add('board', -49, 49, 0, y, -20.6, 20.6);
@@ -28,11 +27,11 @@ function machine(stage, group, b) {
   });
   for (let r = 0; r < ROWS; r++) { const z = row(r), e = r % 2 ? -edge : edge; b.add('copper', r ? -edge - 0.2 : -48.8, r < ROWS - 1 ? edge + 0.2 : 48.8, y, y + 0.16, z - 0.2, z + 0.2); if (r < ROWS - 1) b.add('copper', e - 0.2, e + 0.2, y, y + 0.16, z, z + PZ); }
   b.done();
-  const run = createBalls(stage, group, SHOWN, 'moves'), lit = list(STAGES, () => 0), sizes = list(SHOWN, () => 0), line = createBalls(stage, group, SHOWN, 'moves'), stood = list(SHOWN, () => 0), mine = STAGES - 7, open = STAGES - 4, tile = [cx(open) + 0.93, cz(open) + 1.3], light = [0, 0, 0, 0, 0, 0], word = [0, 0, 0];   // the first word: the group it is in, and where it is
-  /* how the chips lie, also on their way from one number of them to another */
+  const run = createBalls(stage, group, SHOWN, 'moves'), lit = list(STAGES, () => 0), sizes = list(SHOWN, () => 0), line = createBalls(stage, group, SHOWN, 'moves'), stood = list(SHOWN, () => 0), mine = STAGES - 7, open = STAGES - 4, tile = [0, 0, 0, 0, 0, 0], door = [0, y, 0], light = [0, 0, 0, 0, 0, 0], word = [0, 0, 0];   // the first word: its group, and where it is
+  /* how the chips lie, also from one number of them to another */
   let now = 0, from = null, to = null, turn = 1, gap = 1;
-  const lay = n => list(MOST, k => [...(placesOf(n)[k] ?? [0, 3.4]), k < n ? 1 : 0]);
-  const put = () => tiles.forEach((n, i) => { const g = Math.floor(i / MOST), k = i % MOST, [x, z, s] = from[k].map((v, j) => mix(v, to[k][j], smooth(0, 1, turn))), w = 0.86 * s, d = 0.75 * s; b.set(n, s < 0.02 ? null : [cx(g) + x - w, cx(g) + x + w, y, y + 0.95 * s + 0.02, cz(g) + z - d, cz(g) + z + d]); });
+  const lay = n => list(MOST, k => placesOf(n)[k] ?? [0, 2.9, 0]);
+  const put = () => tiles.forEach((n, i) => { const g = Math.floor(i / MOST), k = i % MOST, [x, z, s] = from[k].map((v, j) => mix(v, to[k][j], smooth(0, 1, turn))), w = 0.86 * s, d = 0.75 * s, X = cx(g) + x, Z = cz(g) + z, q = [X - w, X + w, y, y + 0.95 * s + 0.02, Z - d, Z + d]; b.set(n, s < 0.02 ? null : q); if (g === open && k === 4) { tile.splice(0, 6, ...q); door.splice(0, 3, X, y + 1, Z); } });
   return {
     update(t, { set: { chips = 300, answers = 1 } = {}, dt = 0, still }) {
       const each = Math.round(chips / STAGES), many = Math.min(answers, roomFor(chips)), soft = k => (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / k)), on = list(STAGES, () => 0);
@@ -40,18 +39,18 @@ function machine(stage, group, b) {
       if (each !== now && turn >= 1) { from = to; to = lay(now = each); turn = 0; }
       if (turn < 1) { turn = still ? 1 : Math.min(1, turn + Math.max(dt, 0.004) / 0.9); put(); }
       gap += (STAGES / many - gap) * soft(0.5);
-      /* the answers follow one another, not quite evenly, so that never all groups change at once; past sixty some share a group */
+      const full = smooth(8, 60, many), size = 0.9 - 0.42 * full, calm = 1 - 0.55 * full;   // a whole field at work is not to glare
+      /* the answers follow one another, not quite evenly, so never all groups change at once */
       for (let k = 0; k < SHOWN; k++) {
         const s = sizes[k] += ((k < many ? 1 : 0) - sizes[k]) * soft(0.4);
         const at = (((t / STAY + 6.5 - k * gap - chance(k, 1) * Math.max(0, Math.min(0.9, gap - 1))) % STAGES) + STAGES) % STAGES, g = Math.floor(at), u = at - g, p = ways[g].at(u);
-        run.put(k, ...p, s < 0.01 ? 0 : 0.72 * s * smooth(0, 0.4, at) * smooth(STAGES, STAGES - 0.4, at));
+        run.put(k, ...p, s < 0.01 ? 0 : size * s * smooth(0, 0.4, at) * smooth(STAGES, STAGES - 0.4, at));
         if (!k) { light.splice(0, 6, cx(g) - PX / 2, cx(g) + PX / 2, y, y + 2, cz(g) - 3.7, cz(g) + 3.7); word.splice(0, 3, ...p); }
         on[g] = Math.max(on[g], s);
         if (u > 0.8) on[(g + 1) % STAGES] = Math.max(on[(g + 1) % STAGES], s * (u - 0.8) * 5);
       }
       for (let k = 0; k < SHOWN; k++) { stood[k] += ((k < answers - many ? 1 : 0) - stood[k]) * soft(0.4); line.put(k, -47.6 + k * 1.05, y + 0.5, -19.3, stood[k] < 0.01 ? 0 : 0.46 * stood[k]); }
       run.send(); line.send();
-      const calm = 1 - 0.3 * smooth(20, 60, many);   // a whole field at work is not to glare
       on.forEach((v, g) => { lit[g] += (v * calm - lit[g]) * soft(0.28); for (let k = 0; k < MOST; k++) b.tint(tiles[g * MOST + k], 'wait', 'work', lit[g]); });
       b.send();
     },
@@ -60,9 +59,9 @@ function machine(stage, group, b) {
       { id: 'chips', name: 'chips', boxes: list(ROWS, r => [-46.2, 46.2, y, y + 1.2, row(r) - 3.2, row(r) + 3.2]), at: [cx(20), y + 1, cz(20)] },
       { id: 'group', name: 'group', boxes: [field(mine, y, y + 1.2)], at: [cx(mine), y + 1, cz(mine) + 1], down: true },
       { id: 'answer', name: 'answer', boxes: [light], now: () => [light], at: word },
-      { id: 'chip', boxes: [[tile[0] - 0.9, tile[0] + 0.9, y, y + 1.2, tile[1] - 0.8, tile[1] + 0.8]], at: [tile[0], y + 1, tile[1]], door: true }
+      { id: 'chip', boxes: [tile], at: door, door: true }
     ],
-    door: { at: [tile[0], y + 0.9, tile[1]], wide: 3.2 }
+    door: { at: door, wide: 3.2 }
   };
 }
 
