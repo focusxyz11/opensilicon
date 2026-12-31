@@ -22,6 +22,7 @@ import wait from '../engines/wait.js';
 import { FITS } from '../engines/today.js';
 import cast, { CHIPS, dayOf, LATER } from '../engines/cast.js';
 import { COMES, FLOOR, monthsAt, STEP } from '../cards/fluid-sides.js';
+import { missOf } from '../cards/perfect-sides.js';
 import exhaust from '../engines/exhaust.js';
 import line, { evenly, MOST as SIXTH } from '../engines/line.js';
 import { LIGHT } from '../engines/rebound.js';
@@ -461,6 +462,21 @@ const visit = async (server, hash, width = 1280, height = 800) => {
 };
 /* the names in the list that can be read: clear, and on the page if it is scrolled */
 const read = page => page.evaluate(() => [...document.querySelectorAll('.ask-list li button')].filter(e => { let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o > 0.95 && getComputedStyle(e).visibility === 'visible' && e.getBoundingClientRect().height > 10; }).length);
+
+test('perfect, what the machines do: nothing is off on paper and today, the rest misses the roof as far as the law says, and as many are red as go wrong', () => {
+  const { sides } = CARDS.perfect, { works } = sides, us = [0, 0.2, 0.4, 0.6, 0.8, 1], analog = again => runEngine(wait, { answers: 1, machine: MACHINES.findIndex(m => m.id === 'analog'), again }).values;
+  assert.deepEqual(us.map(u => works.ai(u).again), [1, 2, 3, 4, 5, 6]);
+  for (const u of us) { const now = works.ai(u), law = analog(now.again); assert.ok(Math.abs(now.wrong - law.wrong) < 1e-9 && Math.abs(now.joules / now.per / law.energy - 1) < 0.05, 'the machine of the race, as it stands there'); assert.deepEqual([works.hand(u).wrong, works.beyond(u).wrong], [0, 0]); assert.ok(works.chip(u).wrong <= now.wrong && works.beyond(u).joules > 10 * now.joules); }
+  const off = us.map(u => missOf('ai', works.ai(u).again)); assert.ok(off.every((x, i) => !i || x < off[i - 1]) && off[0] > 1 && off[2] < 1, 'over the edge once, and back under it'); assert.equal(missOf('hand', 1), 0); assert.ok(missOf('chip', 1) < off[0]);
+  const any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any });
+  for (const [scene, u] of [['hand', 0], ['chip', 0], ['ai', 0], ['ai', 0.2], ['ai', 0.4], ['ai', 1], ['beyond', 1]]) {
+    const columns = [], set = sides[scene]({ T: any, box: 'box', cyl: 'cyl', group: () => any, mat: () => any, mesh: () => any, blend: (a, b, t) => t, many: geo => ({ put: (i, p, size, r, red) => { if (geo === 'cyl') columns[i] = { top: p[1] + size[1] / 2, red }; }, done: () => {} }) }); set(u, 0, 0);
+    const tops = columns.map(c => c.top), wide = Math.max(...tops) - Math.min(...tops), red = columns.filter(c => c.red > 0.5).length; assert.equal(columns.length, 10); assert.equal(red, Math.round(works[scene](u).wrong / 10), `${scene} ${u}`); assert.ok(['hand', 'beyond'].includes(scene) ? wide < 1e-9 : wide > 1, `${scene}: ${wide}`);
+  }
+});
+test('fluid, what the machines do: on its first day a cast mind already lacks a better one, and its own words say why', () => {
+  const { works } = CARDS.fluid.sides; assert.equal(works.hand(0).newer, 1); assert.ok(works.hand(0).late > 0); assert.match(cardWords.fluid.sides.hand.says, /\{late\}/);
+});
 
 test('what is still open, by hand: the words of every question stand there always, each is one press from every other, and all of them from each', { skip }, async () => {
   const server = await serve(), { page, errors, until, press, open: opened } = await visit(server, '#package-stack');
