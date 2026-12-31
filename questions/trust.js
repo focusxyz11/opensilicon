@@ -37,16 +37,14 @@ export function click(s, { cut, from, away, over }) {
   if (away !== undefined) { s.cuts = s.cuts.filter(q => q !== away); s.last = s.sent.at(-1) ?? null; return; }
   s.last = cut; if (from === undefined) s.cuts = [...s.cuts, cut]; else { s.cuts = s.cuts.map(q => (q === from ? cut : q)); s.moved = { to: cut, from, nth: (s.moved?.nth ?? 0) + 1 }; }
 }
-/* whether the fault shows once every piece is tried whole */
-const shows = (s, { kind } = faultOf(s.turn)) => (kind === 'block' ? s.bits >= 5 : kind === 'carry' && s.home !== null && s.home < s.bits && !s.cuts.includes(s.home));
-const YEAR = 3.15576e7, gave = (o, i, say) => say(lostOf(H.s) !== null || shows(H.s) ? 'labels.found' : 'labels.right', { years: big(runEngine(engine, { bits: i.bits, machines: i.machines }).values.seconds / YEAR) });
+const YEAR = 3.15576e7, gave = (o, i, say) => say(lostOf(H.s) !== null ? 'labels.found' : 'labels.right', { years: big(runEngine(engine, { bits: i.bits, machines: i.machines }).values.seconds / YEAR) });
 /* each visit begins elsewhere: at a small patch, on the trace of a fault, or with all of it tried */
 const BEGINS = [{ bits: 26, x: 0.14, y: 0.14 }, { bits: 25, x: 0.2, y: 0.52 }, { bits: 22, x: 0.1, y: 0.12 }];
 export default {
   engine, two: true, better: null,
   get start() { const kept = H.begin(); if (kept) return kept; const { bits, x, y } = BEGINS[H.s.turn % 3]; Object.assign(H.s, { x, y }); return [(bits - LEAST) / (MOST - LEAST), 0]; },
   input: (u, v) => { const s = H.state(u, v), [first = 0, second = 0, third = 0] = s.cuts; return { bits: s.bits, machines: s.machines, first, second, third, tested: sentOf(s).length }; },
-  read: (o, say, i) => ({ reads: [o.values.seconds > 2 * YEAR ? [big(o.values.seconds / YEAR), 'years', true] : [howLong(o.values.seconds), 'all', o.values.day < 1], [big(i.machines), i.machines < 1.5 ? 'machine' : 'machines'], ...(o.pieces.length < 2 ? [] : !o.values.joins && lostOf(H.s) !== null ? [['1', 'fails', true]] : [[whole(o.values.joins), o.values.joins === 1 ? 'join' : 'joins', o.values.joins > 0]])], score: null, said: gave(o, i, say) }),
+  read: (o, say, i) => ({ reads: [o.values.seconds > 2 * YEAR ? [big(o.values.seconds / YEAR), 'years', true] : [howLong(o.values.seconds), 'all', o.values.day < 1], [big(i.machines), i.machines < 1.5 ? 'machine' : 'machines'], ...(o.pieces.length < 2 ? [] : !o.values.joins && lostOf(H.s) !== null ? [['1', 'fails']] : [[whole(o.values.joins), o.values.joins === 1 ? 'join' : 'joins', o.values.joins > 0]])], score: null, said: gave(o, i, say) }),
   draw: H.draw((g, o, say, i, h) => {
     const { P, B, lab, c } = g, n = o.pieces.length, fault = faultOf(h.turn), key = `${h.turn}|${i.bits}|${h.s.cuts}`;
     if (key !== of) { rubbed.fill(0); of = key; none = true; }
@@ -162,6 +160,6 @@ export default {
     const over = (x, w) => clamp(x - w / 2, left0 + 8, left0 + S - w - 8);   // in the middle over it, and still in the square
     const name = (text, tone, places, w = Math.ceil(wide(text))) => { const at = S > 110 ? free(places(w), w) : null; if (at) lab(at[0] + w / 2, at[1], text, 'c', true, tone); else if (wrongAt) lab(clamp(out && out[1] < sy + 12 ? Math.min(left0 + S / 2, out[0] - 14 - w / 2) : left0 + S / 2, B.x + w / 2, B.x + B.w - w / 2), sy - 19, text, 'c', true, tone); };
     if (wrongAt) { const [x, y] = wrongAt, r = Math.max(S * fault.wide, 13); name(h.s.found > 1 ? say('labels.day', { n: whole(h.s.found) }) : say('labels.wrong'), P.hot, w => [...(fault.kind === 'carry' ? [[over(x, w), Math.min(y, py) - 24], [over(x, w), Math.min(y, py) - 40], [over(x, w), py + side + 7]] : []), [x - r - w - 2, y - 4], [over(x, w), y + r + 7], [x + r + 4, y - 4], [over(x, w), y - 24], [x - w - 6, y - 24], [over(x, w), py + side + 7], [over(x, w), sy + S - 20]]); }
-    else if (!patch.full && (n === 1 || side < 2 || h.over === 'machines')) { const r = side < 14 ? 18 : side / 2; name(side < 2 && h.over !== 'machines' ? say('labels.small') : days > 1 ? say('labels.days', { n: whole(days) }) : say('labels.tried', { by: i.machines < 1.5 ? say('labels.gaveOne') : say('labels.gave', { n: big(i.machines) }) }), P.accent, w => [[over(mid[0], w), mid[1] - r - 22], [over(mid[0], w), mid[1] + r + 6], [mid[0] - r - w - 8, mid[1] - 8], [mid[0] + r + 8, mid[1] - 8], [over(mid[0], w), (out ? out[1] : mid[1]) - 34], [over(mid[0], w), mid[1] - 8]]); }
+    else if (!patch.full && (n === 1 || side < 2 || h.over === 'machines')) { const r = side < 14 ? 18 : side / 2; name(side < 2 && i.machines < 1.5 && h.over !== 'machines' ? say('labels.small') : days > 1 ? say('labels.days', { n: whole(days) }) : say('labels.tried', { by: i.machines < 1.5 ? say('labels.gaveOne') : say('labels.gave', { n: big(i.machines) }) }), P.accent, w => [[over(mid[0], w), mid[1] - r - 22], [over(mid[0], w), mid[1] + r + 6], [mid[0] - r - w - 8, mid[1] - 8], [mid[0] + r + 8, mid[1] - 8], [over(mid[0], w), (out ? out[1] : mid[1]) - 34], [over(mid[0], w), mid[1] - 8]]); }
   })
 };

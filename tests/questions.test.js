@@ -89,7 +89,7 @@ test('a join is proved where both that can cross it arrive; the one that hides t
 
 test('what comes of trying says what it found, and a join that was tried is no longer open', () => {
   const i = trust.input(1, 1), said = tested => trust.read(runEngine(exhaust, { ...i, tested }), k => k, i), whole = trust.input(1, 0);
-  assert.equal(faultOf(0).kind, 'block'); assert.equal(said(0).said, 'labels.found', 'every case was tried, and one of them was wrong');
+  assert.equal(faultOf(0).kind, 'block'); assert.equal(said(3).said, 'labels.right', 'no join has lost anything');
   assert.deepEqual([0, 2, 3].map(n => said(n).reads[2].slice(0, 2)), [['3', 'joins'], ['1', 'join'], ['0', 'joins']]);
   assert.deepEqual([0, 2, 3].map(n => !!said(n).reads[2][2]), [true, true, false]); assert.equal(trust.read(runEngine(exhaust, whole), k => k, whole).reads.length, 2, 'uncut, there is no join to speak of');
 });
