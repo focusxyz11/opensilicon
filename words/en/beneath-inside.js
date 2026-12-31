@@ -3,7 +3,7 @@
 export default {
   larger: {
     name: 'Where to draw the line',
-    lead: 'Pull the line back: are more rows worth it?',
+    lead: 'Pull the line back for more rows.',
     body: [
       'What falls by [[the ways|ways]] at the back is caught by [[a control|controls]] and runs forward, past one [[row of adders|adders]] after another. The last row gets the same number as the first.',
       'Every row holds numbers of its own, the cream ones. They belong to the answer that the row is writing. When a number passes, the adder there multiplies it by the cream one beside it. What comes out is added up along the row, into [[one sum|answer]]. So the same numbers come to another sum in every row.',
