@@ -464,7 +464,7 @@ const trail = createTrail({
     letGo();
     travel(s.address); if (s.ask) question.show(s.ask, s.down);   // once it is over its own layer again: that is what its way back is called by
     wanted = s.thing ? { address: s.address, id: s.thing } : null; if (s.stuck) stuckTo = `${s.address}.${s.thing}`;   // what somebody was once stuck on comes back with its thing
-    dials.set('turn', s.turn); dials.set('tilt', s.tilt);
+    dials.set('turn', s.turn); dials.set('tilt', s.tilt); turnedAt = aimed();   // as the hand had left it there
   }
 });
 aim.made = find(splitThing(first).address).at.made ?? 0;   // nothing is asked yet: the first question is at the end of this file
@@ -548,7 +548,7 @@ function nudge(right, down) {
 }
 /* a drag turns the picture; a click, which is a press that did not move, does what the thing under it does */
 sideways(document);
-let drag = null, swipe = null, pointer = null, under = null, hand = null;
+let drag = null, swipe = null, pointer = null, under = null, hand = null, turnedAt = null;   // turnedAt: the layer whose picture the hand may have turned
 const touch = createTouch(inside, kit), feel = createTouch({ ...stage, scene: stack.group }, kit, 90);   // inside a layer, and on a plate
 /* and on a plate the thing itself can be held, by its knob (kit/grip.js) */
 const grips = createGrip(host, { project: (...p) => stage.project(...p), onPull: (k, v) => pull(k, v) });
@@ -1034,6 +1034,7 @@ function tick(now) {
   dials.set('near', close && !question.now() && !after ? 1 : 0);   // whoever goes on from a question does not see the last story again
   carry.tick(dt, V('near'), !!wanted || !!close);
   steer();
+  if (!drag && turnedAt !== aimed()) { turnedAt = aimed(); dials.set('turn', 0); dials.set('tilt', 0); }   // a picture stays as the hand turned it for as long as one stays; the next layer is met as it was drawn
   dials.set('heat', follow && !aim.up ? 1 : 0);
   dials.set('ask', question.open() ? 1 : 0);
   dials.tick(dt, { still, hurry: 1 + 1.4 * dials.value('read') });   // a page can be scrolled faster than a journey is worth watching
@@ -1206,7 +1207,7 @@ const loop = now => { tick(now); requestAnimationFrame(loop); };
 ask();
 window.__lab = { ready: true, gateAt: ZG, followed, wrong: () => ill && { ...ill, looking: !!looking }, words, question, batch, adder, close: () => close, look: (x, y) => { pointer = x === null ? null : [x, y]; look(); return under && { name: under.name, line: under.line, act: under.act ?? null }; }, click: () => act(under?.act), frames: 0, dials, stage, place, chip, gate, stack, set, go, aim, project: (...p) => stage.project(...p), pull,
   /* for the look check: be at an address at once, or at a zoom and a level inside */
-  be(to) { const { address, id } = splitThing(to); letGo(); travel(address); wanted = id ? { address, id } : null; dials.jump('near', 0); dials.jump('apart', 1); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); dials.jump('swap', 0); comes = null; dials.jump('heat', follow ? 1 : 0); },
+  be(to) { const { address, id } = splitThing(to); letGo(); travel(address); wanted = id ? { address, id } : null; dials.jump('near', 0); dials.jump('apart', 1); for (const k of ['turn', 'tilt']) dials.jump(k, 0); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); dials.jump('swap', 0); comes = null; dials.jump('heat', follow ? 1 : 0); },
   at(zoom, level = 0, what = null) { follow = what; dials.jump('heat', what ? 1 : 0); Object.assign(aim, { up: 0, open: 1, deep: Math.max(0, layerOf(zoom)), zoom, level, made: 0 }); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); dials.jump('swap', 0); comes = null; },
   /* set the clock, and hold it there */
   clockAt(v, hold = false) { t = v; held = hold; } };

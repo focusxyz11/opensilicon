@@ -219,6 +219,24 @@ test('a phone on its side has the picture at the left and the words at the right
   assert.deepEqual(wrong, []);
 });
 
+test('at a desk the name of a machine is read whole over its large number, however long both are, and a pull moves neither the number nor the slider', { skip }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), wrong = []; page.on('pageerror', e => wrong.push(e.message));
+  try {
+    await page.goto(`${server.url}?batch=1#machine-stack-flows`); await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 90000 }); await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+    const frames = n => page.evaluate(async n => { const l = window.__lab, k = l.frames + n; while (l.frames < k) await new Promise(r => setTimeout(r, 20)); }, n);
+    for (const [width, height] of [[1440, 900], [940, 700]]) { await page.setViewportSize({ width, height }); for (const [to, k, answers, unit] of [['machine/stack~flows', 'chips', 95], ['package/stack~beneath', 'high', 95], ['gate/stack', 'broad', 1, '°C']]) {
+      await page.evaluate(([to, n]) => { window.__lab.be(to); window.__lab.pull('answers', n); }, [to, answers]); let was = null;
+      for (const v of [0.33, 1].map(u => valueAt(k, u))) {
+        await page.evaluate(([k, v]) => window.__lab.pull(k, v), [k, v]); await frames(5);
+        if (unit && !was) for (let n = 0; n < 5 && !(await page.textContent('.run[aria-pressed="true"] output')).includes(unit); n++) { await page.evaluate(() => document.querySelector('.judge').click()); await frames(2); }   // the longest number there is
+        const s = await page.evaluate(() => { const r = document.querySelector('.run[aria-pressed="true"]'), lines = e => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].map(b => [b.left, b.top, b.right, b.bottom].map(Math.round)); }, b = document.querySelector('.control input').getBoundingClientRect(); return { said: r.innerText, name: lines(r.querySelector('b')), number: lines(r.querySelector('output')), slider: [Math.round(b.top), Math.round(b.bottom)] }; }), [n] = s.name, [o] = s.number;
+        if (s.name.length !== 1 || s.number.length !== 1 || (n[2] > o[0] && n[3] > o[1] + (o[3] - o[1]) * 0.25) || n[1] < s.slider[1] - 4) wrong.push(`${width}: they lie on each other: ${JSON.stringify(s)}`);   // over its figures a letter's own box is empty for a quarter of its height
+        if (was && (was.slider[0] !== s.slider[0] || was.number[0][1] !== o[1])) wrong.push(`${width}: a pull moved them: ${JSON.stringify([was, s])}`); was = s;
+      } } await page.evaluate(() => document.querySelector('.judge').click()); }
+  } finally { await page.close(); server.close(); }
+  assert.deepEqual(wrong, []);
+});
+
 test('on a phone whose browser keeps its bars the picture has its size, no words lie on it, a pull moves neither, and a finger moves the dial', { skip }, async () => {
   const server = await serve(), wrong = [];
   try {
