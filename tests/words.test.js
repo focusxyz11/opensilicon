@@ -100,6 +100,7 @@ test('behind everything a page says of its sources stand facts that can be opene
   assert.deepEqual(Object.keys(BEHIND).sort(), Object.keys(ENGLISH.lab.sources).sort());
   for (const k of used) assert.ok(BEHIND[k].length || /\b(we|our own|modelled)\b/i.test(ENGLISH.lab.sources[k]), `${k}: nothing to open`);
   for (const ids of Object.values(BEHIND)) for (const id of ids) assert.ok(FACTS.some(f => f.id === id), id);
+  for (const { id } of FACTS) assert.ok(ENGLISH.lab.facts[id], `${id}: without its sentence in words/en/lab.js the lab does not open`);
 });
 
 test('what the sums and their fetching are of a whole word: nothing for one answer, much for many, and far less with sixteen adders at one memory', () => {
