@@ -22,7 +22,7 @@ import wait from '../engines/wait.js';
 import { FITS } from '../engines/today.js';
 import cast, { CHIPS, dayOf, LATER } from '../engines/cast.js';
 import { COMES, FLOOR, monthsAt, STEP } from '../cards/fluid-sides.js';
-import { FAR, HIGH, missOf } from '../cards/perfect-sides.js';
+import { FAR as GLASS, HIGH as MIDDLE, missOf } from '../cards/perfect-sides.js';
 import { STOPS } from '../cards/time.js';
 import exhaust from '../engines/exhaust.js';
 import line, { evenly, MOST as SIXTH } from '../engines/line.js';
@@ -472,7 +472,7 @@ test('perfect, what the machines do: nothing is off on paper and today, the rest
   const any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any });
   for (const [scene, u] of [['hand', 0], ['beyond', 1], ...['chip', 'ai'].flatMap(k => us.map(u => [k, u]))]) {
     const columns = [], set = sides[scene]({ T: any, box: 'box', cyl: 'cyl', group: () => any, mat: () => any, mesh: () => any, blend: (a, b, t) => t, many: geo => ({ put: (i, p, size, r, red) => { if (geo === 'cyl') columns[i] = { top: p[1] + size[1] / 2, red }; }, done: () => {} }) }); set(u, 0, 0);
-    const tops = columns.map(c => c.top), wide = Math.max(...tops) - Math.min(...tops), red = columns.filter(c => c.red > 0.5).length; assert.equal(columns.length, 10); assert.equal(red, Math.round(works[scene](u).wrong / 10), `${scene} ${u}`); assert.ok(columns.every(c => c.red > 0.5 === Math.abs(c.top - HIGH) > FAR), 'red is what ends outside the glass'); assert.ok(['hand', 'beyond'].includes(scene) ? wide < 1e-9 : wide > 1, `${scene}: ${wide}`);
+    const tops = columns.map(c => c.top), wide = Math.max(...tops) - Math.min(...tops), red = columns.filter(c => c.red > 0.5).length; assert.equal(columns.length, 10); assert.equal(red, Math.round(works[scene](u).wrong / 10), `${scene} ${u}`); assert.ok(columns.every(c => c.red > 0.5 === Math.abs(c.top - MIDDLE) > GLASS), 'red is what ends outside the glass'); assert.ok(['hand', 'beyond'].includes(scene) ? wide < 1e-9 : wide > 1, `${scene}: ${wide}`);
   }
 });
 test('fluid, what the machines do: on its first day a cast mind already lacks a better one, and its own words say why', () => {
