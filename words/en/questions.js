@@ -71,18 +71,18 @@ export default {
   physics: {
     short: 'Fight physics, or let it compute?', ask: 'Fight physics to keep logic exact, or let physical law compute?',
     stands: 'We force matter to behave like logic. It could also just settle the sum itself.',
-    drag: 'Pull the six small gates. The big handle shakes everything.',
+    drag: 'Pull the gates. The big handle shakes everything.',
     dare: 'Shake it by 10% or more, and keep the sum within 5% on average.',
     won: 'Near enough. Shake harder: what gives way first?',
     lost: 'It is shaken too hard.',
     reads: { matter: 'off, on average', bits: 'off in 0 and 1', noise: 'of shaking' },
-    labels: { gates: 'drag each gate', shaking: 'shake it all', matter: 'their sum, {n} tries', good: 'within 5%', mean: 'on average', bits: 'the same in 0 and 1', together: 'some shaking is shared', calm: 'Not yet: shake it by 10% or more.', thin: 'A thin stream shakes as much as a wide one.', few: 'Where streams meet, their shakes partly cancel.', exact: 'The streams gave way. 0 and 1 still hold.', neither: 'Now 0 and 1 give way, too.' },
+    labels: { gates: 'drag each gate', shaking: 'shake it all', matter: 'their sum, {n} tries', good: 'within 5%', mean: 'on average', bits: 'the same in 0 and 1', together: 'some shaking is shared', calm: 'Shake it by 10% or more.', thin: 'A thin stream shakes as much as a wide one.', few: 'Shakes that meet partly cancel.', exact: 'The streams gave way. 0 and 1 hold.', neither: 'Now 0 and 1 give way, too.' },
     chip: '0 and 1 are kept far apart in voltage, so that shaking hardly ever mixes them up. Every flip pays for that.',
     ai: 'Currents that meet in a wire add themselves up. AI can live with small errors, so an old idea is back.',
     beyond: 'Cells decide with jostling chemistry, and copy their DNA almost without error.',
     open: 'Which answers must be exact, and which only have to be good?',
     more: {
-      hard: 'The cord in the picture runs over six yellow wheels, and its pen draws their sum. Shake each wheel by {little}% of its reach, and the sum is about {off}% off. Shake them three times as hard, and it is {far}%. Now shake a single bit in the same two ways. At first a 0 is taken for a 1, or a 1 for a 0, once in {rare} times. Shaken three times as hard, it is once in {often}.',
+      hard: 'The cord in the picture runs over six yellow wheels, and its pen draws their sum. Shake each wheel by {little}% of its reach, and the sum is about {off}% off. Shake them three times as hard, and it is {far}%. Now shake a single bit in the same two ways. At first it is misread once in {rare} times, then once in {often}.',
       chip: 'At the Switch a crowd of electrons is made to say only yes or no. IBM built a chip of 64 blocks. In each, matter does the sum itself, with no gate. Each of its {holds} million numbers is how well four specks of glass conduct, and currents that meet add up. It uses all of them at once, in {step} billionths of a second. Shown small pictures, it named {right}% rightly. Exact sums reach {exact}%.',
       ai: 'How far off may a sum be? In a simulation, with every sum {nine} thousandths off, a mind kept nine tenths of what it could do. With {sound} thousandths, hardly an answer was right. Yet not one of them was gibberish.',
       beyond: 'From {from} to {to}, the tide tables of the United States came from a machine like the one that this page begins with. It added {waves} waves on a chain.\nMatter does not always find the best answer, though. One scientist dipped glass plates with pegs between them into soapy water. The film should span the pegs by the shortest net. With three or four pegs it usually did, though not always. With more it was less sure.\nA living cell builds its proteins in a jostling crowd. In a bacterium about one link in {link} is wrong. When the builders are more exact than usual, the bacterium grows more slowly. How good is good enough, and who decides it in a cell?'
