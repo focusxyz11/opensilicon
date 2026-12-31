@@ -42,6 +42,7 @@ import { inWorld, layerOf as troubleAt, offered, ruleOf, wantedAt } from '../lab
 import { goneAt } from '../places/fold/index.js';
 import { dareAt, pricePaid, wonAs } from '../lab/dare.js';
 import { downOf, labelsOf, part, speak, speaking, storyOf, takesOf, word, wordsAt } from '../words/index.js';
+import { sideways } from './sideways.js';
 import { LEVEL_IDS, weightsAt } from './levels.js';
 import { stackStyle, styleAt, quieted } from './styles.js';
 import { createBoxes } from './boxes.js';
@@ -546,6 +547,7 @@ function nudge(right, down) {
   return true;
 }
 /* a drag turns the picture; a click, which is a press that did not move, does what the thing under it does */
+sideways(document);
 let drag = null, swipe = null, pointer = null, under = null, hand = null;
 const touch = createTouch(inside, kit), feel = createTouch({ ...stage, scene: stack.group }, kit, 90);   // inside a layer, and on a plate
 /* and on a plate the thing itself can be held, by its knob (kit/grip.js) */
@@ -567,8 +569,8 @@ function swiped(e) {
   else if (Math.abs(by) > SWIPE.goes) { swipe.done = true; const to = nextTo?.[by > 0 ? 1 : 0]; if (from !== null) go(onIt(-1)); else if (aim.up) { if (by > 0) layer(0); } else if (LAYERS[to]) layer(to); }
   return true;
 }
-/* a finger may also begin on a word that can be tapped, for those stand where the thumb does: once it moves it is a swipe, and no tap */
-host.addEventListener('pointerdown', e => { if (e.target.closest?.('.caption :is(button, a)')) swipe = swipes(e); });
+/* a finger may also begin on a slider, or on a word that can be tapped, for those stand where the thumb does: once it moves it is a swipe, and no tap */
+host.addEventListener('pointerdown', e => { if (e.target.closest?.('.caption :is(button, a), .control input')) swipe = swipes(e); });
 host.addEventListener('pointermove', e => { if (swipe && swiped(e) && swipe.on) world.setPointerCapture(e.pointerId); });
 for (const over of ['pointerup', 'pointercancel']) host.addEventListener(over, e => { if (swipe?.on) drop(e); else swipe = null; });
 /* a name lies on its thing and is not in its way: a hand that pulls there takes hold of what is under it, or turns the picture; one that only clicks means the name */

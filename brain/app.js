@@ -20,6 +20,7 @@ import { createStage } from '../kit/stage.js';
 import { createBoxes } from '../kit/boxes.js';
 import { createDials } from '../kit/dials.js';
 import { createTouch } from '../kit/touch.js';
+import { sideways } from '../kit/sideways.js';
 import { createSpine } from '../kit/spine.js';
 import { createWays, atWork } from '../kit/ways.js';
 import { stackStyle } from '../kit/styles.js';

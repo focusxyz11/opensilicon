@@ -22,7 +22,7 @@ const SCENES = ['hand', 'chip', 'ai', 'beyond'], APART = 52;
 export function createWorlds({ still, onPlace, onAsk, onStuck, tries }) {
   const root = el('div', 'worlds'), head = el('header', 'worlds-head'), text = el('article', 'worlds-text'), fig = el('figure', 'worlds-fig'), field = el('div', 'worlds-field'), canvas = el('canvas'), name = el('figcaption'), known = el('p', 'worlds-known'), hand = el('label', 'worlds-hand'), does = el('span'), pull = el('input'), says = el('p', 'worlds-says');
   Object.assign(pull, { type: 'range', min: 0, max: 1000 }); hand.append(does, pull); field.append(canvas); fig.append(field, name, known, hand, says, tries.root); root.append(head, fig, text);
-  let last = 0, id = null, cards = null, studio = null, u = 0, want = 0, t = 0, mid = 0, wakes = 0, touched = false, scene = 'hand', stood = '', wide = 0, sides = [];
+  let last = 0, id = null, cards = null, studio = null, u = 0, want = 0, t = 0, mid = 0, wakes = 0, touched = false, scene = 'hand', stood = '', wide = 0, sides = [], kept = {};
   const wake = (s = 1.4) => { wakes = Math.max(wakes, s); };
   pull.addEventListener('input', () => { touched = true; want = pull.value / 1000; wake(); });
   hand.after(known);   // what it did stands under the hand, so that a second line of it never moves what is held
@@ -51,6 +51,8 @@ export function createWorlds({ still, onPlace, onAsk, onStuck, tries }) {
       part('hand', say('from'), refs, el('p', 'worlds-from', word('lab.frame.guess', { what: [Q('guess'), cards[id].works && word(`cards.${id}.guess`)].filter(Boolean).join(' ') }))));
   }
   const fillOf = u => SCENES.map(k => Object.fromEntries(Object.entries(cards[id].sides.works[k](u)).map(([a, x]) => [a, whole(x)])));
+  /* every picture is where the hand left it, and one that no hand has moved yet stands as it was drawn to be met: never at the end of a pull that was meant for another */
+  function keep(at) { const own = k => k === 'sides' || k === 'try'; kept[scene] = touched ? want : null; touched = kept[at] != null; want = kept[at] ?? (at === 'sides' ? cards[id].sides : cards[id]).look.show; if (own(at) || own(scene)) u = want; pull.value = Math.round(want * 1000); }
   /* what is told of the scene in view: its name, whether it is worked out, and by how much */
   function tell() {
     const card = cards[id], s = scene === 'sides', works = !s && card.works?.[scene], now = works ? against(id, works(u), word(`cards.${id}.against.${scene}`)) : s ? '' : word('lab.all.drawn');
@@ -65,11 +67,11 @@ export function createWorlds({ still, onPlace, onAsk, onStuck, tries }) {
   }
   return {
     root,
-    async show(to) { if (!cards) await load(); if (id === to) return; id = to; u = want = cards[id].look.show; touched = false; scene = 'hand'; fig.classList.remove('tries', 'all'); mid = 0; wide = 0; stood = ''; write(); if (sides.length) tellSides(fillOf(cards[id].sides.look.show)); const { field: [a, b], split, dark } = cards[id].look; field.style.background = split ? `linear-gradient(90deg, ${split} 50%, ${a} 50%)` : `linear-gradient(${a}, ${b})`; field.classList.toggle('dark', !!dark); wake(0.5); },
+    async show(to) { if (!cards) await load(); if (id === to) return; id = to; u = want = cards[id].look.show; touched = false; kept = {}; scene = 'hand'; fig.classList.remove('tries', 'all'); mid = 0; wide = 0; stood = ''; write(); if (sides.length) tellSides(fillOf(cards[id].sides.look.show)); const { field: [a, b], split, dark } = cards[id].look; field.style.background = split ? `linear-gradient(90deg, ${split} 50%, ${a} 50%)` : `linear-gradient(${a}, ${b})`; field.classList.toggle('dark', !!dark); wake(0.5); },
     /* on every frame while it is read. page: what scrolls. Drawn only while something moves */
     tick(page) {
       const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (!id || !studio) return; const line = s => page.getBoundingClientRect().top + page.clientHeight * ((innerWidth <= 900 ? 0.7 : 0.42) - (s.previousElementSibling?.dataset.scene === 'sides' ? 0.2 : 0)), at = page.scrollTop < 30 ? 'hand' : [...text.querySelectorAll('section')].findLast(s => s.getBoundingClientRect().top < line(s))?.dataset.scene ?? 'hand';   // the machines beside each other stay until the last of them is read
+      if (!id || !studio) return; const line = s => page.getBoundingClientRect().top + page.clientHeight * ((innerWidth <= 900 ? 0.7 : 0.42) - (s.previousElementSibling?.dataset.scene === 'sides' ? 0.2 : 0)), at = page.scrollTop < 30 ? 'hand' : [...text.querySelectorAll('section')].findLast(s => s.getBoundingClientRect().top < line(s))?.dataset.scene ?? 'hand'; if (at !== scene) keep(at);   // the machines beside each other stay until the last of them is read
       if (at !== scene) { scene = at; fig.classList.toggle('all', at === 'sides'); fig.classList.toggle('tries', at === 'try'); if (at === 'try') tries.draw(); if (at === 'sides' || cards[id].sides) { if (!touched) u = want = at === 'sides' ? cards[id].sides.look.show : cards[id].look.show; } wake(); }
       const w = field.clientWidth, h = field.clientHeight, size = `${w}|${h}`; if (canvas.dataset.size !== size) { canvas.dataset.size = size; wake(0.3); }
       if (scene === 'try') return; tell(); const s = scene === 'sides', to = s ? 1.5 : SCENES.indexOf(scene); if (!w || (wakes <= 0 && Math.abs(to - mid) < 0.002 && Math.abs(want - u) < 0.001)) return; wakes -= dt; t += still ? 0 : dt;
