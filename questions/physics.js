@@ -5,6 +5,7 @@
    same kind on the same scale, to be shaken harder. The six gates are small and alike; what shakes everything is one large grip by itself, with its
    name on it. Neither is enough alone. The second time the currents have some of their shaking in common. */
 import engine, { COMMON, LEAST, STREAMS, asInput } from '../engines/sums.js';
+import { runEngine } from '../engines/contract.js';
 import { erfc } from '../engines/signal.js';
 import { mulberry } from '../engines/copies.js';
 import { hands } from '../kit/hands.js';
@@ -21,8 +22,15 @@ const H = hands('physics', { noise: AT, streams: START, met: false }, (u, v, s) 
 /* the tries as a heap, in columns: NEAR, how many of them are GOOD to either side, and FAR, how many there is room for. Each try falls into its own column, the
    farthest first, and rolls down where the heap is steep, as sand does, but never over the edge of what is good; what is farther off than there is room for lies low at the end */
 export const GOOD = 0.05, heapOf = (offs, NEAR, FAR) => { const STEP = GOOD / NEAR; const high = new Map(), at = c => high.get(c) ?? 0, good = c => c >= -NEAR && c < NEAR; return offs.map((e, k) => ({ e, k })).sort((a, b) => Math.abs(b.e) - Math.abs(a.e)).map(({ e, k }) => { const fine = Math.abs(e) <= GOOD; let c = Math.abs(e) < 1e-4 ? -(k % 2) : clamp(Math.floor(e / STEP), fine ? -NEAR : -FAR, fine ? NEAR - 1 : FAR - 1); if (!fine && good(c)) c = e > 0 ? NEAR : -NEAR - 1; const past = Math.abs(e) > FAR * STEP ? Math.sign(e) : 0; if (past) while (at(c) > 3) c -= past; else for (;;) { const next = (k % 2 ? [c - 1, c + 1] : [c + 1, c - 1]).find(n => n >= -FAR && n < FAR && good(n) === good(c) && at(n) < at(c) - 1); if (next === undefined) break; c = next; } high.set(c, at(c) + 1); return { c, up: at(c) - 1, fine, past }; }); };
-/* why it is too far off: every current brings a shake as large as any other's, so a thin one brings more of it than of the sum; and those of many partly cancel */
-export const whyFar = (streams, noise) => (noise < LEAST - 1e-9 ? 'labels.calm' : streams.some(a => a > 0 && a < 0.6) ? 'labels.thin' : streams.some(a => !a) && streams.some(a => a) ? 'labels.few' : 'lost');
+/* why it is too far off. Shaken so hard that not even six open gates would do, that is said; else every current brings a shake as large as any other's, so a thin one brings more of
+   it than of the sum, and those of many partly cancel. Whoever goes on shaking once it was near enough is told which of the two has given way (met) */
+export function whyFar(i, met) {
+  const streams = Array.from({ length: STREAMS }, (_, k) => i[`c${k + 1}`]), at = c => runEngine(engine, { ...i, ...asInput(c) }), open = streams.some(a => a);
+  if (i.noise < LEAST - 1e-9) return 'labels.calm';
+  if (!open) return 'labels.few';
+  if (!at(Array(STREAMS).fill(1)).passes) return !met ? 'lost' : at(streams).values.bits > GOOD ? 'labels.neither' : 'labels.exact';
+  return streams.some(a => a > 0 && a < 0.6) ? 'labels.thin' : streams.some(a => !a) ? 'labels.few' : 'labels.thin';
+}
 /* what is missing, in the place of the line that says it is not there yet */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 
@@ -30,7 +38,8 @@ export default {
   engine, two: true, better: null,
   get start() { return H.begin([(AT - 0.02) / 0.48, 0]); },
   input: (u, v) => { const s = H.state(u, v); return { noise: Math.round(100 * s.noise) / 100, common: s.turn % 2 ? COMMON : 0, ...asInput(s.streams) }; },
-  read: (o, say, i) => ({ reads: [[pct(o.values.matter, 1), 'matter', o.values.matter > 0.05], [pct(i.noise, 0), 'noise', i.noise < LEAST - 1e-9], [pct(o.values.current / STREAMS, 0), 'current']], score: null, said: '' }),
+  /* what is a little more than good enough is not rounded down to it */
+  read: (o, say, i) => { const off = v => pct(Math.ceil(v * 1000 - 1e-9) / 1000, 1); return { reads: [[off(o.values.matter), 'matter', o.values.matter > GOOD], ...(H.s.met ? [[off(o.values.bits), 'bits', o.values.bits > GOOD]] : []), [pct(i.noise, 0), 'noise', i.noise < LEAST - 1e-9]], score: null, said: '' }; },
   draw: H.draw((g, o, say, i, h) => {
     const { P, B, c, lab } = g, w = Math.min(B.w, 620), x0 = B.x + (B.w - w) / 2, mx = x0 + w / 2, wide = w > 380, NEAR = wide ? 4 : 5, FAR = 7 * NEAR, STEP = GOOD / NEAR, col = w / (2 * FAR), pile = col * (wide ? 9 : 8) + 2, bit = wide ? 17 : g.H < 270 ? 0 : 11, name = 18;   // on a low page the bits have only their name
     /* from the top: the pool, its gates, the way down, the heap, the bits, their heap, the shaking */
@@ -67,6 +76,6 @@ export default {
     /* the names, each on what it names */
     if (!common || w > 300) lab(x0, 2, say('labels.gates')); if (common) lab(x0 + w, 2, say('labels.together'), 'r');
     const low = pile - 2; h.way(x0, one - low, say('labels.matter', { n: TRIES }), 'switch/larger.electrons'); if (apart > 0.9) h.way(x0, two - low, say('labels.bits'), 'blocks/stack.adder'); lab(mx + NEAR * col + 8, one - low, say('labels.good'), 'l', false, P.accent);
-    if (typeof document !== 'undefined') saying(say(whyFar(h.s.streams, i.noise)));
+    if (typeof document !== 'undefined') saying(say(whyFar(i, h.s.met)));
   })
 };

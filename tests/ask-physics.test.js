@@ -38,10 +38,14 @@ test('a river of currents: neither a calmer world nor more current is enough alo
 });
 
 test('what is said of a sum that is too far off is so: a thin current that is widened helps, and so does one more', () => {
-  const off = (streams, noise = AT) => runEngine(sums, { noise, ...asInput(streams) }).values.matter, wide = Array(STREAMS).fill(1);
-  assert.equal(whyFar(START, AT), 'labels.thin'); START.forEach((a, k) => { if (a) assert.ok(off(START.with(k, 1)) < off(START), `gate ${k}`); });
-  for (let n = 1; n < STREAMS; n++) { const some = wide.map((a, k) => (k < n ? a : 0)); assert.equal(whyFar(some, AT), 'labels.few'); assert.ok(off(some.with(n, 1)) < off(some), `${n} streams`); }
-  assert.equal(whyFar(wide, 0.5), 'lost'); assert.ok(off(wide, 0.5) > 0.05); assert.equal(whyFar(wide, 0.05), 'labels.calm'); assert.equal(whyFar(Array(STREAMS).fill(0), AT), 'lost');
+  const mild = 0.12, i = (streams, noise = mild) => ({ noise, common: 0, ...asInput(streams) }), off = (streams, noise) => runEngine(sums, i(streams, noise)).values.matter, wide = Array(STREAMS).fill(1);
+  assert.equal(whyFar(i(START, AT)), 'lost'); assert.ok(off(wide, AT) > GOOD, 'at first no gate helps enough: it is shaken too hard');
+  assert.equal(whyFar(i(START)), 'labels.thin'); START.forEach((a, k) => { if (a) assert.ok(off(START.with(k, 1)) < off(START), `gate ${k}`); });
+  for (let n = 1; n < STREAMS; n++) { const some = wide.map((a, k) => (k < n ? a : 0)); assert.equal(whyFar(i(some)), 'labels.few'); assert.ok(off(some.with(n, 1)) < off(some), `${n} streams`); }
+  assert.equal(whyFar(i(wide, 0.05)), 'labels.calm'); assert.equal(whyFar(i(Array(STREAMS).fill(0))), 'labels.few');
+  /* shaken harder once it was near enough: the currents go first, by and by, and the bits later and all at once */
+  const says = [0.2, 0.25, 0.3, 0.4, 0.5].map(noise => whyFar(i(wide, noise), true)); assert.equal(says[0], 'labels.exact'); assert.equal(says.at(-1), 'labels.neither'); assert.deepEqual(says, [...says].sort());
+  for (const noise of [0.2, 0.5]) assert.equal(runEngine(sums, i(wide, noise)).values.bits > GOOD, whyFar(i(wide, noise), true) === 'labels.neither');
 });
 
 test('the two heaps of tries say what the number says: as far off, black only within 5%, and no try is lost or lies on another', () => {
