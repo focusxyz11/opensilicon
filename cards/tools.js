@@ -33,7 +33,7 @@ export function sign(h, g, text, [x, y, z], high, col = WHITE) {
 /* one that goes with the hand: its middle is there now, and so much of it is seen, in this colour where the sign itself is white. Where there is nothing to draw on there is no sign */
 export const hang = (s, at, see = 1, col = null) => { if (!s) return; s.position.set(...at); s.material.opacity = see; s.visible = see > 0.01; if (col) s.material.color.set(col); };
 /* the machines beside each other, each with its name under it: words/en/cards.js, `sides` */
-export const named = (id, low, sides) => ({ ...sides, ...Object.fromEntries(['hand', 'chip', 'ai', 'beyond'].map(k => [k, h => { const set = sides[k](h); sign(h, h.group(), word(`cards.${id}.sides.${k}.name`), [0, low, 0], 6); return set; }])) });
+export const named = (id, low, sides, col = WHITE) => ({ ...sides, ...Object.fromEntries(['hand', 'chip', 'ai', 'beyond'].map(k => [k, h => { const set = sides[k](h); sign(h, h.group(), word(`cards.${id}.sides.${k}.name`), [0, low, 0], 6, col); return set; }])) });
 
 /* h: groups, materials, meshes, and many of one kind drawn at once. home: where the next scene is built; ink: the dark of it, lighter on a dark field */
 export function createTools(T, RoundedBoxGeometry) {
