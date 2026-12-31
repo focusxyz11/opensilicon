@@ -113,7 +113,7 @@ export default {
     },
     gate: {
       name: 'A gate that knows its number',
-      lead: 'One of its wires may never change again.',
+      lead: 'You see today\'s. Here one of its wires would never change.',
       body: [
         'In every other machine, both [[wires|inputs]] of a gate change all the time.',
         'Where a mind is cast, some gates have a wire that was fixed in the factory. Then half of their work is already done, and often a gate can be left out altogether. That is why there is so much room.'

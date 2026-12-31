@@ -1,6 +1,7 @@
 /* A wafer whose chips are all a little different, run faster and faster; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
 import { runEngine } from '../engines/contract.js';
 import wafer, { HELPS } from '../engines/wafer.js';
+import sides from './perfect-sides.js';
 import { clamp, mix, ss, rnd, S, C, INK, PALE, WHITE, AMBER, BLUE, HOT, slab, rods, boxes } from './tools.js';
 
 /* the hand runs the clock from the speed it was drawn for to a quarter more. In the wafer nothing else changes, and the slow ones are late. In the chip all get as much more voltage as the slowest of them
@@ -10,7 +11,7 @@ const SLOWEST = Math.max(...ROW.map(k => k.time)), pushed = clock => at(clock, (
 const works = { hand: u => ({ clock: clock(u), late: late(u) / FIRST.late }), chip: u => ({ clock: clock(u), energy: energy(u) / FIRST.energy }) };
 
 export default {
-  works,
+  works, sides,
   look: { field: ['#aeb7bd', '#cdd3d5'], zoom: 0.88, up: 1.5, tilt: 0.12, turn: 0.1, show: 0.4 },
   /* the copies lie as they do in the question's own picture, and the slower one came out, the darker it is. It is late or it is not, as the engine says: that it turns red and stands out takes it a moment */
   hand: h => {

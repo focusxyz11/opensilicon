@@ -45,13 +45,14 @@ body.carries .side.right strong { color: var(--accent-ink); }
 .spine { transition: filter 0.3s; } body.lifts .spine { filter: opacity(0.12); }   /* a layer that is carried lies over the names beside the pile */
 .brain .control[hidden], .brain .hand[hidden] { display: none; } .brain .hand + .hand { margin-top: 10px; }
 
+@media (max-width: 1200px) { body.brain.whole .caption { width: min(47vw, 520px); } body.brain.whole.building.stack .caption .lead { display: none; } }   /* where there is little room, how it does for whoever it is built for stands there instead */
 @media (max-width: 900px) {
   body.brain.stack.stack .caption { left: 50%; bottom: 20px; width: calc(100% - 28px); }
   body.brain.stack.stack.sliding .caption { bottom: calc(var(--hands, 60px) + 26px); }   /* over what the hand changes, however high that stands */
   body.brain.whole.stack .caption .lead { display: block; } .brain .lead { min-height: 4.2em; }
   .brain .acts { gap: 0 18px; flex-wrap: wrap; } .brain .acts > .big { padding: 8px 13px 9px; }
   .brain .foot { bottom: 14px; } .brain .foot .controls { grid-area: auto; width: 100%; }
-  .side { top: 92px; max-width: 46vw; white-space: normal; } .side strong { font-size: 21px; } .seam b { top: 88px; }
+  .side { top: 92px; max-width: 46vw; white-space: normal; } .whole .side.right { max-width: calc(50vw - 34px); } .side strong { font-size: 21px; } .seam b { top: 88px; }
   .brain:not(.whole) .spine:not(.listing) .spine-name:not([aria-current="true"]) b, .brain.told .spine .spine-name b { opacity: 0; pointer-events: none; }   /* the neighbours' names would lie on the picture; their plates beside it can be pressed */
   .spends b { width: 1px; } .brain .link { bottom: 190px; }
 }
@@ -67,7 +68,7 @@ body.brain.whole.building .lead { min-height: 0; }
 .brain .needs:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 16px; } .brain .needs .asks { order: 3; flex-basis: 100%; margin: 0; } .brain .needs .share { margin: 0; }
 /* under the two names at the top, which say what each spends there */
 .brain .calls { top: 126px; left: 0; right: 0; margin: 0 auto; translate: none; z-index: 2; width: fit-content; max-width: calc(100% - 80px); padding: 4px 16px 6px; background: var(--paper); }
-@media (max-width: 900px) { .brain .calls { top: 170px; left: 104px; max-width: calc(100% - 110px); padding: 2px 6px; background: none; } .brain .calls .for { width: fit-content; margin: 0 auto; background: var(--paper); } .brain .calls .asks { gap: 0 14px; } .brain .calls .asks li { font-size: 16px; } }
+@media (max-width: 900px) { .brain .calls { top: 170px; left: 104px; max-width: calc(100% - 110px); padding: 2px 6px; background: none; } .brain .calls .asks b { white-space: nowrap; } .brain .calls .for { width: fit-content; margin: 0 auto; background: var(--paper); } .brain .calls .asks { gap: 0 14px; } .brain .calls .asks li { font-size: 16px; } }
 /* the small mind in the machine's Mind: its words lie on the tablets */
 #frame .names > .token { font-size: 17px; padding: 0; color: var(--ink); transition: opacity 0.2s; pointer-events: none; white-space: nowrap; } #frame .names > .token.wrong { color: var(--heat); } #frame .names > .token.over { padding: 1px 7px 2px; border-radius: 4px; background: var(--paper); }
 .brain .race.minds .run i { background: var(--accent); transform-origin: left; } .brain .race.minds .run, .brain .race.minds .run b { color: var(--ink); font-weight: 400; } .brain .race.minds .run:last-child i { background: #e3b64f; }

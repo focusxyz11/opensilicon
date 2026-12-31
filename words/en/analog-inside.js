@@ -8,7 +8,7 @@ export default {
       'Here is one wire. [[Every cream piece|piece]] at it is a number of the mind, and lets through a current as large as itself. All the currents run together into [[the same wire|wire]], and what comes out in front is their sum. The blue bar shows the end of it, seen close.',
       'Then the door has to say how much that is. [[A bead|reads]] falls on the mark the door takes it for. Every bead is the same sum, read once more. [[The line|meant]] is where all of them should lie.',
       'No number lets through exactly as much as it should. Each trembles, by itself. With {meets} on the wire a reading is off by {meetsOff}. Some of the trembling cancels, but not all, and so with four times as many on the wire a reading is off by twice as much. Against the whole sum that is less and less. Against one number it is more and more.',
-      'Why not let only a few meet? Because the door takes as much for a sum of four as for a sum of hundreds. {meets} share it now, and a number costs {meetsTakes} of what it costs with [[an adder of today|price]]. With four it would be {meetsDear}.',
+      'Why not let only a few meet? Because the door takes as much for a sum of four as for a sum of hundreds. In this machine {anMeet} share one. Here it is {meets}, and a number costs {meetsTakes} of what it costs with [[an adder of today|price]]. With four it would be {meetsDear}.',
       'So one of the two always gives. A wire on which few numbers meet is dear. On a wire where many meet, one of them can be missing, and nothing tells you.'
     ],
     turn: 'Let 4 meet, click a number away, and look where the beads fall. Then do the same with 512.',

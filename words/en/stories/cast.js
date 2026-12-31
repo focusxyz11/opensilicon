@@ -9,7 +9,7 @@ export default {
   machine: {
     chips: { is: 'Everything there is of this machine. None stands for others: count them.', now: 'Each holds {castHolds} numbers. In today’s machine they lie in memory beside the chip.', without: 'Take one away, and a quarter of the mind is gone. [[A word|answer]] could not get through.', guess: 'That a mind can be cut into four without losing time. The one that was built lies on a single chip.' },
     answer: { is: 'A word that is being worked out. It has to go through [[all the chips|chips]] once.', now: 'It takes {castMs}. Here it is slowed down more than ten thousand times.', without: 'Nothing would [[come out|out]].', try: 'Ask for more. Does a word go faster then, or only wait longer?' },
-    out: { is: 'Words, one after another, for all who asked.', now: '{castWhole} a second in all, so {castEach} for each. The ones of one reader are darker.', without: 'All that work in [[the chips|chips]] would have been for nobody.', try: 'Ask for more answers. How much of this is still yours?', guess: 'That each gets every so-manieth word.' },
+    out: { is: 'Words, one after another, for all who asked.', now: '{castWhole} a second in all, so {castEach} for each. The ones of one reader are darker.', without: 'All that work in [[the chips|chips]] would have been for nobody.', try: 'Ask for more answers. How much of this is still yours?', guess: 'That they get their words in turn, one each.' },
     chip: { is: 'One of [[the four|chips]], on a card of its own.', now: 'It takes about {castPower}, whether it writes or waits.', without: 'A piece of the mind would be missing.', guess: 'That it takes as much while it waits.' }
   },
   package: {

@@ -275,6 +275,7 @@ export default {
     'strands-that-swap': 'How fast strands of DNA meet and swap places',
     'a-net-that-teaches-itself': 'A net that learned with no processor, by being shown',
     'it-never-settles': 'Why such a net goes round and round between two things',
+    'deaf-to-what-is-weak': 'What such a net keeps if its pieces ignore what is weak',
     'bag-of-coffee': 'A hand made of a bag of coffee',
     'no-program-can-tell': 'What Turing showed that no program can tell',
     'large-bumps': 'How far apart the large bumps underneath are'

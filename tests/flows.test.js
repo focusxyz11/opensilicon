@@ -99,6 +99,10 @@ test('one word lights one group; the hand pulls it over the edge into the next, 
   pull(ray(10)); a.update(SEEN_AT); assert.equal(a.now().here, 7); assert.ok(Math.abs(a.now().gone - 7 - 10 / 31.6) < 1e-6);
   for (let i = 0; i < 20; i++) a.update(SEEN_AT); assert.ok(Math.abs(a.now().gone - 7 - 10 / 31.6) < 1e-6, 'it waits for the hand');
   pull(ray(19)); a.update(SEEN_AT); assert.equal(a.now().here, 7, 'not under the hand'); for (let i = 0; i < 12; i++) a.update(SEEN_AT); assert.equal(a.now().here, 8, 'over the edge');
+  /* before the first group and behind the last there is no chip to go to */
+  for (const [at, by] of [[0, -31], [59, 31]]) { const e = chipOf(); e.to(at, 0); e.update(SEEN_AT); e.grab(ray(0))(ray(by)); for (let i = 0; i < 20; i++) e.update(SEEN_AT); assert.equal(e.now().here, at); }
+  /* wherever the chip is taken hold of, also between two strips, the numbers come with the hand, and the picture does not turn */
+  for (let x = -20; x <= 20; x += 0.1) for (const z of [-12.5, -4.3, 4]) { const e = chipOf(); e.to(7, 0); e.update(SEEN_AT); const at = d => ({ o: [(x + d) * 1e6, box[2] + 9e7, z * 1e6], d: [0, -1, 0] }), hold = e.grab(at(0)); assert.ok(hold, `at ${x.toFixed(1)}`); hold(at(1)); assert.ok(Math.abs(e.now().gone - 7) > 0.01); }
   /* a group is gone to by a click, and by itself the one that is seen is passed again */
   const tile = a.spots().find(s => s.id === 'chain').boxes[0], hit = a.pick([tile[0] + 2e6, tile[3] + 9e7, tile[4] + 4e5], [0, -1, 0], V); assert.equal(hit.key, 'chain'); hit.act.do(); assert.equal(a.now().here, 0);
   a.after(1); a.update(SEEN_AT); assert.ok(a.now().on); a.after(8); a.update(SEEN_AT); assert.equal(a.now().on, false); assert.match(a.telling().text, /waits/);

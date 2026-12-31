@@ -25,7 +25,7 @@ export default {
     machine: { much: '{anAll}', of: 'hold the mind, and never send it' },
     package: { much: '{anFloors} floors', of: 'of numbers in every piece' },
     chip: { much: 'one floor', of: 'of every field adds at a time' },
-    blocks: { much: 'one wire', of: 'adds {anMeet} numbers by itself' },
+    blocks: { much: 'one wire', of: 'adds all that meets on it' },
     gate: { much: 'no gate', of: 'is needed to add' },
     switch: { much: 'half open', of: 'as far as its number says' },
     atom: { much: 'a few electrons', of: 'too many, and the sum is off' }
