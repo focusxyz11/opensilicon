@@ -1,11 +1,11 @@
-/* A dark block of which one corner has been tried; it grows as more of it is; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
+/* A dark block of which one corner has been tried; it is built larger, and far more try it; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
 import { runEngine } from '../engines/contract.js';
 import { word } from '../words/index.js';
 import exhaust, { MACHINES } from '../engines/exhaust.js';
 import { TAU, clamp, mix, ss, rnd, S, C, INK, WHITE, AMBER, BLUE, GLOW, slab, rods, boxes, balls, sign, hang } from './tools.js';
 
 /* a day of trying, by so many machines, at every pair of numbers an adder of so many bits could be given: the picture's own engine (questions/trust.js). The hand goes on by whole bits: with
-   each the adder is one wider, so there is four times as much to try, and more machines try it, up to as many as the engine goes: not quite four times as many each time, so ever less of it is lit. In the chip
+   each the adder is one wider, so there is four times as much to try, and more machines try it, up to as many as the engine goes: not quite four times as many each time, so ever less of all is lit. In the chip
    the adder stays as it is, and only the machines grow */
 const FROM = 25, STEPS = 11, WIDE = 35, FEW = MACHINES / 100, step = u => Math.round(clamp(u) * STEPS);
 const day = (bits, machines) => { const { cases, day: share } = runEngine(exhaust, { bits, machines }).values; return { share, tried: cases * share, dark: cases * (1 - share) }; };
@@ -16,15 +16,16 @@ const MORE = [0, 0.015, 0.45, 0.88];
 
 export default {
   works: { hand: u => { const now = HAND[step(u)]; return { tries: now.tried / HAND[0].tried, all: (now.tried + now.dark) / (HAND[0].tried + HAND[0].dark) }; }, chip: u => ({ tries: chip(u).tried / FIRST.tried }) },
-  look: { field: ['#15181e', '#252a33'], dark: true, night: true, zoom: 1, up: -2.5, tilt: 0.34, turn: 0.62, key: 1.7, rim: ['#ffb44a', 3.2], show: 0.5 },
-  /* each piece of the block, seen or within it, stands for as much of all there is: as many are lit, from the corner on, as the day's share says. From one step to the next it goes gently */
+  look: { field: ['#15181e', '#252a33'], dark: true, night: true, zoom: 1, up: -2.5, tilt: 0.34, turn: 0.62, key: 1.7, rim: ['#ffb44a', 3.2], show: 0.55 },
+  /* each piece of the block, seen or within it, stands for as much of all there is: as many are lit, from the corner on, as the day's share says. With each step two of its three sides get one row of pieces more,
+     away from the lit corner, which hardly moves on the page: so what is lit stays lit, and a few more join it, while the dark outgrows it. From one step to the next it goes gently */
   hand: h => {
-    const g = h.group(), n = 9, cells = [], r = rnd(14); let now = null;
-    for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) for (let z = 0; z < n; z++) cells.push([x, y, z, Math.hypot(n - 1 - x, n - 1 - y, n - 1 - z) + r() * 0.5]);
-    cells.sort((a, b) => a[3] - b[3]); const all = cells.length, dark = h.many(h.box, h.mat(INK, { rough: 0.45, metal: 0.15 }), all, g), lit = h.many(h.box, h.mat(AMBER, { glow: AMBER, rough: 0.6 }), all, g);
-    return (u, t, dt) => { const to = step(u); now = now === null || Math.abs(to - now) < 0.004 ? to : now + (to - now) * (1 - Math.exp(-dt / 0.16)); const k = Math.min(STEPS - 1, Math.floor(now)), many = Math.round(all * HAND[k].share * (HAND[k + 1].share / HAND[k].share) ** (now - k)), s = mix(22, 32, now / STEPS) / n; let a = 0, b = 0;
-      cells.forEach(([x, y, z], i) => { const p = [(x - 4) * s, (y + 0.5) * s, (z - 4) * s], w = s * 0.93; if (i < many) lit.put(a++, p, [w, w, w]); else dark.put(b++, p, [w, w, w]); });
-      lit.done(a); dark.done(b); };
+    const g = h.group(), LEAST = 4, LOWER = 6, s = 2.36, w = s * 0.93, side = (k, a) => LEAST + Math.floor((2 * k + 2 - a) / 3), all = k => side(k, 0) * side(k, 1) * side(k, 2), [X, Y, Z] = [0, 1, 2].map(a => side(STEPS, a)), born = (i, a) => { let k = 0; while (side(k, a) <= i) k++; return k; }, r = rnd(14), cells = []; let now = null;
+    for (let x = 0; x < X; x++) for (let y = 0; y < Y; y++) for (let z = 0; z < Z; z++) cells.push({ p: [(X / 2 - x - 0.5) * s, (Y - y - 0.5) * s, (Z / 2 - z - 0.5) * s], far: Math.hypot(x, y, z) + r() * 0.5, comes: Math.max(born(x, 0), born(y, 1), born(z, 2)), late: (x + y + z) / (X + Y + Z) });
+    cells.sort((a, b) => a.far - b.far); const dark = h.many(h.box, h.mat(INK, { rough: 0.45, metal: 0.15 }), cells.length, g), lit = h.many(h.box, h.mat(AMBER, { glow: AMBER, rough: 0.6 }), cells.length, g); sign(h, g, word('cards.trust.day'), [X / 2 * s, Y * s + 9.4, Z / 2 * s], 2.7, '#ffc861');
+    return (u, t, dt) => { const to = step(u); now = now === null || Math.abs(to - now) < 0.03 ? to : now + (to - now) * (1 - Math.exp(-dt / 0.16)); const k = Math.min(STEPS - 1, Math.floor(now)), part = now - k, many = Math.round(mix(all(k), all(k + 1), part) * HAND[k].share * (HAND[k + 1].share / HAND[k].share) ** part); let a = 0, b = 0;
+      cells.forEach(({ p, comes, late }, i) => { const f = comes <= k ? 1 : comes > k + 1 ? 0 : ss(late * 0.5, late * 0.5 + 0.5, part), size = w * f; if (i < many) lit.put(a++, p, [size, size, size]); else if (f > 0.05) dark.put(b++, p, [size, size, size]); });
+      lit.done(a); dark.done(b); g.position.set((mix(side(k, 0), side(k + 1, 0), part) - X) / 2 * s, -LOWER * (1 - now / STEPS), (mix(side(k, 2), side(k + 1, 2), part) - Z) / 2 * s); };
   },
   /* the probe goes along one row and back along the next; the cell under it is lit as far as it has come */
   chip: h => { const g = h.group(), n = 22, s = 1.72, w = s * 0.86, mid = (n - 1) / 2, b = boxes(h, g, n * n), a = h.many(h.box, h.mat(AMBER, { glow: GLOW }), n * n, g), pin = h.mesh(new h.T.ConeGeometry(1.5, 16, 24).rotateX(Math.PI), h.mat('#c9ced8', { rough: 0.3, metal: 0.7 }), g), row = i => Math.floor(i / n), way = i => (row(i) % 2 ? -1 : 1), at = i => [(way(i) > 0 ? i % n : n - 1 - i % n) - mid, row(i) - mid].map(v => v * s); g.scale.setScalar(0.85); g.position.set(-3.3, 0, -7.3); return (u, t) => { const lit = n * n * chip(u).share, k = Math.floor(lit), part = lit - k; let c = 0, d = 0; for (let i = 0; i < n * n; i++) { const [x, z] = at(i), f = i < k ? 1 : i === k ? part : 0; if (f < 1) b.put(d++, [x, 1, z], [w, 2, w], null, h.ink); if (f > 0.02) a.put(c++, [x - way(i) * (w * (1 - f) / 2 + 0.02), 1.3, z], [w * f, 2.2, w * 1.03]); } a.done(c); b.done(d); const [x, z] = at(k); pin.position.set(x + way(k) * w * (part - 0.5), 10.6 + 0.4 * S(t * 5), z); }; },

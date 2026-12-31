@@ -8,7 +8,7 @@ import { clamp, mix, ss, S, C, INK, WHITE, AMBER, HOT, slab, boxes, balls, sign,
 
 /* the hand says how much of it is left open: of the machine of the question's own picture, built once, while the work drifts away from it; of a chip, by what was measured; and of a chip cast for the work of 2016 */
 const lasts = open => { const { away, energy } = runEngine(fluid, { world: 0, ...asInput([0], [1 - open]) }).values; return { done: 1 - away, energy }; }, chipOf = open => runEngine(loosen, { open }).values;
-const CAST = lasts(0), works = { hand: u => { const { done, energy } = lasts(u); return { done: done / CAST.done, energy: energy / CAST.energy }; }, chip: u => { const { room, power } = chipOf(u); return { room, power }; }, ai: u => ({ fits: chipOf(u).fits / chipOf(0).fits }) };
+const CAST = lasts(0), works = { hand: u => { const { done, energy } = lasts(u); return { done: done / CAST.done, energy: energy / CAST.energy }; }, chip: u => { const { room, power } = chipOf(u); return { room, power }; }, ai: u => ({ fits: chipOf(u).fits / chipOf(0).fits, power: chipOf(u).power }) };
 
 /* the work of the twelve years in pieces: a row is two years, the first at the top. Of the old kind, for which the machine was cast, or of a new one: as many new ones in each row as the
    engine says that one all cast turns away; where that is no whole number, all of them together are right */
