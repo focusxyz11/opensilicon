@@ -1,5 +1,5 @@
 /* What is still open: one page for all the big questions, and there is no other. At the left stand all of them, always, each a sentence, under the choice it is about
-   (lab/choices.js); beside them either the picture of each, or one question that is open (kit/worlds.js). So the words are never lost, and every question is one press away
+   (lab/choices.js); beside them either the card of each, its whole words on its own colour, or one question that is open (kit/worlds.js). So the words are never lost, and every question is one press away
    from every other. The page lies over the lab, which waits as it was. Nothing here moves by itself, and nothing here answers a question.
    On a narrow page the list is the page with all the pictures, and one line over a question leads back to it. How far it is open is a dial, like every way (kit/dials.js). */
 
@@ -9,7 +9,7 @@ import { CHOICES } from '../lab/choices.js';
 import { leaveAsItIs, wasLeft } from './hands.js';
 import { word } from '../words/index.js';
 import { createTry } from './try.js';
-import { createWorlds } from './worlds.js';
+import { createWorlds, sizeOf } from './worlds.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; };
 const ramp = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -30,7 +30,7 @@ export function createQuestion(host, { onAsk, onPlace, onStuck, onMachine, onBac
   for (const c of CHOICES) {
     const W = k => word(`lab.choices.${c.id}.${k}`), s = el('section'), u = el('ul'), part = el('section'), row = el('div', 'ask-row'), tried = el('p', 'ask-tried', W('tried'));
     s.append(el('h2', '', W('name')), u); list.append(s);
-    for (const id of c.asks) { const li = el('li'), b = name(id, el('button', '', word(`questions.${id}.short`))); names.set(id, b); li.append(b); u.append(li); const k = name(id, el('button', 'ask-card')), pic = el('canvas'); pic.setAttribute('aria-hidden', 'true'); k.append(pic, el('span', '', word(`questions.${id}.short`))); row.append(k); cards.push({ id, pic }); }
+    for (const id of c.asks) { const li = el('li'), b = name(id, el('button', '', word(`questions.${id}.short`))); names.set(id, b); li.append(b); u.append(li); const k = name(id, el('button', 'ask-card')), pic = el('canvas'); pic.setAttribute('aria-hidden', 'true'); k.append(pic, el('span', sizeOf(word(`questions.${id}.ask`)), word(`questions.${id}.ask`))); row.append(k); cards.push({ id, pic }); }
     for (const m of c.tries) if (MACHINES.some(x => x.id === m)) tried.append(' ', link('', word(`${m}.rail`), () => onMachine(m)));
     part.append(el('h2', '', W('name')), el('p', '', W('line')), row, tried); wall.append(part);
   }

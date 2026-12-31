@@ -103,7 +103,7 @@ export default {
     },
     blocks: {
       name: 'Read once, used by all',
-      lead: 'Each number runs past every row. Each row writes another answer.',
+      lead: 'Each number passes every row. Each row writes another answer.',
       body: [
         'Numbers fall by [[the ways|ways]] at the back. Every way has [[a control|controls]] that opens it at the right moment. Then each number runs forward, and every row of [[adders]] takes it with it, one after the other.',
         'That is the whole difference. In memory that adds, a second answer has to read everything again. Here it only needs another row.',
