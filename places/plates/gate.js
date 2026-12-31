@@ -42,7 +42,7 @@ export function gate(stage, group, b) {
   /* two inputs from the left, each down to its strip; the output from the other two ends, to the right */
   const wires = [[x0, za], [x1, zc]].map(([x, z]) => { b.add('contact', x - 1, x + 1, y + 4.9, low, z - w, z + w); return b.add('wait', -41, x + 1.1, low, up, z - w, z + w); });
   plug(xm, rows[1]); plug(xr, rows[0]);
-  const out = [b.add('wait', xm - w, xm + w, low, up, za + w, rows[1] + 1.3), b.add('wait', xr - w, xr + w, low, up, rows[0] - 1.3, za - w), b.add('wait', xm - w, 41, low, up, za - w, za + w)], comes = b.add('work', 41, 41.02, low, up, za - w, za + w), lacks = b.add('warm', 41, 41.02, low, up, za - w, za + w);   // what has come along it, and what has not
+  const out = [b.add('wait', xm - w, xm + w, low, up, za + w, rows[1] + 1.3), b.add('wait', xr - w, xr + w, low, up, rows[0] - 1.3, za - w), b.add('wait', xm - w, 41, low, up, za - w, za + w)], within = [40.5, 40.6, low, up - 0.1, za, za + 0.1], comes = b.add('wait', ...within), lacks = b.add('wait', ...within);   // what has come along it, and what has not: in it, unless it is late
   /* the next gates on either side share its rails: they lie in the ground until there is room to see them */
   const hid = (x0, x1) => [x0, x1, 0.2, 0.4, -1, 1], more = [-1, 1].flatMap(s => [...Array(9).keys()].map(i => ({ s, x: [Math.max(-49, gx(i - 1) + 3.1), Math.min(49, gx(i) - 3.1)], high: y + 3.8, tone: 'board' })).concat([...Array(8).keys()].map(i => ({ s, x: [gx(i) - 2.1, gx(i) + 2.1], high: y + 4.9, tone: 'wait' })))).map(q => ({ ...q, n: b.add(q.tone, ...hid(...q.x)) }));
   b.done();
@@ -67,7 +67,7 @@ export function gate(stage, group, b) {
   function runs(still, timed) {
     const k = Math.floor(clock / LONG), u = still ? 0.8 : clock / LONG - k, on = still ? 1 : k % 2, x = mix(xm - w, 41, mix(Math.min(1, u / TICK) / (1 + late / 100), 1, smooth(0.89, 0.97, u))), red = !timed ? 0 : smooth(TICK, TICK + 0.05, u) * smooth(0.97, 0.89, u), goes = still ? 1 : smooth(0, 0.05, u);
     along(comes, on ? xm - w : x, on ? x : 41, 0.03); along(lacks, red > 0.02 ? x : 41, 41, 0.08);
-    b.tint(out[2], 'wait'); b.tint(next, 'wait', 'warm', red);
+    b.tint(out[2], 'wait'); b.tint(comes, 'work'); b.tint(lacks, 'warm'); b.tint(next, 'wait', 'warm', red);
     [strips[0], wires[0]].forEach(n => b.tint(n, 'work')); [strips[1], wires[1]].forEach(n => b.tint(n, 'wait', 'work', mix(on, 1 - on, goes))); [0, 1].forEach(i => b.tint(out[i], 'wait', 'work', mix(1 - on, on, goes)));
   }
   return {
