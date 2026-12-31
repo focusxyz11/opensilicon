@@ -17,7 +17,7 @@ export const monthsAt = u => LONGEST * u;
 const kept = months => runEngine(cast, { months }).values, castings = months => newerAt(months - LATE).length;
 /* by scene, as the page stands from left to right: from what can never change to what can always. newer: better minds that it does not have */
 const works = {
-  hand: u => { const months = monthsAt(u); return { answers: 1, months, newer: kept(months).newer, words: METAL.words }; },
+  hand: u => { const months = monthsAt(u); return { answers: 1, months, newer: kept(months).newer, words: METAL.words, late: LATE }; },
   chip: u => { const months = monthsAt(u), { newer, price } = kept(months), again = castings(months); return { newer: newer - again, words: METAL.words, late: LATE, times: again + 1, gone: again * CHIPS, money: two((again + 1) * price) }; },
   ai: () => ({ newer: 0, ...FLOWS }), beyond: () => ({ newer: 0, ...TODAY })
 };
