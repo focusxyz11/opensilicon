@@ -4,13 +4,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runEngine } from '../engines/contract.js';
-import rule, { CELLS, HOW } from '../engines/rule.js';
+import rule, { CELLS, HOW, NEVER, awayOf } from '../engines/rule.js';
 import sums, { COMMON, STREAMS, asInput } from '../engines/sums.js';
 import wafer, { WAFERS } from '../engines/wafer.js';
 import { AT, GOOD, LIES, START, THROWS, heapOf } from '../questions/physics.js';
 import signal from '../engines/signal.js';
 import { FIRST as WIRE, WIDEST, lineAt } from '../questions/digital.js';
 import { FIRST, HOME, madeOf, midOf, oneAt } from '../questions/nature.js';
+
+test('warmer or colder: how many results the nearest rule that never comes back is away is counted from all 256, each of them run', () => {
+  const all = [...Array(256).keys()], bits = [...Array(8).keys()];
+  for (const one of [0, 1]) {
+    assert.deepEqual(NEVER[one ? 'one' : 'chance'], all.filter(r => runEngine(rule, { rule: r, one }).passes));
+    for (const r of all) { const away = awayOf(r, one), next = bits.map(b => awayOf(r ^ (1 << b), one)); assert.equal(away === 0, runEngine(rule, { rule: r, one }).passes); assert.ok(away === 0 || next.includes(away - 1), `rule ${r}: some press is warmer`); assert.ok(next.every(n => Math.abs(n - away) <= 1)); }
+  }
+  assert.deepEqual([awayOf(FIRST[0], oneAt(0)), awayOf(FIRST[1], oneAt(1))], [2, 2]);
+});
 
 test('a row that comes back is the one it is said to be again, and what is said of the rows from there on is what they do', () => {
   const met = new Set(), full = row => row.reduce((a, b) => a + b, 0) % CELLS === 0, same = (a, b, by = 0) => a.every((x, k) => x === b[(k + by + CELLS) % CELLS]);

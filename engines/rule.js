@@ -47,6 +47,11 @@ function howOf(rows, was, period) {
   return period <= FEW ? 'turns' : 'round';
 }
 
+/* the rules under which no row comes back within LIMIT, from a single cell and from the row drawn by chance, as this engine finds them when it runs all 256 (tests/ask-physics.test.js
+   does); and how many of its eight results a rule is away from the nearest of them. Nobody can tell that from a rule by looking at it: it is known because all were run */
+export const NEVER = { one: [18, 22, 26, 30, 45, 60, 73, 75, 82, 86, 89, 90, 101, 102, 105, 110, 122, 124, 126, 129, 135, 137, 146, 149, 150, 153, 154, 161, 165, 167, 169, 181, 182, 193, 195, 210, 225], chance: [18, 22, 26, 30, 45, 54, 60, 75, 86, 89, 90, 101, 102, 105, 106, 110, 120, 124, 135, 137, 146, 147, 149, 150, 151, 153, 165, 169, 182, 193, 195, 225] };
+export const awayOf = (rule, one) => NEVER[one ? 'one' : 'chance'].reduce((least, r) => { let n = 0; for (let x = r ^ rule; x; x >>= 1) n += x & 1; return Math.min(least, n); }, 8);
+
 export default {
   id: 'rule',
   about: 'What one rule of eight bits makes of a row of cells: how soon a row comes back, if it does',
