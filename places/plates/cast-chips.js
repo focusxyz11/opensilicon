@@ -20,13 +20,13 @@ export function machine(stage, group, b) {
   b.add('spacer', -46, 46, y, y + 0.16, 12.2, 17.4);
   for (let i = 0; i < OUT; i++) belt.push(b.add('memory', 0, 0.01, 0, 0.01, 0, 0.01));
   b.done();
-  const run = createBalls(stage, group, 6, 'moves'), line = createBalls(stage, group, SHOWN, 'wait'), stood = list(SHOWN, () => 0), way = wayOf([[-47, y + 2.3, zc], [47, y + 2.3, zc]]), word = [0, 0, 0], light = [0, 0, 0, 0, 0, 0], TURN = 1.5;
+  const run = createBalls(stage, group, 6, 'moves'), line = createBalls(stage, group, SHOWN, 'wait'), stood = list(SHOWN, () => 0), way = wayOf([[-47, y + 2.3, zc], [47, y + 2.3, zc]]), light = [0, 0, 0, 0, 0, 0], PATH = [-48, 48, y, y + 0.22, zc - 0.5, zc + 0.5], TURN = 2.4;
   return {
     update(t, { set: { months = 0, answers = 1 } = {}, dt = 0, still }) {
       const many = Math.min(answers, ROOM), soft = k => (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / k)), at = still ? 0.42 : t / TURN % 1, p = way.at(at); if (asked) asked--; else come = 1; const here = smooth(0.8, 0.92, come);
       /* one word on its way, and behind it what is left of its light */
       for (let k = 0; k < 6; k++) { const u = at - k * 0.012, q = way.at(Math.max(0, u)); run.put(k, ...q, u <= 0 ? 0 : here * (0.95 - 0.13 * k) * smooth(0, 0.03, at) * smooth(1, 0.97, at)); }
-      word.splice(0, 3, ...p); light.splice(0, 6, p[0] - 4, p[0] + 1.4, y + 0.6, y + 3.6, zc - 1.4, zc + 1.4);
+      light.splice(0, 6, p[0] - 4, p[0] + 1.4, y + 0.6, y + 3.6, zc - 1.4, zc + 1.4);
       for (let i = 0; i < CHIPS; i++) { lit[i] += ((Math.abs(p[0] - gapAt(i)) < wide + 1 ? 1 : 0) - lit[i]) * soft(0.14); for (let k = 0; k < 7; k++) { const n = tops[i * 7 + k], l = lit[i] * here; if (here < 1) b.tint(n, 'wait', 'copper', here); else if (l > 0.12) b.tint(n, 'wait', 'work', l); else b.tint(n, 'copper', 'old', green(months)); } }
       /* the words that were written: as wide as words are, one after another; each answer has every so-manieth */
       for (let i = 0; i < OUT; i++) { const s = (((still ? 0 : t * 9) + i * 3.6) % (OUT * 3.6)) - 46.6, w = 1.1 + 0.45 * ((i * 7) % 4) / 3, x = Math.min(45.6, s + w * 2), a = Math.max(-45.6, s); b.set(belt[i], x - a < 0.1 ? null : [a, x, y + 0.16, y + 0.7, 13.6, 16]); b.tint(belt[i], 'memory', 'moves', i % many ? 0 : many > 1 ? 0.5 : 0); }
@@ -36,9 +36,9 @@ export function machine(stage, group, b) {
     /* a quarter of the mind into each chip, and none of them is anything before (places/lands/) */
     holds(f) { come = f; asked = 1; return { layers: true, places: list(CHIPS, i => { const x = gapAt(i), q = [x - wide, x + wide, y + 0.72, y + 1.46, zc - 8.5, zc + 8.4]; return { over: [q[0], q[1], y + 7, y + 8, q[4], q[5]], in: q }; }) }; },
     spots: [
-      { id: 'chips', name: 'chips', boxes: list(CHIPS, i => [gapAt(i) - wide - 0.5, gapAt(i) + wide + 0.5, y, y + 1.5, zc - 9.2, zc + 9.2]), at: [gapAt(2), y + 1.5, zc - 5] },
-      { id: 'answer', name: 'answer', boxes: [light], now: () => [light], at: word },
-      { id: 'out', name: 'out', boxes: [[-46, 46, y, y + 0.8, 12.2, 17.4]], at: [20, y + 0.8, 15], down: true },
+      { id: 'chips', name: 'chips', boxes: list(CHIPS, i => [gapAt(i) - wide - 0.5, gapAt(i) + wide + 0.5, y, y + 1.5, zc - 9.2, zc + 9.2]), at: [gapAt(2), y + 1.5, zc - 6] },
+      { id: 'answer', name: 'answer', boxes: [light, PATH], now: () => [light, PATH], at: [45, y + 0.4, zc] },   // the word and its way: the name stands where it comes out, for on the word itself it would run over the picture
+      { id: 'out', name: 'out', boxes: [[-46, 46, y, y + 0.8, 12.2, 17.4]], at: [-14, y + 0.8, 15], down: true },
       { id: 'chip', boxes: [[gapAt(1) - wide - 0.5, gapAt(1) + wide + 0.5, y, y + 1.6, zc - 9.2, zc + 9.2]], at: [gapAt(1), y + 1.5, zc], door: true }
     ],
     door: { at: [gapAt(1), y + 1.4, zc], wide: 2 * wide + 6 }

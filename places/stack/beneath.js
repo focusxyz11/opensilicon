@@ -55,7 +55,7 @@ function package_(stage, group, b) {
       for (let i = 0; i < n; i++) { const r = roads[(i * 5) % roads.length], u = i % 2 ? 1 - (t * 0.3 + chance(i, 1)) % 1 : (t * 0.3 + chance(i, 1)) % 1; run.put(i, r.s * mix(26.2, 16.4, u), y + 0.5, r.z, 0.36); }
       run.send();
       cells.forEach((c, i) => b.tint(c, 'wait', 'work', works(i, t, 0.02)));
-      hands.forEach((c, i) => b.tint(c, 'wait', 'work', works(i, t, Math.max(0.55, made))));
+      hands.forEach((c, i) => b.tint(c, 'wait', 'work', works(i, t, Math.max(0.55, made)) * (1 - 0.6 * sure)));   // paler between warm ones, or the stripes glare
       b.send();
     },
     spots, door
@@ -72,18 +72,18 @@ function chip(stage, group, b) {
     cells.push({ i, k, x, z, foot: [x, x + wide, base, base + 0.7, z, z + foot], add: [x, x + wide, base, base + 1.4, z + foot + 0.3, z + deep] });
     b.add('contact', ...cells.at(-1).foot);
     const NZ = Math.max(2, Math.round((deep - foot - 0.3) / 1.6)), d = (deep - foot - 0.3) / NZ;
-    for (let r = 0; r < NZ; r++) for (let c = 0; c < 12; c++) hands.push(b.add('work', x + c * 1.92, x + c * 1.92 + 1.5, base, base + 0.7 + 0.7 * chance(c + 12 * r, i + 4 * k), z + foot + 0.3 + r * d, z + foot + 0.3 + (r + 1) * d - 0.35));
-    if (open) for (let c = 0; c < 12; c++) for (const r of [0.3, 0.7]) { const p = [x + 0.95 + c * 1.92, z + foot * r]; posts.push(p); b.add('copper', p[0] - 0.22, p[0] + 0.22, base + 0.7, top, p[1] - 0.22, p[1] + 0.22); }
+    for (let r = 0; r < NZ; r++) for (let c = 0; c < 8; c++) hands.push(b.add('work', x + c * 2.88, x + c * 2.88 + 2.4, base, base + 1.2, z + foot + 0.3 + r * d, z + foot + 0.3 + (r + 1) * d - 0.35));
+    if (open) for (let c = 0; c < 8; c++) for (const r of [0.3, 0.7]) { const p = [x + 1.2 + c * 2.88, z + foot * r]; posts.push(p); b.add('copper', p[0] - 0.3, p[0] + 0.3, base + 0.7, top, p[1] - 0.3, p[1] + 0.3); }
     else b.add('memory', x, x + wide, top, top + 2.2, z, z + deep);
   }
   b.add('silicon', -49, x0(1) + wide + 0.4, on, top, -21, 21);
   b.done();
-  const n = 84, run = createBalls(stage, group, n, 'moves'), own = cells.find(c => c.i === mine[0] && c.k === mine[1]), boxes = (f, w) => cells.filter(f).map(w);
+  const n = 32, run = createBalls(stage, group, n, 'moves'), own = cells.find(c => c.i === mine[0] && c.k === mine[1]), boxes = (f, w) => cells.filter(f).map(w);
   return {
     update(t, { made = 0.2 }) {
-      for (let i = 0; i < n; i++) { const p = posts[(i * 7) % posts.length], u = (t * 0.55 + chance(i, 1)) % 1; run.put(i, p[0], mix(top + 5, base + 1, u), p[1], 0.42 * smooth(0, 0.15, u) * smooth(1, 0.92, u)); }
+      for (let i = 0; i < n; i++) { const p = posts[(i * 7) % posts.length], u = (t * 0.55 + chance(i, 1)) % 1; run.put(i, p[0], mix(top + 5, base + 1, u), p[1], 0.6 * smooth(0, 0.15, u) * smooth(1, 0.92, u)); }
       run.send();
-      hands.forEach((h, i) => b.tint(h, 'wait', 'work', works(i, t, Math.max(0.55, made))));
+      hands.forEach((h, i) => b.tint(h, 'wait', 'work', works(Math.floor(i / 8), t, Math.max(0.55, made))));   // a row writes one answer, and works as one
       b.send();
     },
     spots: [
