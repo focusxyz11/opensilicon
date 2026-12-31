@@ -16,8 +16,8 @@ export default {
   },
   trust: {
     do: 'Test more of it', low: 'The lit corner is what was tried.', mid: 'You tried far more. But what there is to try grew faster.', high: 'Nearly all is still dark. And people lean on it.',
-    chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft cut open, and still dark',
-    does: { chip: 'Test more of it', ai: 'Add one more checker', beyond: 'Light more of it up' },
+    chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft: lit is what you checked', checked: 'checked', who: 'and this one?',
+    does: { chip: 'Test more of it', ai: 'Add one more checker', beyond: 'Check more of it' },
     reads: { tries: 'as many tried', all: 'as many to try' }, against: { hand: 'Compared with one machine and a small adder', chip: 'Compared with a day of 10,000 machines' }, guess: 'In the first picture, each step makes the adder one bit wider, and we chose how many machines are added. The share that is lit is true, if you count the pieces inside the block too. How much the block grows is not true: it would have to grow far more. In the chip there is one adder, for numbers of 35 bits.'
   },
   nature: {
