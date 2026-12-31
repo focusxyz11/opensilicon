@@ -31,6 +31,7 @@ import { LOWEST, HIGHEST } from '../engines/warm.js';
 import { MOST } from '../engines/data/beneath.js';
 import flows, { CHIPS } from '../engines/flows.js';
 import { LONGEST, guessed } from '../engines/cast.js';
+import { AGAIN } from '../engines/analog.js';
 import { visitorsOwn } from '../kit/visit.js';
 import { LIMIT, SMALLEST, LARGEST } from '../engines/dark.js';
 import { GOAL, lowestWith } from '../engines/copies.js';
@@ -49,6 +50,8 @@ const MEASURED = figure('h100-measured', 'roadNext').value / 1000;   // TB a sec
 const layersAt = road => runEngine(pack, { road }).values.layers;   // of wire, between the chip and its memory
 const say = (k, n) => word(`lab.numbers.${k}`, { n });
 export const sig2 = x => { const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };
+/* so many of a hundred */
+export const ofHundred = x => (x > 99.5 ? word('lab.numbers.all') : x < 0.5 ? word('lab.numbers.none') : String(Math.round(x)));
 export const volts = v => `${v.toFixed(2)} V`;
 /* a road, in TB a second */
 export const wide = v => say('perSecond', v < 9.95 ? v.toFixed(1) : String(Math.round(v)));
@@ -88,6 +91,8 @@ export const SLIDERS = [
   { id: 'chips', at: ['machine/stack~flows'], among: CHIPS, start: CHIPS[0], show: n => say('chips', n), tells: (w, a) => { if (a.chips === CHIPS[0]) return null; const { waiting, price } = runEngine(flows, { answers: w.answers, chips: a.chips }).values; return w.idle > 50 ? { text: word('lab.sliders.chips.idle', { idle: String(Math.round(waiting)), all: a.chips }), bad: true } : { text: word('lab.sliders.chips.tells', { price: price.toFixed(1) }) }; } },
   /* how long ago a mind was cast in metal: the longer, the older it is, and the more words have paid for it */
   { id: 'months', ages: true, at: ['mind/stack~cast'], min: 0, max: LONGEST, start: 0, grid: 1, steps: LONGEST, guess: guessed, show: n => (n === 0 ? say('justCast') : n === 1 ? say('oneMonth') : say('months', n)), tells: (w, a) => ({ text: word(`lab.sliders.months.${w.newer === 1 ? 'one' : 'tells'}`, { n: w.newer }), bad: w.newer > 1 }) },
+  /* how often every sum is made, where currents add: the mistakes are others each time, and what comes out is the middle */
+  { id: 'again', at: ['mind/stack~analog'], among: AGAIN, start: AGAIN[0], show: n => (n < 3 ? say(['once', 'twice'][n - 1]) : say('timesAsMuch', n)) },
   /* inside one picture only: no machine is changed by them, so nothing races */
   { id: 'daring', at: ['mind/larger'], min: 0, max: 3, start: 1, grid: 0.1, steps: 30, show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
   { id: 'words', at: ['blocks/larger~flows'], min: 1, max: 60, start: 1, log: true, grid: 1, steps: 40, show: n => (n === 1 ? say('oneWord') : say('wordsOf', n)) },

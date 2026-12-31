@@ -1302,6 +1302,14 @@ export const FACTS = [
     figures: { wires: { value: 20, unit: 'operations a second for each watt, in million millions' }, all: { value: 12.4, unit: 'operations a second for each watt, in million millions' }, rows: { value: 512, unit: 'numbers that meet on one wire' }, longest: { value: 2048, unit: 'numbers that meet on one wire' } }
   },
   {
+    id: 'sums-in-flash',
+    topic: 'machine',
+    value: 'Memory of the kind in every phone, made to add: 24 million numbers in 48 floors under 5 mm² of doors, all sums of a floor in 360 ns, 4.2 million million operations a second for each watt',
+    detail: "Measured. P. Narayanan, A. Vasilopoulos and others (IBM and Micron), accepted for ISSCC 2027: a chip with the doors, of the 14 nm kind, joined copper to copper onto a wafer of 3D NAND flash. Each of its four fields takes 512 numbers in and gives 256 sums, floor by floor, and only one floor of a field at a time; each number is kept in one of 16 steps, by two pieces that conduct and two that do not. 4.8 million numbers on a mm² (a million is 1,048,576 there), against 28 thousand on IBM's chip with 64 fields of 2023, which held 4,194,304. A sum was off by 4.1% of the largest one; in the same table two chips that keep numbers by heat have 7.4% and 2.7%. A net that tells pictures apart lost 0.4 points of 96.4. A multiply and an add count as two. The sums only: what else a chip needs is not in the watts.",
+    kind: 'published', source: 'Narayanan et al., arXiv 2611.27479 (2026)', published: '2026-12-03', url: 'https://arxiv.org/abs/2611.27479', verified: '2026-12-30',
+    figures: { dense: { value: 4.8, unit: 'times 1,048,576 numbers on a mm²' }, ns: { value: 360, unit: 'ns' }, perW: { value: 4.2, unit: 'operations a second for each watt, in million millions' }, steps: { value: 16, unit: 'steps' }, floors: { value: 48, unit: 'floors' }, meet: { value: 512, unit: 'numbers that meet on one wire' }, out: { value: 256, unit: 'sums at once' }, off: { value: 4.1, unit: '% of the largest sum' }, before: { value: 4194304, unit: 'numbers on the chip of 2023' } }
+  },
+  {
     id: 'a-mind-in-currents',
     topic: 'mind',
     value: 'A mind of 9 billion numbers keeps nine tenths of what it could do while each reading is off by 2.5 thousandths, half at 2.84, and nothing at 5',
@@ -1974,6 +1982,7 @@ export const BEHIND = {
   letgo: ['guests-let-go'], steps: ['diamond-gap', 'glass-gap'], aim: ['memory-with-adders'], row: ['one-row'], samsung: ['memory-that-adds'], under: ['adders-in-memory'],
   joined: ['whole-or-tried'], pile: ['h100-in-air', 'heat-through-chips', 'heat-under-memory'], keeping: ['warm-memory'], along: ['a-row-of-chips'],
   alongSpeed: ['words-from-a-row', 'seventy-billion-in-a-row', 'price-of-a-chip-alone'], alone: ['memory-on-the-chip-only'], handed: ['handed-on'], strips: ['chips-in-strips'], metal: ['a-mind-in-metal'], largeMetal: ['a-large-mind-in-metal'], later: ['minds-that-came-after'],
+  currents: ['a-mind-in-currents'], flash: ['sums-in-flash'], byHeat: ['sums-in-currents'],
   recipe: ['memory-recipe'], skins: ['memory-skins', 'adders-line'], stands: ['raised-voltage', 'glass-gives-way', 'glass-by-field'], keeps: ['memory-keeps'], wire: ['wire-charge'],
   word: [], width: ['narrower-sheets', 'charge-in-wires'], stray: ['ibm-2nm-nanosheet', 'leaking-away'], way: ['moving-on-chip'], asked: ['shared-memory-measured'], apart: ['a100-package'],
   stacks: ['hbm3-area', 'memory-thin'], between: ['silicon-under-both', 'fine-wires'], edge: ['road-at-the-edge'], bumps: ['large-bumps'], skin: ['thin-skin'], wear: ['wear-in-ten-years', 'cores-that-err'],

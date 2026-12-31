@@ -4,7 +4,7 @@ export default {
   rail: 'Mind in metal',
   line: 'what a mind has learned, laid as wire in a chip',
   whatIf: 'And if the mind were the chip?',
-  old: 'It gets old: nothing of what it knows can change.',
+  old: 'It gets old: nothing it knows can change.',
   full: 'No room for the others: what they said has to lie on the chips.',
   sums: 'Even with everything in place, going through takes longest.',
   talk: 'Going from chip to chip takes longest.',
@@ -32,7 +32,7 @@ export default {
   says: {
     whole: {
       name: 'A mind cast in metal',
-      lead: 'All it has learned is wire.',
+      lead: 'What it learned is wire.',
       body: [
         'In every machine so far the mind is something kept: in a memory, beside the adders or among them. It has to be fetched, or at least held. But what a mind has learned does not change while it speaks. So why keep it at all? Why not build it?',
         'That is this machine. A factory makes chips that are the same for every mind, and in the end lays {castAnew} layers of wire that are the numbers of one. {castAll} hold ours. Nothing is brought, and a word is through in {castMs}: {castWhole} words a second, where today\'s machine writes {allToday}.',

@@ -9,7 +9,7 @@
    the same slider is pulled at the same place, so before is how things were when the hand came. */
 
 import { MACHINES } from '../machines/index.js';
-import { PULL } from './sliders.js';
+import { PULL, ofHundred } from './sliders.js';
 import { SAME, apart, judgedBeside, MEASURES } from './measures.js';
 import { waitAt } from './numbers.js';
 import { layerOf } from './limits.js';
@@ -55,7 +55,9 @@ export function whyAt(move) {
     const many = now.answers / before.answers, one = pair(ms, was), alike = Math.abs(rel) < SAME || num(ms) === num(was), fill = { n: now.answers, ms: alike ? n(ms) : one.now, was: one.was, now: w.written };
     says.push(T(w.written < now.answers ? 'only' : alike && now.answers === 1 ? 'alone' : alike && (made || now.answers < before.answers) ? 'alike' : now.answers < before.answers ? 'fewer' : rel < 1 || rel < 0.2 * (many - 1) ? (made ? 'still' : 'shared') : 'each', fill));
   } else if (k === 'months') { const [cost, had] = judgedBeside(MEASURES.find(m => m.id === 'cost'), [w, w0]); says.push(T(now.change.months > (before.change.months ?? 0) ? 'later' : 'sooner', { many: word(`lab.numbers.${w.newer === 1 ? 'newerOne' : 'newer'}`, { n: w.newer }), now: cost.said, was: had.said })); }   // time makes nothing quicker or slower
-  else if (w.written !== w0.written) says.push(T('room', { now: w.written, was: w0.written, n: now.answers }));
+  else if (k === 'again') {   // what it is for comes first, and then what it costs
+    const said = x => ofHundred(x).replace(/^\d/, '≈ $&'), now = said(w.wrong), had = said(w0.wrong); says.push(T(now === had ? 'againSame' : 'again', { now, was: had }), [T('part', { part: at('sums'), ...pair(b.part.sums, a.part.sums) })].map(part => (b.n < 10 ? T('againFew', { part }) : part))[0]);
+  } else if (w.written !== w0.written) says.push(T('room', { now: w.written, was: w0.written, n: now.answers }));
   else if (Math.abs(rel) < SAME) {
     const e = w.energy / w0.energy;
     if (Math.abs(e - 1) >= 0.03) says.push(T(e < 1 ? 'cheaper' : 'dearer', pair(w.energy, w0.energy, joule)));
@@ -63,10 +65,10 @@ export function whyAt(move) {
   } else if (rel < 0 && rel > -LITTLE && less.id !== longest && alone) says.push(vain());
   else if (both(more, less) && more.d < -less.d === rel < 0) { const { now: by, was: back } = pair(-less.d, more.d); says.push(T(rel < 0 ? 'worth' : 'worse', { less: at(less.id), by, more: of(more.id), back })); }   // where several parts give way together, one of them alone does not outweigh what got longer
   else { const it = rel < 0 ? less.id : more.id; says.push(T(b.part[it] < 0.002 * was ? 'gone' : 'part', { part: at(it), ...pair(b.part[it], a.part[it]) })); }
-  const slower = k !== 'answers' && rel > SAME, t = together(move), x = v => (v < 9.95 ? v.toFixed(1) : String(Math.round(v))), beside = t && (t.alone > 1 + SAME || t.here > 1 + SAME);
+  const slower = !['answers', 'again'].includes(k) && rel > SAME, t = together(move), x = v => (v < 9.95 ? v.toFixed(1) : String(Math.round(v))), beside = t && (t.alone > 1 + SAME || t.here > 1 + SAME);
   if (slower && !beside && w.energy / w0.energy < 0.97) says.unshift(T('saves', pair(w.energy, w0.energy, joule)));
   if (slower) says[0] = T('slower', { why: says[0] });   // a change that harms is called that first of all
   if (beside) says.splice(1, 1, T(t.here < 1 + 3 * SAME && t.alone > 1 + SAME ? (t.here < 1 - SAME ? 'onlyAlone' : 'hardly') : t.alone < 1 + SAME && t.here > 1 + SAME ? 'onlyWith' : t.here > t.alone ? 'moreWith' : 'lessWith', { alone: x(t.alone), here: x(t.here), by: word(`lab.why.beside.${t.by}`) }));
   const all = Math.abs(rel) < SAME ? { all: T('allSame', { now: n(ms) }), strip: T('stripSame', { ms: n(ms) }) } : { all: T('all', pair(ms, was)), strip: T('strip', { ms: pair(ms, was).now, was: pair(ms, was).was }) };
-  return { ms, was, parts, says, asks: says.length > 1 ? word(`whole.asked.${beside ? 'beside' : slower ? 'slower' : 'same'}`, { by: beside && word(`lab.why.beside.${t.by}`) }) : null, ...all, guess: !!w.guess };
+  return { ms, was, parts, says, asks: k === 'again' ? T('againCost') : says.length > 1 ? word(`whole.asked.${beside ? 'beside' : slower ? 'slower' : 'same'}`, { by: beside && word(`lab.why.beside.${t.by}`) }) : null, ...all, guess: !!w.guess };
 }

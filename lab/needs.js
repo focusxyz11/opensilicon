@@ -69,5 +69,5 @@ export function serves(id, w) {
   if (all < n && !dead) said.unshift({ want: word('lab.needs.all', { n }), now: word('lab.needs.now.all', { v: all }), ok: false });
   const other = Math.round(w.off ?? 0), met = said.every(a => a.ok), asked = k => asks.some(([a]) => a === k), costs = met && !asked('cost') ? KINDS.cost.of(w) : 0;
   const quick = !dead && all >= n && asks.every(([kind], i) => !['answer', 'cost'].includes(kind) || said[i].ok), lacks = quick && asks.find((_, i) => !said[i].ok);
-  return { met, quick, asks: said, ...(lacks && { look: lookAt(lacks[0], w) }), but: met && w.newer ? word('lab.needs.stays') : costs >= DEAR ? word('lab.needs.dear', { costs: KINDS.cost.show(costs) }) : met && other >= 1 && !asked('changed') ? word('lab.needs.but', { n: other }) : '' };
+  return { met, quick, asks: said, ...(lacks && { look: lookAt(lacks[0], w) }), but: met && w.wrong >= 0.5 ? word('lab.needs.quiet', { n: Math.round(w.wrong) }) : met && w.newer ? word('lab.needs.stays') : costs >= DEAR ? word('lab.needs.dear', { costs: KINDS.cost.show(costs) }) : met && other >= 1 && !asked('changed') ? word('lab.needs.but', { n: other }) : '' };
 }

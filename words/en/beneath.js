@@ -9,7 +9,7 @@ export default {
   line: 'adders on a chip of their own, right under the memory',
   whatIf: 'What if the adders moved out?',
   rest: "Its big chip's other work takes longest.",
-  road: 'Reading still takes longest.',
+  road: 'Reading takes longest.',
   sums: 'There is too little room for adders.',
   full: 'The memory is full.',
   hot: 'It is too warm to go any faster.',
@@ -37,7 +37,7 @@ export default {
   says: {
     whole: {
       name: 'Adders beneath',
-      lead: 'The adders lie right under the memory.',
+      lead: 'Adders lie under the memory.',
       body: [
         'Memory that adds was held up by its own switches: a memory factory makes them to keep, not to hurry. So let another factory make the adders, on a chip of their own, and lay the memory on top. Numbers fall straight down, by {waysBeneath} ways from every bank.',
         'It reads everything once, as today\'s machine does, and then every answer uses it. With {answers} at once it writes {eachBeneath} words a second for each, where memory that adds writes {eachAdds} and today\'s machine {eachToday}.',
