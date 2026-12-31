@@ -4,34 +4,43 @@
 
    It fails as no machine before it: it cannot stop learning. A piece should come to rest once the answer is right, for then it feels the same before the pull and after it. But none
    of them measures that quite fairly. So each goes on opening a little, or shutting, for as long as learning is switched on. What the answer needs is held in place, and all the rest
-   wanders. That is more than losing the old to the new, as any net does (engines/learns.js): it is no noise, and goes the same way every time. Shown one kind of thing for a second
-   or two, it calls everything by that name. Two ways out. One was built: always pull equally hard, and for a shorter time the nearer it is (`even`). The other was only worked out, for
-   nets of another kind: a piece that does not mind what it feels only weakly (`deaf`). Too little of that and it still wanders; too much and it learns badly.
+   wanders. That is more than losing the old to the new, as any net does (engines/learns.js): it is no noise, and goes the same way every time. Shown its first kind of thing alone
+   for a second and a half, this one calls everything by that name; its second kind takes three. Two ways out. One was built: always pull equally hard, and for a shorter time the nearer it
+   is (`even`). It rests only where it can
+   give the answer that is wanted; asked for more than it can, it is pulled for ever. So for things nearly alike it helps only if little is asked, and for some seconds. The other was only
+   worked out, for nets of plain resistors that learn two things in two places: a piece that does
+   not mind what it feels only weakly (`deaf`). Here it is the unfairness that is not minded: too little and it still wanders, too much and it learns badly.
 
    Its job: two readings, and which of them is the larger. Two lamps, and which is the brighter. What each layer is:
    - Mind: that one job, and how sure it is (`knows`). A thing it is quite sure of is WANT away from the middle; 1 is as sure as it was taught to be.
    - Block: PIECES, 32 of them between 16 crossings, four by four, and each side of the square is joined to the other. PLACE: six crossings are held, and between two the answer is read.
-     It is built twice, so that every piece can compare: 64 switches.
+     Those eight lie as the dark squares of a board, each opposite its other, so every piece leads from one of them to one of the eight that are free. It is built twice, so that every piece
+     can compare: 64 switches.
    - Switch: `piece()`: how far it is open, what it conducts, the current through it. It is never only on or off.
    - Atom: the charge that holds it open, in the same `piece()`. It lies on a store of its own beside the switch. It fades, and nobody has said how fast (`mayLeak`).
    Not needed: - Machine: there is one net, and no other for it to wait for. - Package: what it knows lies in the pieces that use it, so there is no memory to stand beside it. - Chip: 32 pieces
    of two switches each are the whole of it; the one that was built lies on boards for trying things out. - Gate: nothing is decided on the way, for a piece lets through more or less.
 
    One law works out both nets that were built (`net`), the large one here and the smallest, of two pieces that learn, whose way was measured closely: tests/taught.test.js holds it to
-   both, and to the two other things the large one was taught. The law of a piece, how fast it learns and how unfair: engines/data/facts.js, a-net-that-teaches-itself and it-never-settles.
+   both, and to the two other things the large one was taught, at places where it learns them. For telling like from unlike such places are rare, 22 of 700, and there it takes nearly three times the
+   W that were measured. What an answer takes here (`ask`) is 320 to 460 µW, where curves took 345, give or take 72. The law of a piece, how fast it learns and how unfair:
+   engines/data/facts.js, a-net-that-teaches-itself and it-never-settles.
    Ours, and so guesses:
-   - which crossings are held and which are read (PLACE): the papers show it in a picture only. Of 150 places drawn by lot 81 learned all eight things. Here five pieces lie between two held crossings; those never learn;
-   - how unfair each of the 32 pieces is (UNFAIR): drawn by lot, as large as the part should make it that is most to blame, and always the same. Of 150 lots 92 learned all eight things; shown one
-     kind for 1.5 s, 76 of those lost some of the other, and 33, as ours, all of it. In the net that was built it changes a little with what is shown;
-   - that being deaf to what is weak helps here as it did there, and that a piece takes its own unfairness for something it felt;
-   - how a piece is left before anything was shown (NEW); that the least a piece can be set to is where it begins to conduct; and how long the even pull lasts (SOON).
+   - which crossings are held and which are read (PLACE): the papers show theirs in a picture only. Laid like this it always learned as long as every piece was fair (60 of 60);
+   - how unfair each of the 32 pieces is (UNFAIR): drawn by lot, as large as the part should make it that is most to blame, and always the same. Of 340 lots 271 learned all eight things; shown one
+     kind for 1.5 s, 248 of those lost some of the other, and 145, as ours, all of it. An even pull let 335 of the 340 learn. Ours was picked from
+     some hundreds more, for it does what the papers tell: steady with 0.1 s for each kind, one kind lost with 1.5, and cured by an even pull, for some seconds also where the things are
+     nearly alike. In the one that was built it changes
+     with what is shown;
+   - that being deaf to what is weak helps here as it did there, and that a piece takes its own unfairness for something it felt. Of the 145 lots, 120 kept all eight at the best of five values;
+   - how a piece is left before anything was shown (NEW); that 1 V is the least a piece can be set to; and how long the even pull lasts (SOON).
    Left out: what a piece forgets when nobody teaches it; and somebody still has to choose what is shown, and to switch learning on and off. */
 
 import { figure } from './data/facts.js';
 
 const N = k => figure('a-net-that-teaches-itself', k).value, B = k => figure('it-never-settles', k).value;
 export const OPENS = B('opens'), LEAST = N('least'), MOST = N('most'), STEP = N('step') / 1e6;   // V where a piece begins to conduct; V between which it can be set; s that one thing is shown
-const CONDUCTS = B('conducts'), STORE = N('holds') / 1e6, ELECTRON = 1.602176634e-19;   // for each V and ohm; farad; C, exact
+const CONDUCTS = B('conducts'), STORE = B('holds') / 1e6, ELECTRON = 1.602176634e-19;   // for each V and ohm; farad; C, exact
 const LEAK = 1e-3;   // V: what a shut piece still lets through, as if it were open by so little, so that a crossing between shut pieces has a voltage at all
 const EVEN = B('pull'), SOON = STEP / 0.02;   // V: the even pull, as it was tried; s of it for each V that the answer is off
 
@@ -73,10 +82,10 @@ export function net({ crossings, pieces, unfair, learns, fixed = [], most = MOST
   return { asked, show, start };
 }
 
-/* a piece, set to so many V, between two crossings: what it is as a switch, and what holds it there */
+/* a piece, set to so many V, between two crossings: what it is as a switch (A for each V it conducts, 0 when it is shut; W; how far open, 0 to 1), and what holds it there (C, electrons) */
 export function piece(open, a, b) {
   const g = open - OPENS, da = Math.max(0, g - a), db = Math.max(0, g - b), amps = CONDUCTS * (db * db - da * da) / 2;
-  return { amps, watts: amps * (a - b), ohms: 1 / (CONDUCTS * (da + db) / 2), open: (open - LEAST) / (MOST - LEAST), charge: STORE * open, electrons: STORE * open / ELECTRON };
+  return { amps, watts: amps * (a - b), conducts: Math.abs(a - b) > 1e-9 ? amps / (a - b) : CONDUCTS * da, open: (open - LEAST) / (MOST - LEAST), charge: STORE * open, electrons: STORE * open / ELECTRON };
 }
 /* A that may leak from a piece, if it is to keep what it knows to within so many V for so many s */
 export const mayLeak = (volts, seconds) => STORE * volts / seconds;
@@ -84,15 +93,15 @@ export const mayLeak = (volts, seconds) => STORE * volts / seconds;
 /* the large net, numbered row by row from 0 to 15: each crossing to its right and the one below it, the last to the first */
 export const WIDE = 4, PIECES = Array.from({ length: WIDE * WIDE }, (_, i) => { const r = Math.floor(i / WIDE), c = i % WIDE; return [[i, r * WIDE + (c + 1) % WIDE], [i, (r + 1) % WIDE * WIDE + c]]; }).flat();
 /* one: the first reading, and the same turned round; other: the second; what is always held; and the two between which the answer stands. Each lies two rows and two columns from its other */
-export const PLACE = { one: [5, 15], other: [12, 6], low: 7, high: 3, reads: [2, 8] };
-export const UNFAIR = [1.3, 3.1, 0.4, -0.3, 0.5, 0.8, -1.1, 2.7, -2.5, -0.2, -2.5, -1.9, -0.7, 2.1, -2, -1.1, 3.4, -0.4, 1.1, -1.9, -4.7, -0.4, -3.8, -2.9, 0.1, -3.2, 0.5, -2.1, -0.3, 4.6, -0.8, 0.9];   // V a second by which each goes on by itself
-export const NEW = 2.5, WANT = B('kinds') / 1000, TOP = B('top'), BOTTOM = B('bottom'), NEAR = B('near'), APART = B('apart');   // V each is set to at first; V that is quite sure; V between which a reading lies; how far apart the two kinds may lie, V
+export const PLACE = { one: [5, 15], other: [7, 13], low: 0, high: 10, reads: [2, 8] };
+export const UNFAIR = [-3, 0, 4.4, 1.2, 3, 1.3, 4, 0, 1.4, 5.3, 0.2, -1.5, -0.5, -1, -0.1, -2, 1.5, 0.2, -2.6, 1.9, -2.8, 1, 2.7, -0.1, -0.5, 0.9, -1, -3.1, 0.2, 3, -5.6, -3.2];   // V a second by which each goes on by itself
+export const NEW = 2.5, WANT = B('kinds') / 1000, TOP = B('top'), BOTTOM = B('bottom'), NEAR = B('near'), APART = B('apart');   // V each is set to at first; V that is quite sure; V between which a reading lies; V across the ring of things, at the least and at the most
 const LARGE = net({ crossings: WIDE * WIDE, pieces: PIECES, unfair: UNFAIR, learns: B('large') });
 
 /* eight things in a ring round the middle, four of each kind, two readings each. kind 1: the first reading is the larger; -1: the second is. The two in the middle of a kind differ most.
    want: V that counts as quite sure. The nearer the two kinds, the less may be asked for: what it cannot reach, it goes on being pulled for */
 export const things = (apart = APART, want = WANT) => [-67.5, -22.5, 22.5, 67.5, 112.5, 157.5, 202.5, 247.5].map((turn, i) => { const a = (turn - 45) * Math.PI / 180, mid = TOP / 2; return { reads: [mid + apart / 2 * Math.cos(a), mid + apart / 2 * Math.sin(a)], kind: i < 4 ? 1 : -1, want }; });
-const lesson = ({ reads: [a, b], kind, want = WANT }) => ({ held: [[PLACE.one[0], a], [PLACE.one[1], TOP - a], [PLACE.other[0], b], [PLACE.other[1], TOP - b], [PLACE.low, BOTTOM], [PLACE.high, TOP]], ends: PLACE.reads, want: kind ? kind * want : null, enough: true });
+const lesson = ({ reads: [a, b], kind, want }) => ({ held: [[PLACE.one[0], a], [PLACE.one[1], TOP - a], [PLACE.other[0], b], [PLACE.other[1], TOP - b], [PLACE.low, BOTTOM], [PLACE.high, TOP]], ends: PLACE.reads, want: kind ? kind * (want || WANT) : null, enough: true });
 
 /* a net nobody has taught anything */
 export const fresh = () => ({ open: Float64Array.from(PIECES, () => NEW), next: 0, rest: 0 });
@@ -102,25 +111,26 @@ export function ask({ open }, thing) {
   return { volts, pieces, sure: answer / (thing.want || WANT), watts: pieces.reduce((s, p) => s + p.watts, 0) };
 }
 /* the net so many s later, while it is shown these things by turns, 100 µs each, each with the kind somebody says it is (kind 0: shown, and nobody says what it is). Shown nothing, learning is switched off and it stays as
-   it is. The net that went in is not changed, and what is left of a showing is kept for the next frame. A second takes some 30 thousandths of one to work out, so a page can run it at its real speed */
+   it is. The net that went in is not changed, and what is left of a showing is kept for the next frame. A second takes some 30 thousandths of one to work out, so a page can run it at its real
+   speed; a page that slept should ask for no more than a moment of it */
 export function teach({ open: was, next, rest }, shown, seconds, how = {}) {
-  if (!shown.length) return { open: was, next, rest: 0 };
-  const open = Float64Array.from(was), all = shown.map(lesson), before = all.map(LARGE.start), after = all.map(LARGE.start), due = rest + seconds, times = Math.floor(due / STEP + 1e-6);
+  const open = Float64Array.from(was); if (!shown.length) return { open, next: 0, rest: 0 };
+  const all = shown.map(lesson), before = all.map(LARGE.start), after = all.map(LARGE.start), due = rest + (seconds > 0 ? seconds : 0), times = Math.floor(due / STEP + 1e-6);
   for (let i = 0; i < times; i++) { const k = (next + i) % all.length; LARGE.show(open, all[k], how, before[k], after[k]); }
   return { open, next: (next + times) % all.length, rest: Math.max(0, due - times * STEP) };
 }
-/* what it knows: how sure it is of each thing, above 0 where it is right; of each kind, the mean; and how many are right */
+/* what it knows: how sure it is of each thing, above 0 where it is right; of each kind, the mean, or null if there is none of it; and how many are right */
 export function knows(state, all = things()) {
-  const each = all.map(t => ask(state, t).sure * t.kind), of = kind => { const e = each.filter((_, i) => all[i].kind === kind); return e.reduce((a, b) => a + b, 0) / e.length; };
-  return { each, one: of(1), other: of(-1), right: each.filter(s => s > 0).length };
+  const each = all.map(t => ask(state, t).sure * t.kind), of = kind => { const e = each.filter((_, i) => all[i].kind === kind); return e.length ? e.reduce((a, b) => a + b, 0) / e.length : null; };
+  return { each, one: of(1), other: of(-1), right: each.filter(s => s > 1e-9).length };
 }
-/* how far it has wandered from what it was: V that a piece has moved, in the middle; and what it has lost of each kind, in parts of what it knew: 0 nothing, 1 all, more than 1: it now says the opposite */
+/* how far it has wandered from what it was: V that a piece has moved, in the middle; and what it has lost of each kind, in parts of what it knew: 0 nothing, 1 all, more than 1: it now says the opposite; null: it never knew that kind */
 export function wandered(then, now, all = things()) {
-  const a = knows(then, all), b = knows(now, all), lost = k => a[k] > 0 ? Math.max(0, 1 - b[k] / a[k]) : 0;
+  const a = knows(then, all), b = knows(now, all), lost = k => a[k] > 0 ? Math.max(0, 1 - b[k] / a[k]) : null;
   return { moved: Math.sqrt(then.open.reduce((s, g, i) => s + (g - now.open[i]) ** 2, 0) / PIECES.length), one: lost('one'), other: lost('other'), right: b.right };
 }
 
-/* what the whole net takes: J while it is taught for a second, and for an answer, whose time is that of settling; and s until it had learned to tell like from unlike, as measured */
+/* what the whole net takes: J while it is taught for a second, and for an answer, both as measured on its makers' tasks (what this one takes is in `ask`); and s until it had learned to tell like from unlike, as measured */
 export const TEACHING = PIECES.length * N('teaching') / 1000, ANSWER = PIECES.length * N('answer') * 1e-12, SETTLES = N('settles') * 1e-6, LEARNED = N('learned');
 
 const FIRST = 2;   // s that it is shown both kinds, before they come by turns
@@ -137,7 +147,7 @@ export default {
   source: 'Coupled learning: Dillavou, Beyer, Stern, Liu, Miskin and Durian, PNAS 2024; why it never settles: Dillavou, Guzman, Liu and Durian 2025 (facts.js, a-net-that-teaches-itself and it-never-settles); what is weak: Chatterjee, Guzman and Liu 2025 (deaf-to-what-is-weak)',
   inputs: {
     turn: { unit: 's that it is shown one kind before the other', range: [0.0004, 3], default: 1.5 },
-    apart: { unit: 'V that the two kinds lie apart', range: [NEAR, APART], default: APART },
+    apart: { unit: 'V across the ring of things: the less, the more alike', range: [NEAR, APART], default: APART },
     bias: { unit: 'times as unfair as the pieces that were built', range: [0, 2], default: 1 },
     even: { unit: '1 if it is always pulled equally hard, and the shorter the nearer it is', range: [0, 1], default: 0 },
     deaf: { unit: 'V a second, less than which a piece does not mind', range: [0, 20], default: 0 }
@@ -148,11 +158,11 @@ export default {
     walks: { unit: 'V that a piece moves in a turn, in the middle', kind: 'modeled' }
   },
   run({ turn, apart, bias, even, deaf }) {
-    const { all, first, a, b } = byTurns({ turn, apart, bias, even: even >= 0.5, deaf }), x = knows(a, all), y = knows(b, all), right = Math.min(x.right, y.right), other = Math.min(x.other, y.one);
+    const { all, first, a, b } = byTurns({ turn, apart, bias, even: even >= 0.5, deaf }), knew = knows(first, all).right, x = knows(a, all), y = knows(b, all), right = Math.min(x.right, y.right), other = Math.min(x.other, y.one);
     return {
-      values: { knew: knows(first, all).right, right, shown: Math.min(x.one, y.other), other, walks: wandered(a, b, all).moved },
-      verdict: right === 8 ? 'It knows both kinds.' : other < 0 ? 'It calls everything by the name it was shown last.' : 'It mistakes some of one kind for the other.',
-      tradeoffs: ['The longer it is shown one kind, the more it loses of the other.', 'While it learns it takes many thousand times as much as when it answers.', 'Pulled always equally hard it comes to rest, if each showing is the shorter the nearer it is.', 'A piece that does not mind what is weak keeps more, and learns less well.'],
+      values: { knew, right, shown: Math.min(x.one, y.other), other, walks: wandered(a, b, all).moved },
+      verdict: knew < 8 ? 'It never learned to tell all of them.' : right === 8 ? 'It knows both kinds.' : right === 4 && Math.min(x.one, y.other) > 0 ? 'It calls everything by the name it was shown last.' : 'It mistakes some for the other kind.',
+      tradeoffs: ['The longer it is shown one kind, the more it loses of the other.', 'While it learns it takes many thousand times as much as when it answers.', 'Pulled always equally hard it comes to rest, but only where it can give the answer that is wanted.', 'A piece that does not mind what is weak keeps more, and learns less well.'],
       passes: right === 8
     };
   }
