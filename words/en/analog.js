@@ -151,7 +151,7 @@ export default {
     },
     atom: {
       name: 'It never holds still',
-      lead: 'Each time as many come. Heat shakes them, and another number gets out.',
+      lead: 'The same number comes in every time. Heat shakes them, and a different number gets out.',
       body: [
         'This is [[silicon|silicon]], as in every machine. A current is a crowd of [[electrons|crowd]] that push through it, and a crowd never passes evenly. Heat shakes them all the time, and there the mistake begins. Count [[those that got out|counted]] in one moment, and in the next: it is not the same.',
         'In every other machine that does not matter. A gate only asks whether many come or few, and there is a wide gap between the two. Here the crowd itself is the number.',
@@ -230,7 +230,7 @@ export default {
     },
     atom: {
       silicon: { name: 'silicon', line: 'Its atoms never hold still.' },
-      crowd: { name: 'a current', line: 'Electrons that push through. Some are knocked back.' },
+      crowd: { name: 'a current', line: 'Electrons that push through. Some turn back.' },
       counted: { name: 'those that got out', line: 'One row for each moment. No two need be alike.' }
     }
   }

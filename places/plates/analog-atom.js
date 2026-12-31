@@ -21,7 +21,7 @@ export function atom(stage, group, b) {
   sticks(stage, group, atoms);
   const known = new Map(), rowOf = m => { if (!known.has(m)) { if (known.size > 8) known.clear(); known.set(m, through(m)); } return known.get(m); };
   /* the way of one through the crystal: from knock to knock */
-  const at = (m, i, x) => { const k = (x + 50) / 9, a = Math.floor(k), u = smooth(0, 1, k - a), q = (n, j) => lot(m, i, n * 2 + j + 3); return [2.4 + 9 * mix(q(a, 0), q(a + 1, 0), u), FACE + 2.4 * (mix(q(a, 1), q(a + 1, 1), u) - 0.3)]; };
+  const at = (m, i, x) => { const k = (x + 50) / 9, a = Math.floor(k), u = smooth(0, 1, k - a), q = (n, j) => lot(m, i, n * 2 + j + 3); return [3 + 8.4 * mix(q(a, 0), q(a + 1, 0), u), FACE + 2.4 * (mix(q(a, 1), q(a + 1, 1), u) - 0.3)]; };
   const plain = atoms.reduce((p, q) => (Math.hypot(q[0] + 30, q[1] - 12, q[2] + 8) < Math.hypot(p[0] + 30, p[1] - 12, p[2] + 8) ? q : p));
   return {
     update(t, { still } = {}) {
@@ -47,7 +47,7 @@ export function atom(stage, group, b) {
     },
     spots: [
       { id: 'silicon', name: 'silicon', balls: atoms.map(p => [...p, 1.75]), at: [plain[0], plain[1] + 1.6, plain[2]] },
-      { id: 'crowd', name: 'crowd', boxes: [[-49, OUT, 1, 12.6, FACE - 1.4, FACE + 3]], at: [6, 11.6, FACE + 0.8] },
+      { id: 'crowd', name: 'crowd', boxes: [[-49, OUT, 1.8, 13.4, FACE - 1.4, FACE + 3]], at: [OUT - 1, 6, FACE + 0.8] },   // clear of the ground, or that would stand forward too
       { id: 'counted', name: 'counted', boxes: ROWS.map(z => [FIRST - 2.2, 44, 0.5, 0.62 + 2 * R, z - 1.7, z + 1.7]), at: [-20, 1.4, ROWS[3] + 1.7], down: true }
     ],
     door: null
