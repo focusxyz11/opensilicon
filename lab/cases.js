@@ -30,6 +30,8 @@ const judge = (c, parts) => { const key = `${c.id} ${parts}`; if (!kept.has(key)
 
 /* what of it can be seen on the plates before anything is measured (places/plates/mind.js), once these parts were put right: how long the numbers of its mind are */
 export const drawnAt = (id, parts = []) => ({ bits: judge(caseOf(id), parts).down.find(d => d.id === 'bits').now });
+/* and what is worn, which stays so where it is (places/plates/gate.js, switch.js): by how many % the gates of its worst adder are late, where that is odd; whether that was measured; and by how many mV its switches are behind */
+export function wornAt(id, seen = []) { const of = k => judge(caseOf(id), []).down.find(d => d.id === k), { now, odd } = of('later'); return { late: odd ? now : 0, timed: seen.includes('gate'), worn: of('behind').now }; }
 /* where that way led to a layer: what a hand can do there for whoever came, or '' */
 export const handAt = (who, address) => { const c = CASES.find(x => x.who === who && x.go === address); return c ? word(`lab.cases.${c.id}.hand`) : ''; };
 /* what can be repaired at a layer: the part, or null */

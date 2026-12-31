@@ -31,7 +31,7 @@ import { byKey, byName as spotNamed } from './things.js';
 import { betAt } from '../lab/bets.js';
 import { whyAt } from '../lab/why.js';
 import { needOf, serves, whoComes } from '../lab/needs.js';
-import { CASES, caseOf, complaint, drawnAt, handAt, isKnown, pairAt, repairAt, seenAt } from '../lab/cases.js';
+import { CASES, caseOf, complaint, drawnAt, handAt, isKnown, pairAt, repairAt, seenAt, wornAt } from '../lab/cases.js';
 import { ADDRESSES, PLACES, LAYERS, DIVE, INSIDE, FINDINGS, MACHINES, QUESTIONS, HOME, STACK, alike, askAt, asksOf, isLong, find, has, of, onStack, placeAt, placesOf, standing } from '../lab/atlas.js';
 import { PULL, asItIs, changeOf, changedIn, changes, settable, sliderAt, withWhat } from '../lab/sliders.js';
 import { createGrip } from './grip.js';
@@ -842,7 +842,7 @@ function drawStack(dt, { up, aside, under: u = 0, hold = false, bent = false }) 
 if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.front); told.linked = { i, show: 1, grow: smooth(0, 0.8, c.front - i) }; } }
   if (question.now()) told.pace.fill(0);   // while a question is open its layer waits
   if (!drag) stack.point(open === 0 ? c.now ?? (other.length ? other : pair ?? held) : open < 0.6 && aim.open ? Math.round(aim.deep) : null, words.isOpen() ? 17 : 5);
-  stack.tick(dt, { still, pace: told.pace, linked: told.linked, busy: waits[0].busy / 100, road: setIn(aim.made).road / ROAD, push: pushOf(dials.value('supply')) / pushOf(DIALS.supply.max), clock: waits[0].pace, made: waits.at(aim.made || 1).busy / 100, set: sick() ? { ...asItIs(), answers: needOf(caller()).n, serves: 8, idle: !seeks() && caseOf(ill.id).off.includes('blocks'), ...ills() } : setIn(aim.made), strange: seeks() && !caseOf(ill.id).pairs, hottest: waits[BENEATH].hottest, of: c.after ? [c.before, c.after] : [c.before], troubles: MACHINES.map((_, m) => (sick() ? -1 : trouble(m))), need: comes_() ? { id: caller(), met: sick() ? complaint(ill.id, ill.tried).met : need.taken && servedAt(madeNow()).met } : null });
+  stack.tick(dt, { still, pace: told.pace, linked: told.linked, busy: waits[0].busy / 100, road: setIn(aim.made).road / ROAD, push: pushOf(dials.value('supply')) / pushOf(DIALS.supply.max), clock: waits[0].pace, made: waits.at(aim.made || 1).busy / 100, set: sick() ? { ...asItIs(), answers: needOf(caller()).n, serves: 8, idle: !seeks() && caseOf(ill.id).off.includes('blocks'), ...ills(), ...wornAt(ill.id, ill.seen) } : setIn(aim.made), strange: seeks() && !caseOf(ill.id).pairs, hottest: waits[BENEATH].hottest, of: c.after ? [c.before, c.after] : [c.before], troubles: MACHINES.map((_, m) => (sick() ? -1 : trouble(m))), need: comes_() ? { id: caller(), met: sick() ? complaint(ill.id, ill.tried).met : need.taken && servedAt(madeNow()).met } : null });
   feel.tick(dt);
   const labels = [], push = bent ? 1 : 1 - 0.4 * smooth(0, 1, 1 - up);   // going in, the view presses on toward the plate; one that turns into its Idea stays as large as it is
   if (f < 1e-4 || open < 1) {

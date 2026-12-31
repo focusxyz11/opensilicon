@@ -4,7 +4,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import touch, { PAIRS, readAt } from '../engines/touch.js';
-import { CASES, complaint, drawnAt, handAt, isKnown, pairAt, repairAt, seenAt } from '../lab/cases.js';
+import { CASES, complaint, drawnAt, handAt, isKnown, pairAt, repairAt, seenAt, wornAt } from '../lab/cases.js';
 import { LAYERS, find } from '../lab/atlas.js';
 import { sliderAt } from '../lab/sliders.js';
 import { NEEDS } from '../lab/needs.js';
@@ -184,4 +184,20 @@ test('by hand: the test is the visitor’s own. One that hides the fault finds n
     assert.equal(await page.locator('.probe-did a').count(), 0); assert.equal((await marks())[1], 0);
     await go('gate'); await until(() => document.querySelector('.probe-did a')); assert.ok((await marks())[1] > 0); assert.equal(await repair(), false); await page.evaluate(() => window.__lab.be('switch/stack')); await until(() => location.hash === '#switch-stack' && document.querySelector('.probe .big-go')?.getClientRects().length); assert.equal(await page.isVisible('.probe-big'), false, 'its four wires stay at the Gate'); assert.deepEqual(thrown, []);
   } finally { await page.close(); server.close(); }
+});
+
+test('what is late can be seen at the Gate, and what is worn at the Switch, by the numbers that are measured there; in every other machine both look as ever', async () => {
+  const THREE = await import('../kit/vendor/three.min.js'), { gate, switch_ } = await import('../places/stack/lower.js'), late = wornAt('late');
+  assert.ok(seenAt('late', 'gate').says.includes(`${Math.round(late.late)}%`) && seenAt('late', 'switch').says.includes(`${Math.round(late.worn)} mV`)); assert.deepEqual([late.timed, wornAt('late', ['gate']).timed], [false, true]);
+  for (const id of ['coarse', 'alarm']) assert.deepEqual([wornAt(id).late, wornAt(id).worn], [0, 0]);
+  const make = plate => { const list = [], group = new THREE.Group(), p = plate({ THREE }, group, { add: (tone, ...x) => list.push({ tone, x, t: 0, to: tone }) - 1, box: i => list[i].x, done() {}, set(i, x) { list[i].x = x; }, tint(i, tone, to = tone, t = 0) { Object.assign(list[i], { tone, to, t }); }, send() {} }); return { p, list, group }; };
+  /* the Gate: when its beat is over the answer is as far along its wire as it is late, and only once that was measured it is red, the end of the wire and the next gate alike */
+  const g = make(gate), red = () => g.list.filter(q => q.x && (q.tone === 'warm' || (q.to === 'warm' && q.t > 0.9))).map(q => q.x), run = (n, set) => { const all = []; for (let i = 0; i < n; i++) { g.p.update(i / 30, { dt: 1 / 30, set }); all.push(red()); } return all; };
+  const out = () => g.p.spots.find(s => s.id === 'out').boxes; assert.ok(run(300, {}).every(l => !l.length)); assert.equal(out().length, 1);
+  assert.ok(run(300, late).every(l => !l.length)); const seen = run(300, { ...late, timed: true }).filter(l => l.length === 2); assert.ok(seen.length > 30 && seen.length < 200, `${seen.length}`); const [end, next] = seen[0].sort((a, b) => (b[1] - b[0]) / (b[5] - b[4]) - (a[1] - a[0]) / (a[5] - a[4])), [wire] = out();
+  assert.ok(Math.abs((end[0] - wire[0]) / (wire[1] - wire[0]) - 1 / (1 + late.late / 100)) < 1e-6); assert.ok(next[0] >= wire[1] && next[0] - wire[1] < 1); assert.deepEqual(out()[1], next); run(3, {}); assert.equal(out().length, 1); assert.ok(!red().length);
+  /* the Switch: some are caught in its skin and stay where they are, whether it is on or off; and it opens after its gate pulls */
+  const s = make(switch_), balls = s.group.children.find(c => c.isInstancedMesh), m4 = new THREE.Matrix4(), at = () => Array.from({ length: balls.count }, (_, i) => { balls.getMatrixAt(i, m4); return [m4.elements[0], m4.elements[12], m4.elements[13], m4.elements[14]]; });
+  const lasts = set => { const all = Array.from({ length: 200 }, (_, i) => { s.p.update(i / 30, { dt: 1 / 30, set }); return at(); }); return { still: all[0].filter((q, i) => q[0] > 0.1 && Math.abs(q[1]) < 8 && all.every(l => l[i].every((v, k) => Math.abs(v - q[k]) < 1e-6))).length, crossing: all.filter(l => l.some((q, i) => i < 30 && q[0] > 0.3 && Math.abs(q[1]) < 10)).length }; };
+  const well = lasts({}), worn = lasts(late); assert.equal(well.still, 0); assert.ok(worn.still >= 12); assert.ok(worn.crossing < well.crossing * 0.8, `${worn.crossing} of ${well.crossing}`); assert.equal(lasts({}).still, 0);
 });

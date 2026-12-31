@@ -21,7 +21,7 @@ export default {
     whose: "The nurse's machine", comes: "The night nurse's machine has begun to write strange words.", take: 'Look into it', want: 'the right words',
     has: 'The night nurse can trust her machine again.', thanks: 'For weeks nobody had noticed. She had.',
     met: 'Its work goes to other adders now, and the words are right again.', why: 'But what is wrong inside the old one?', then: 'But what is there to wear out, where nothing moves?', way: 'Somebody was once stuck on that',
-    guess: 'How late the worn adder is, and how often it is wrong then. Google found a few such chips among several thousand machines (Hochschild and others, 2021). The strange word is drawn more often than it comes.',
+    guess: 'How late the worn adder is, and how often it is wrong then. Google found a few such chips among several thousand machines (Hochschild and others, 2021). The strange word is drawn more often than it comes, and a worn switch waits far longer here, with far more caught in it.',
     mind: { says: 'Asked twice: first “too {right}”, then “too {odd}”. Nothing was changed in between.', note: 'two answers' },
     blocks: { says: 'One of them is wrong now and then, and does not say so.', note: 'one fails' },
     gate: { says: 'In one adder they are {later} late, and the next sum starts without them.', note: '{later} late' },
