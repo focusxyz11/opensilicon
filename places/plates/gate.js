@@ -10,6 +10,7 @@
 
 import { mix, smooth } from '../stack/parts.js';
 import { rowAt, WIDE } from '../../engines/width.js';
+import { wornNow } from '../../lab/cases.js';
 
 const LONG = 4, TICK = 0.6;   // s for a beat of a late one, slowed down; when in it the next one begins
 const NEAR = 3.8, FAR_ = 13, RAIL = [18.4, 20.6], DEEP = 21;   // how the plate lies with today's sheets: where a row begins and ends, its rail, and the ground
@@ -75,9 +76,10 @@ export function gate(stage, group, b) {
       const to = set.broad ?? WIDE;
       if (broad !== to) { broad += (to - broad) * (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / 0.2)); if (Math.abs(broad - to) < 0.05) broad = to; lie(); say(); }
       clock += dt * (which ? 0.45 : pace);   // the same gate, made of slower switches
-      if (late !== (set.late ?? 0)) { late = set.late ?? 0; along(comes, 41, 41); along(lacks, 41, 41); b.tint(next, 'wait'); spots[1].boxes = late ? [...answer, b.box(next)] : answer; }
-      spots[1].fill = set.tells?.gate && { slowness: set.tells.gate };
-      if (late) { runs(still, set.timed); b.send(); return; }
+      const is = { ...set, ...wornNow(set) };
+      if (late !== (is.late ?? 0)) { late = is.late ?? 0; along(comes, 41, 41); along(lacks, 41, 41); b.tint(next, 'wait'); spots[1].boxes = late ? [...answer, b.box(next)] : answer; }
+      spots[1].fill = is.tells?.gate && { slowness: is.tells.gate };
+      if (late) { runs(still, is.timed); b.send(); return; }
       const g = OF(clock), want = [g.a, g.c, g.out];
       was = was.map((v, i) => v + (want[i] - v) * (still ? 1 : 1 - Math.exp(-dt / (which ? 0.3 : 0.09))));
       [0, 1].forEach(i => { b.tint(strips[i], 'wait', 'work', was[i]); b.tint(wires[i], 'wait', 'work', was[i]); });

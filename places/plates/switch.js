@@ -7,6 +7,7 @@
 
 import { chance, mix, smooth, createBalls } from '../stack/parts.js';
 import { V_TOP } from '../../engines/clock.js';
+import { wornNow } from '../../lab/cases.js';
 
 const CAUGHT = 16, LATE = 0.24;   // electrons in the skins of a worn one; how much of a turn passes until it opens
 
@@ -45,8 +46,9 @@ export function switch_(stage, group, b) {
       volt = still || Math.abs(to - volt) < 1e-3 ? to : volt + (to - volt) * (1 - Math.exp(-Math.max(real, 0.004) / (hand === null ? 0.16 : 0.05)));
       if (seen !== volt) { seen = volt; b.set(full, wire(foot, high(volt))); b.set(rest, wire(high(volt), foot + tall + 0.02)); }
       turn += dt / ((old ? 4.2 : 2.6) * (1 + 1.3 * (1 - clock)));
-      if (old !== set.worn > 0) wear(set.worn > 0);
-      pull.fill = set.tells?.switch && { slowness: set.tells.switch };
+      const is = { ...set, ...wornNow(set) };
+      if (old !== is.worn > 0) wear(is.worn > 0);
+      pull.fill = is.tells?.switch && { slowness: is.tells.switch };
       const now = turn % 1, soft = still ? 1 : 1 - Math.exp(-dt / 0.1);
       on += ((now < 0.7 ? 1 : 0) - on) * soft; opens += ((now < 0.7 && now > (old ? LATE : 0) ? 1 : 0) - opens) * soft;   // the gate pulls; and electrons come
       gates.forEach(q => b.tint(q, 'wait', 'work', on * (0.3 + 0.7 * push)));

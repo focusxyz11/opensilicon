@@ -4,7 +4,8 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import touch, { PAIRS, readAt } from '../engines/touch.js';
-import { CASES, complaint, drawnAt, handAt, isKnown, pairAt, repairAt, seenAt, wornAt } from '../lab/cases.js';
+import { CASES, complaint, drawnAt, handAt, isKnown, pairAt, repairAt, seenAt, wornAt, wornNow } from '../lab/cases.js';
+import { keepCase } from '../kit/visit.js';
 import { LAYERS, find } from '../lab/atlas.js';
 import { sliderAt } from '../lab/sliders.js';
 import { NEEDS } from '../lab/needs.js';
@@ -191,6 +192,9 @@ test('what is late can be seen at the Gate, and what is worn at the Switch, by t
   assert.ok(seenAt('late', 'gate').says.includes(`${Math.round(late.late)}%`) && seenAt('late', 'switch').says.includes(`${Math.round(late.worn)} mV`)); assert.deepEqual([late.timed, wornAt('late', ['gate']).timed, wornAt('late', ['gate'], ['bits']).timed, wornAt('late', ['gate'], ['worn']).timed], [false, true, true, false], 'once others do its work, nobody waits for it'); assert.deepEqual([Object.keys(late.tells), Object.keys(wornAt('late', ['mind', 'switch']).tells)], [[], ['switch']]);
   for (const id of ['coarse', 'alarm']) assert.deepEqual([wornAt(id).late, wornAt(id).worn], [0, 0]);
   const make = plate => { const list = [], group = new THREE.Group(), p = plate({ THREE }, group, { add: (tone, ...x) => list.push({ tone, x, t: 0, to: tone }) - 1, box: i => list[i].x, done() {}, set(i, x) { list[i].x = x; }, tint(i, tone, to = tone, t = 0) { Object.assign(list[i], { tone, to, t }); }, send() {} }); return { p, list, group }; };
+  /* the plates learn it from the visit, and only while it is that machine that is seen */
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage'), kept = new Map(); Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value: { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) } });
+  try { keepCase({ id: 'late', taken: true, seen: ['gate'], tried: [] }); assert.deepEqual(wornNow({ idle: false }), wornAt('late', ['gate'])); assert.deepEqual(wornNow({}), {}); keepCase(null); assert.deepEqual(wornNow({ idle: false }), {}); } finally { if (had) Object.defineProperty(globalThis, 'sessionStorage', had); else delete globalThis.sessionStorage; }
   /* the Gate: when its beat is over the answer is as far along its wire as it is late, and only once that was measured it is red, the end of the wire and the next gate alike */
   const g = make(gate), red = () => g.list.filter(q => q.x && (q.tone === 'warm' || (q.to === 'warm' && q.t > 0.9))).map(q => q.x), run = (n, set) => { const all = []; for (let i = 0; i < n; i++) { g.p.update(i / 30, { dt: 1 / 30, set }); all.push(red()); } return all; };
   const out = () => g.p.spots.find(s => s.id === 'out').boxes; assert.ok(run(300, {}).every(l => !l.length)); assert.equal(out().length, 1);
