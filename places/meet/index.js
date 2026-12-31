@@ -62,7 +62,7 @@ export function createMeet(stage, kit) {
   /* state: places/own.js */
   function update({ zoom, level, made, style, dt, still, held, room, unit, set, small: narrow, size, wider = 1 }) {
     const by = made === MADE && Math.abs(zoom - HERE) < 0.004 ? smooth(1.25, 1.9, level) : 0;
-    by_ = by; level_ = level; small = narrow; if (R !== (small ? 0.23 : 0.15)) { R = small ? 0.23 : 0.15; came = null; }
+    by_ = by; level_ = level; small = narrow; if (R !== (small ? 0.19 : 0.15)) { R = small ? 0.19 : 0.15; came = null; }
     group.visible = by > 0;
     if (!by) { fresh = true; return null; }
     const want = MEETS.includes(set.meet) ? set.meet : MOST;
@@ -153,24 +153,24 @@ export function createMeet(stage, kit) {
   const mine = () => { if (!idea()) return Math.min(1, n - 1); let far = n - 1; for (let i = n - 1; i >= 0; i--) { const q = b.box(pieces[i]); if (q && !out.has(i) && NUMBERS[i] > 3) { far = i; if (q[1] < -1.4 * K) break; } } return far; };
   const things = () => {
     const g = grid(), all = { piece: [pieceBox(mine())].filter(Boolean), reads: [lies([...spread(), 0.02, 0.3, BEADS - R, BEADS + (1 + 2 * Math.max(...heap.map(q => q.row))) * R])], scale: [lies([Math.max(LEFT, X(0)), Math.min(HALF, X(n * LARGEST)), 0.02, 0.06, ...MARKS])], meant: [lies([-0.05, 0.05, 0.02, 0.2, FILL[0] - 0.1, DOOR[1] - 0.1])] };
-    return idea() ? all : { ...all, wire: [lies([LEFT + 0.1, g.x(g.cols - 1) + 0.1, 0.02, 0.2, TRUNK - 0.14, TRUNK + 0.14]), lies([LEFT + 0.1, LEFT + 0.34, 0.02, 0.2, TRUNK, FILL[1]])], price: [lies([LEFT, LEFT + Math.max(1, judge().takes) * 5.2, 0, 0.14, COST[0] - 0.2, COST[1] + 0.2])] };
+    return idea() ? all : { ...all, wire: [lies([LEFT + 0.1, g.x(g.cols - 1) + 0.1, 0.02, 0.2, TRUNK - 0.14, TRUNK + 0.14]), lies([LEFT + 0.1, LEFT + 0.34, 0.02, 0.2, TRUNK, FILL[1]])], one: [lies([0, USUAL / half * HALF, 0.02, 0.14, ONE[0] - 0.05, ONE[1] + 0.05])], price: [lies([LEFT, LEFT + judge().takes * 5.2, 0, 0.14, COST[0] - 0.16, COST[0] + 0.16])], adder: [lies([LEFT, LEFT + 5.2, 0, 0.14, COST[1] - 0.16, COST[1] + 0.16])] };
   };
   const spread = () => { const xs = heap.map(q => q.x); return [Math.max(LEFT, Math.min(...xs) - R), Math.min(HALF, Math.max(...xs) + R)]; };
   const take = i => ({ says: () => say(out.has(i) ? 'back' : 'take'), do: () => flip(i) });
-  const spots = () => Object.entries(things()).map(([id, boxes]) => ({ id, name: id, boxes, at: middle(boxes), fill: { ...fillOf(), k: String(NUMBERS[mine()]) }, act: id === 'piece' ? take(mine()) : null }));
+  const spots = () => Object.entries(things()).map(([id, boxes]) => ({ id, name: id, boxes, at: middle(boxes.slice(0, 1)), fill: { ...fillOf(), k: String(NUMBERS[mine()]) }, act: id === 'piece' ? take(mine()) : null }));
   function pick(o, d, v) {
     if (by_ < 1) return null;
     const give = (id, boxes, act = null, more = {}) => ({ ...part('blocks', id, { ...v, ...fillOf(), k: String(NUMBERS[mine()]), ...more }, 'analog'), boxes, proud: 0.02 * K, act });
     const all = things(), hit = first(o, d, list(n, pieceBox)); if (hit) return give('piece', [pieceBox(hit.i)], { do: () => flip(hit.i) }, { k: String(NUMBERS[hit.i]) });
-    for (const id of ['meant', 'reads', 'scale', 'wire', 'price']) if (all[id] && first(o, d, all[id])) return give(id, all[id]);
+    for (const id of ['one', 'meant', 'reads', 'scale', 'wire', 'price', 'adder']) if (all[id] && first(o, d, all[id])) return give(id, all[id]);
     return null;
   }
   function labels() {
     if (by_ < 1 || (level_ > 2.02 && level_ < 2.98)) return [];
-    const names = labelsOf('blocks', 'analog'), l = (id, x, z, more) => ({ id, text: names[id], at: [x * K, UP + 0.2 * K, z * stretch * K], w: 1, ...more }), i = mine(), p = pieceBox(i), far = Math.max(1, judge().takes) * 5.2, back = out.size ? [l('back', HALF - 1.3, idea() ? CHAIN[0] - 0.4 : BACK + 0.4, { text: say('backAll'), is: 'does', do: () => { out.clear(); changed(); }, on: true })] : [];
+    const names = labelsOf('blocks', 'analog'), l = (id, x, z, more) => ({ id, text: names[id], at: [x * K, UP + 0.2 * K, z * stretch * K], w: 1, ...more }), i = mine(), p = pieceBox(i), back = out.size ? [l('back', HALF - 1.3, idea() ? CHAIN[0] - 0.4 : BACK + 0.4, { text: say('backAll'), is: 'does', do: () => { out.clear(); changed(); }, on: true })] : [];
     const own = [...(p ? [{ id: 'piece', text: names.piece, at: [(p[0] + p[1]) / 2, p[3], (p[4] + p[5]) / 2], w: 1 }] : []), l('meant', 0, idea() ? CHAIN[0] - 0.3 : DOOR[0] - 0.3), ...back];
     if (idea()) return [...own, l('reads', spread()[1] + 0.3, BEADS + 0.5, { beside: true, on: true })];
-    return [...own, ...(small ? [] : [l('wire', 4.6, TRUNK), l('one', USUAL / half * HALF + 0.1, (ONE[0] + ONE[1]) / 2, { beside: true, on: true }), l('reads', spread()[1] + 0.3, BEADS + 0.6, { beside: true, on: true })]), ...(small ? [l('here', LEFT + far + 0.15, (COST[0] + COST[1]) / 2, { beside: true, on: true, id: 'price', text: names.costs })] : [l('here', LEFT + judge().takes * 5.2 + 0.15, COST[0] - 0.05, { beside: true, on: true, id: 'price' }), l('adder', LEFT + 5.35, COST[1] + 0.05, { beside: true, on: true })])];
+    return [...own, ...(small ? [] : [l('wire', 4.6, TRUNK), l('one', USUAL / half * HALF + 0.1, (ONE[0] + ONE[1]) / 2, { beside: true, on: true }), l('reads', spread()[1] + 0.3, BEADS + 0.6, { beside: true, on: true })]), ...(small ? [l('price', LEFT + 5.35, COST[1] + 0.1, { beside: true, on: true, text: names.costs })] : [l('price', LEFT + judge().takes * 5.2 + 0.15, COST[0] - 0.05, { beside: true, on: true }), l('adder', LEFT + 5.35, COST[1] + 0.05, { beside: true, on: true })])];
   }
   const place = { group, update, holds, pick, labels, bars: () => [], telling, spots, values: fillOf,
     /* for the look check and the tests */

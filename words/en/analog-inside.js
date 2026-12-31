@@ -22,7 +22,7 @@ export default {
     body: [
       'Take [[the numbers|piece]] off their wire and lay them end to end. Where the last one ends is the sum. That is all the wire does.',
       'But each is a little longer or shorter every time, and pushes all that come after it. So the end is never twice in the same place, and [[the beads|reads]] fall beside [[the line|meant]].',
-      'With few pieces they fall within the length of one. With {meets} they are off by {meetsOff}. You can take a piece out then, and the beads fall where they fell before.',
+      'With few pieces they fall within the length of one. With {meets} they are off by {meetsOff}. Where that is far more than one, you can take a piece out, and the beads fall where they fell before.',
       '[[The marks|scale]] below belong to the door. There are always {meetsSteps} of them, from nothing to the largest sum. The longer the row can get, the further apart they stand.'
     ],
     turn: 'Find out with how many numbers on the wire you can still see that one is missing.',
@@ -30,22 +30,26 @@ export default {
     keeps: 'How long each piece is, how much it trembles, and so where every bead falls.',
     guess: 'That no number takes away, so that the row only ever goes forward. That the marks reach to the largest sum there could be. And how much each piece trembles: carried over from another kind of memory, a month after it was written.'
   },
-  labels: { piece: 'a number', wire: 'here they meet', reads: 'what was read', meant: 'the right sum', one: 'one number', here: 'what one number costs', adder: 'and with an adder', costs: 'what one costs' },
+  labels: { piece: 'a number', wire: 'here they meet', reads: 'what was read', meant: 'the right sum', one: 'one number', price: 'what one number costs', adder: 'and with an adder', costs: 'what one costs' },
   parts: {
     piece: { name: 'a number of the mind: {k}', line: 'Click it, and it is missing from the sum.' },
     wire: { name: 'the wire', line: 'All {meets} currents run together in it.' },
     reads: { name: 'the same sum, read again and again', line: 'Off by {meetsOff}.' },
     meant: { name: 'the right sum', line: '{meetsMeant}. Every bead should lie here.' },
     scale: { name: 'the door’s marks', line: '{meetsSteps} of them, however many numbers meet.' },
+    one: { name: 'one number, on this scale', line: 'So much of the sum is a number of usual size.' },
+    adder: { name: 'an adder of today', line: 'What it takes for one number.' },
     price: { name: 'what one number costs', line: 'Here {meetsTakes} of what it costs with an adder of today.' }
   },
   stories: {
-    piece: { is: 'One number the mind has learned. The longer it is, the more current it lets through.', now: 'This one is a {k}, one of {meets}, and never lets through quite the same.', without: 'Its share would be missing. With few on the wire [[the beads|reads]] show it.', try: 'Take it out, with 4 on the wire and with 512.', guess: 'How much it trembles: carried over from another kind of memory.' },
+    piece: { is: 'One number the mind has learned. The longer it is, the more current it lets through.', now: 'This is one of {meets}, and it never lets through quite the same.', without: 'Its share would be missing. With few on the wire [[the beads|reads]] show it.', try: 'Take it out, with 4 on the wire and with 512.', guess: 'How much it trembles: carried over from another kind of memory.' },
     wire: { is: 'One piece of metal with many branches. What flows in anywhere comes out at its end.', now: '{meets} currents meet in it, one from each [[number|piece]], and nobody adds them.', without: 'There would be many small currents, and no sum.', guess: 'How it branches. A real one is straight and very long.' },
-    reads: { is: 'The last sixteen readings of the same sum. A bead lies on the mark that the door took it for.', now: 'They are off by {meetsOff}.', without: 'You would have one reading, and would believe it.', try: 'Let fewer meet, and more. When is a reading off by more than one number?' },
+    reads: { is: 'The last sixteen readings of the same sum. A bead lies on the mark that the door took it for.', now: 'They are off by {meetsOff} from [[the line|meant]].', without: 'You would have one reading, and would believe it.', try: 'Let fewer meet, and more. When is a reading off by more than one number?' },
     meant: { is: 'The sum as an adder would make it: {meetsMeant}, every time.', now: 'It stands here for you. In the machine nobody knows where it is.', without: '[[The beads|reads]] would look just as good.', guess: 'That it is known at all. Only a machine that adds with gates could tell.' },
-    scale: { is: 'What the door can say. Between two marks there is nothing for it, so it takes the nearer one.', now: 'From one mark to the next is {meetsStep}.', without: 'The sum would stay a current, and no chip could use it.', try: 'Let more meet, and the same marks have to reach further.', guess: 'That they reach to the largest sum there could be. A real door is set to reach less far, and is finer.' },
-    price: { is: 'The energy to use one number once. The blue bar is this wire with its door, the grey one an adder of today.', now: 'Here it is {meetsTakes} of the adder’s, and {meetsDoor} of that goes to the door.', without: 'Nobody would see why so many have to meet.', try: 'Let only 4 meet.', guess: 'That what was measured on one chip and worked out for another can be added up.' }
+    scale: { is: 'What the door can say. [[A bead|reads]] never lies between two marks.', now: 'From one mark to the next is {meetsStep}.', without: 'The sum would stay a current, and no chip could use it.', try: 'Let more meet, and the same marks have to reach further.', guess: 'That they reach to the largest sum there could be. A real door is set to reach less far, and is finer.' },
+    one: { is: 'A measure, to hold beside [[the beads|reads]]: as long as one number of usual size.', now: 'The beads are off by {meetsOff}.', without: 'You would see that the beads are scattered, and not whether it is much.' },
+    adder: { is: 'The energy an adder of today takes to multiply and add one number, once that lies beside it.', now: 'It is the same however many there are, and nothing trembles.', without: 'You could not tell whether [[the wire|wire]] is cheap.' },
+    price: { is: 'The energy to use one number once. The blue bar is [[this wire|wire]] with its door, the grey one an adder of today.', now: 'Here it is {meetsTakes} of the adder’s, and {meetsDoor} of that goes to the door.', without: 'Nobody would see why so many have to meet.', try: 'Let only 4 meet.', guess: 'That what was measured on one chip and worked out for another can be added up.' }
   },
   /* what the picture says just now, and what a hand can do */
   meets: {
