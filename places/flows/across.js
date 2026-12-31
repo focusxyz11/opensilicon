@@ -38,7 +38,7 @@ export const fronts = (gone, many) => Array.from({ length: Math.min(many, STAGES
 
 /* on a phone, where there is room over and under it, it is drawn deeper, and so nearer to what it is; over it stands what can be asked for */
 export function view([x0, top, x1, y1], unit, small = false) {
-  const y0 = top + (small ? 34 : 0), room = Math.max(60, x1 - x0), high = Math.max(20, (y1 - y0) * 0.95), long = (FRONT - BACK) / (2 * SEEN), deep = small ? Math.max(1, Math.min(1.45, high / room / long / 0.9)) : 1, ratio = long * deep, flat = Math.max(0.55, Math.min(0.9, high / Math.min(room, 840) / ratio)), wide = Math.min(room, high / flat / ratio);
+  const y0 = top + (small && y1 - top > 240 ? 34 : 0), room = Math.max(60, x1 - x0), high = Math.max(20, (y1 - y0) * 0.95), long = (FRONT - BACK) / (2 * SEEN), deep = small ? Math.max(1, Math.min(1.45, high / room / long / 0.9)) : 1, ratio = long * deep, flat = Math.max(0.55, Math.min(0.9, high / Math.min(room, 840) / ratio)), wide = Math.min(room, high / flat / ratio);
   return { span: 2 * SEEN * 1.12 * N * unit / wide, center: [0, UP + 0.5 * N, (BACK + FRONT) / 2 * deep * N], tilt: Math.asin(flat), turn: 0, wide, deep, at: [(x0 + x1) / 2, (y0 + y1) / 2] };
 }
 
