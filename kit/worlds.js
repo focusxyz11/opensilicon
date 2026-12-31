@@ -22,7 +22,7 @@ const SCENES = ['hand', 'chip', 'ai', 'beyond'], APART = 52;
 export function createWorlds({ still, onPlace, onAsk, onStuck, tries }) {
   const root = el('div', 'worlds'), head = el('header', 'worlds-head'), text = el('article', 'worlds-text'), fig = el('figure', 'worlds-fig'), field = el('div', 'worlds-field'), canvas = el('canvas'), name = el('figcaption'), known = el('p', 'worlds-known'), hand = el('label', 'worlds-hand'), does = el('span'), pull = el('input'), says = el('p', 'worlds-says');
   Object.assign(pull, { type: 'range', min: 0, max: 1000 }); hand.append(does, pull); field.append(canvas); fig.append(field, name, known, hand, says, tries.root); root.append(head, fig, text);
-  let last = 0, id = null, cards = null, studio = null, u = 0, want = 0, t = 0, mid = 0, wakes = 0, touched = false, scene = 'hand', stood = '', wide = 0, sides = [], kept = {};
+  let last = 0, id = null, cards = null, studio = null, u = 0, want = 0, t = 0, mid = 0, wakes = 0, touched = false, scene = 'hand', stood = '', wide = 0, sides = [];
   const wake = (s = 1.4) => { wakes = Math.max(wakes, s); };
   pull.addEventListener('input', () => { touched = true; want = pull.value / 1000; wake(); });
   hand.after(known);   // what it did stands under the hand, so that a second line of it never moves what is held
@@ -53,6 +53,7 @@ export function createWorlds({ still, onPlace, onAsk, onStuck, tries }) {
   }
   const fillOf = u => SCENES.map(k => Object.fromEntries(Object.entries(cards[id].sides.works[k](u)).map(([a, x]) => [a, whole(x)])));
   /* every picture is where the hand left it, and one that no hand has moved yet stands as it was drawn to be met: never at the end of a pull that was meant for another */
+  let kept = {};
   function keep(at) { const own = k => k === 'sides' || k === 'try'; kept[scene] = touched ? want : null; touched = kept[at] != null; want = kept[at] ?? (at === 'sides' ? cards[id].sides : cards[id]).look.show; if (own(at) || own(scene)) u = want; pull.value = Math.round(want * 1000); }
   /* what is told of the scene in view: its name, whether it is worked out, and by how much */
   function tell() {
