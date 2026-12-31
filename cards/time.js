@@ -57,15 +57,15 @@ export default {
   beyond: h => {
     const g = h.group(), W = k => word(`cards.time.${k}`), LONG = 21, FAR = 10, arrow = (y, col, o) => { const a = h.group(g), rod = slab(h, a, 0, 0, 0, 1, 2.4, 1.6, col, o), tip = h.mesh(new h.T.ConeGeometry(2.7, 3, 28).rotateZ(-Math.PI / 2), h.mat(col, o), a); a.position.set(0, y, 0); return x => { const l = Math.abs(x) * LONG, d = Math.sign(x) || 1, k = clamp(l / 3.4); a.visible = l > 0.05; tip.scale.setScalar(Math.max(0.01, k)); tip.rotation.y = d < 0 ? Math.PI : 0; rod.scale.x = Math.max(0.01, l - 2.6 * k); rod.position.x = d * (l - 2.6 * k) / 2; tip.position.x = d * (l - 1.5 * k); }; };
     g.position.y = 2; slab(h, g, 0, 17.5, 0, 1.2, 34, 1.2, PALER); slab(h, g, 0, 0.5, 2, 42, 1, 7, PALER); slab(h, g, 0, 1.1, 2, 1.2, 0.5, 7, WHITE); const miss = slab(h, g, 0, 1.1, 2, 1, 0.4, 2.6, HOT);
-    const names = [['quick', 33.6], ['slow', 25.4], ['right', 17.2], ['left', 17.2], ['rest', 17.2]].map(([k, y]) => [sign(h, g, W(k), [0, 0, 0], 2.7), y]);
+    const names = [['quick', 33.6], ['slow', 25.4], ['right', 17.2], ['left', 17.2], ['rest', 17.2], ['again', 17.2]].map(([k, y]) => [sign(h, g, W(k), [0, 0, 0], 2.7), y]);
     const quick = arrow(32, AMBER), slow = arrow(23.8, BLUE), push = arrow(15.6, HOT), hand = h.group(g), skin = h.mat('#dfe9ee', { rough: 0.6 }), cap = (x, y, r, l, lean) => { const m = h.mesh(new h.T.CapsuleGeometry(r, l, 6, 18), skin, hand); m.position.set(x, y, 0); m.rotation.z = lean; }; let was = null;
     cap(0, 2.6, 1.6, 2.4, 0); const palm = h.mesh(new h.T.SphereGeometry(1, 28, 20), skin, hand); palm.position.set(0, 5.6, 0); palm.scale.set(3, 3, 1.5); [-2.1, -0.7, 0.7, 2.1].forEach((x, i) => cap(x * 1.08, 9.2 + [0, 0.7, 0.8, 0.2][i], 0.68, 3.2, -x * 0.05)); cap(3.4, 6.6, 0.75, 2.6, -0.75);
     return (u, t, dt) => {
       const v = remembered(u), to = [v.push, v.quick, v.slow]; was = was && dt ? was.map((x, i) => x + (to[i] - x) * (1 - Math.exp(-dt / 0.12))) : to; const [p, q, s] = was;
       push(p); quick(-q); slow(-s); hand.position.set(FAR * (p - q - s), 1, 2);
-      const x = hand.position.x; miss.scale.x = Math.max(0.01, Math.abs(x)); miss.position.x = x / 2;
+      const x = hand.position.x, idle = v.push ? 0 : clamp(1 - Math.abs(p) * 5), again = ss(0.12, 0.16, q + s); miss.scale.x = Math.max(0.01, Math.abs(x)); miss.position.x = x / 2;
       /* each name stands on the side that its arrow leaves free, and a memory that holds nothing is pale */
-      names.forEach(([n, y], i) => hang(n, [[-q > 0, -s > 0, true, false, false][i] ? -8.5 : i === 3 ? 10 : 8.5, y - 1.4, 1], i < 2 ? mix(0.35, 1, clamp(Math.abs(i ? s : q) * 12)) : [clamp(p * 3 - 1), clamp(-p * 3 - 1), v.push ? 0 : clamp(1 - Math.abs(p) * 5)][i - 2]));
+      names.forEach(([n, y], i) => hang(n, [[-q > 0, -s > 0, true, false, false, false][i] ? -8.5 : i === 3 ? 10 : 8.5, y - 1.4, 1], i < 2 ? mix(0.35, 1, clamp(Math.abs(i ? s : q) * 12)) : [clamp(p * 3 - 1), clamp(-p * 3 - 1), idle * (1 - again), idle * again][i - 2]));
     };
   }
 };

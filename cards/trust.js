@@ -12,7 +12,7 @@ const day = (bits, machines) => { const { cases, day: share } = runEngine(exhaus
 const HAND = [...Array(STEPS + 1)].map((_, k) => day(FROM + k, Math.round(MACHINES ** (k / STEPS)))), chip = u => day(WIDE, Math.round(mix(FEW, MACHINES, u))), FIRST = chip(0);
 
 /* where the hand adds one more checker */
-const MORE = [0, 0.015, 0.34, 0.67];
+const MORE = [0, 0.015, 0.45, 0.88];
 
 export default {
   works: { hand: u => { const now = HAND[step(u)]; return { tries: now.tried / HAND[0].tried, all: (now.tried + now.dark) / (HAND[0].tried + HAND[0].dark) }; }, chip: u => ({ tries: chip(u).tried / FIRST.tried }) },
@@ -43,7 +43,7 @@ export default {
         arms.rod(i * 2 - 2, foot, bend, 0.75 * v); arms.rod(i * 2 - 1, bend, eye, 0.75 * v); knee.put(i - 1, bend, Array(3).fill(1.5 * v), null, '#8b93a3'); hood.aim(i - 1, eye, look, v, h.blend(dim, '#eadfc6', seen)); lens.aim(i - 1, eye, look, v, warm); ray.aim(i - 1, eye, look, Math.max(0.001, beam), warm);
       }
       b.done(c); tick.done(c); pool.done(c); arms.done(c * 2 - 2); for (const m of [knee, hood, lens, ray]) m.done(c - 1);
-      const on = Math.max(1, now); hang(ask, [mix(x(Math.floor(on)), x(Math.ceil(on)), ss(0.1, 0.9, on % 1)) - 0.8, 23, 0]);
+      const on = Math.max(1, now); hang(ask, [mix(x(Math.floor(on)), x(Math.ceil(on)), ss(0.1, 0.9, on % 1)) - 1.8, 23, 0]);
     };
   },
   /* an airliner whose skin is cut open along the side that is seen: inside, part lies by part. From the nose on they are lit, one after another, and even at the end of the hand most of them are dark */

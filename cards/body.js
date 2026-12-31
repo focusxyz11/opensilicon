@@ -44,7 +44,7 @@ export default {
         for (let i = 0; i < DEAR; i++) far.put(b, [across * SPAN + (i % SIDE - mid) * D, high * SIDE * D + (Math.floor(i / SIDE ** 2) + 0.5) * D + 5 * (1 - e), (Math.floor(i / SIDE) % SIDE - mid) * D], [w, w, w], null, warm[b++]);
         top = Math.max(top, (high + e) * SIDE * D);
       }
-      const there = up.findLastIndex(v => v > 0) + 1; tiles.done(there); near.done(there); far.done(b); hang(says[0], [-3.6, top + 5.4, -8]); hang(says[1], [at, 12.4, 0]);
+      const there = up.findLastIndex(v => v > 0) + 1; tiles.done(there); near.done(there); far.done(b); hang(says[0], [-3.6, top + 7.2, -8]); hang(says[1], [at, 12.4, 0]);
     };
   },
   /* a finger and a thumb hold each end, and draw it tight */
