@@ -10,8 +10,8 @@ import { TAU, clamp, mix, ss, S, C, PALE, WHITE, AMBER, BLUE, HOT, CU, GLOW, sla
 const ARC = 36, PALER = '#5a678f', STEPS = 20, SLOWEST = 0.04, FASTEST = 1.2, pace = u => mix(SLOWEST, FASTEST, u * u);   // steps in a second of the picture; turns in a hundred steps
 const learned = u => runEngine(turning, { pace: pace(u) }).values, FIRST = learned(0).behind;
 export const TICKS = figure('shared-memory-measured', 'near').value, ticks = u => Math.round(TICKS * clamp(u));   // a number from the near half of the memory that all cores share, in the time of a sum each
-/* pushed one way for not quite half of the hand's way, then the other, then no more. At first most happens, so there the hand goes slowly */
-const TURNS = 0.45, STOPS = 0.72, triesAt = u => (u < TURNS ? ONE * (u / TURNS) ** 2 : u < STOPS ? ONE + OTHER * (u - TURNS) / (STOPS - TURNS) : ONE + OTHER + HIDDEN * (u - STOPS) / (1 - STOPS)), remembered = u => runEngine(twice, { tries: triesAt(clamp(u)) }).values;
+/* pushed one way, then the other, then no more. At first most happens, and so it does once it is let go: there the hand goes slowly */
+const TURNS = 0.4, STOPS = 0.58, triesAt = u => (u < TURNS ? ONE * (u / TURNS) ** 2 : u < STOPS ? ONE + OTHER * (u - TURNS) / (STOPS - TURNS) : ONE + OTHER + HIDDEN * ((u - STOPS) / (1 - STOPS)) ** 2.4), remembered = u => runEngine(twice, { tries: triesAt(clamp(u)) }).values;
 const works = {
   hand: u => ({ pace: pace(u) / SLOWEST, behind: learned(u).behind / FIRST }),
   chip: u => ({ ticks: Math.max(1, ticks(u)) }),
@@ -53,19 +53,20 @@ export default {
     };
   },
   ai: h => { const g = h.group(), post = slab(h, g, 0, 9, 0, 1.6, 18, 1.6, PALE), sign = h.group(g), sun = orb(h, g, 0, 0, 0, 4.2, AMBER, { glow: GLOW, rough: 0.5 }), n = 26, tr = balls(h, g, n), A = 2.6, at = v => { const a = A - v * 2.3; return [C(a) * 17, 16 + S(a) * 13, -3]; }; slab(h, sign, 6, 0, 0, 13, 4.2, 1, WHITE); const tip = h.mesh(new h.T.ConeGeometry(3.6, 5, 4).rotateZ(-Math.PI / 2), h.mat(WHITE), sign); tip.position.x = 15; sign.position.set(0, 16, 0); sign.rotation.z = A; return u => { const p = at(u); sun.position.set(...p); const k = Math.round(u * n); for (let i = 0; i < k; i++) tr.put(i, at(i / n), [0.9, 0.9, 0.9], null, AMBER); tr.done(k); }; },
-  /* the raised hand is to stay over its mark, and the machine pushes it aside. The two arrows over it are what it has learned to push back, by a quick memory and by a slow one, as long as the engine says */
+  /* the raised hand is to stay over its mark, and the machine pushes it aside. The two arrows over it are what it has learned to push back, by a quick memory and by a slow one, as long as the engine says.
+     Once it is let go one comes closer: the hand and its mark are nearly twice as large, and both arrows lie on one line over it, for now they pull against each other, until the quick one is gone */
   beyond: h => {
-    const g = h.group(), W = k => word(`cards.time.${k}`), LONG = 21, FAR = 10, arrow = (y, col, o) => { const a = h.group(g), rod = slab(h, a, 0, 0, 0, 1, 2.4, 1.6, col, o), tip = h.mesh(new h.T.ConeGeometry(2.7, 3, 28).rotateZ(-Math.PI / 2), h.mat(col, o), a); a.position.set(0, y, 0); return x => { const l = Math.abs(x) * LONG, d = Math.sign(x) || 1, k = clamp(l / 3.4); a.visible = l > 0.05; tip.scale.setScalar(Math.max(0.01, k)); tip.rotation.y = d < 0 ? Math.PI : 0; rod.scale.x = Math.max(0.01, l - 2.6 * k); rod.position.x = d * (l - 2.6 * k) / 2; tip.position.x = d * (l - 1.5 * k); }; };
-    g.position.y = 2; slab(h, g, 0, 17.5, 0, 1.2, 34, 1.2, PALER); slab(h, g, 0, 0.5, 2, 42, 1, 7, PALER); slab(h, g, 0, 1.1, 2, 1.2, 0.5, 7, WHITE); const miss = slab(h, g, 0, 1.1, 2, 1, 0.4, 2.6, HOT);
+    const g = h.group(), near = h.group(g), W = k => word(`cards.time.${k}`), LONG = 21, FAR = 10, CLOSE = 1.8, HIGH = 28.8, arrow = (col, o) => { const a = h.group(g), rod = slab(h, a, 0, 0, 0, 1, 2.4, 1.6, col, o), tip = h.mesh(new h.T.ConeGeometry(2.7, 3, 28).rotateZ(-Math.PI / 2), h.mat(col, o), a); return (x, y, big = 1) => { const l = Math.abs(x) * LONG * big, d = Math.sign(x) || 1, k = clamp(l / 3.4); a.position.set(0, y, 0); a.visible = l > 0.05; tip.scale.setScalar(Math.max(0.01, k)); tip.rotation.y = d < 0 ? Math.PI : 0; rod.scale.x = Math.max(0.01, l - 2.6 * k); rod.position.x = d * (l - 2.6 * k) / 2; tip.position.x = d * (l - 1.5 * k); }; };
+    g.position.y = 2; const pole = slab(h, g, 0, 17.5, 0, 1.2, 34, 1.2, PALER), board = slab(h, near, 0, 0.5, 2, 42, 1, 7, PALER); slab(h, near, 0, 1.1, 2, 1.2, 0.5, 7, WHITE); const miss = slab(h, near, 0, 1.1, 2, 1, 0.4, 4.8, HOT);
     const names = [['quick', 33.6], ['slow', 25.4], ['right', 17.2], ['left', 17.2], ['rest', 17.2], ['again', 17.2]].map(([k, y]) => [sign(h, g, W(k), [0, 0, 0], 2.7), y]);
-    const quick = arrow(32, AMBER), slow = arrow(23.8, BLUE), push = arrow(15.6, HOT), hand = h.group(g), skin = h.mat('#dfe9ee', { rough: 0.6 }), cap = (x, y, r, l, lean) => { const m = h.mesh(new h.T.CapsuleGeometry(r, l, 6, 18), skin, hand); m.position.set(x, y, 0); m.rotation.z = lean; }; let was = null;
+    const quick = arrow(AMBER), slow = arrow(BLUE), push = arrow(HOT), hand = h.group(near), skin = h.mat('#dfe9ee', { rough: 0.6 }), cap = (x, y, r, l, lean) => { const m = h.mesh(new h.T.CapsuleGeometry(r, l, 6, 18), skin, hand); m.position.set(x, y, 0); m.rotation.z = lean; }; let was = null;
     cap(0, 2.6, 1.6, 2.4, 0); const palm = h.mesh(new h.T.SphereGeometry(1, 28, 20), skin, hand); palm.position.set(0, 5.6, 0); palm.scale.set(3, 3, 1.5); [-2.1, -0.7, 0.7, 2.1].forEach((x, i) => cap(x * 1.08, 9.2 + [0, 0.7, 0.8, 0.2][i], 0.68, 3.2, -x * 0.05)); cap(3.4, 6.6, 0.75, 2.6, -0.75);
     return (u, t, dt) => {
-      const v = remembered(u), to = [v.push, v.quick, v.slow]; was = was && dt ? was.map((x, i) => x + (to[i] - x) * (1 - Math.exp(-dt / 0.12))) : to; const [p, q, s] = was;
-      push(p); quick(-q); slow(-s); hand.position.set(FAR * (p - q - s), 1, 2);
-      const x = hand.position.x, idle = v.push ? 0 : clamp(1 - Math.abs(p) * 5), again = ss(0.12, 0.16, q + s); miss.scale.x = Math.max(0.01, Math.abs(x)); miss.position.x = x / 2;
-      /* each name stands on the side that its arrow leaves free, and a memory that holds nothing is pale */
-      names.forEach(([n, y], i) => hang(n, [[-q > 0, -s > 0, true, false, false, false][i] ? -8.5 : i === 3 ? 10 : 8.5, y - 1.4, 1], i < 2 ? mix(0.35, 1, clamp(Math.abs(i ? s : q) * 12)) : [clamp(p * 3 - 1), clamp(-p * 3 - 1), idle * (1 - again), idle * again][i - 2]));
+      const v = remembered(u), to = [v.push, v.quick, v.slow, ss(STOPS, STOPS + 0.13, u)]; was = was && dt ? was.map((x, i) => x + (to[i] - x) * (1 - Math.exp(-dt / 0.12))) : to; const [p, q, s, c] = was, big = mix(1, CLOSE, c), top = mix(34.5, HIGH + 1.2, c);
+      push(p, 15.6); quick(-q, mix(32, HIGH, c), big); slow(-s, mix(23.8, HIGH, c), big); pole.position.y = top / 2; pole.scale.y = top; near.scale.setScalar(big); board.scale.x = 42 / big; hand.position.set(FAR * (p - q - s), 1, 2);
+      const x = hand.position.x, idle = v.push ? 0 : clamp(1 - Math.abs(p) * 5), rests = ss(0.06, 0.1, q + s), again = ss(0.11, 0.15, q + s), there = clamp(2 * c - 1), here = clamp(1 - 2 * c), held = i => clamp(Math.abs(i ? s : q) * 12); miss.scale.x = Math.max(0.01, Math.abs(x)); miss.position.x = x / 2;
+      /* each name stands on the side that its arrow leaves free, and from close over its own arrow; a memory that holds nothing is pale, and from close it is gone */
+      names.forEach(([n, y], i) => (i > 1 ? hang(n, [i === 2 ? -8.5 : i === 3 ? 10 : i === 4 ? 16.5 : i > 3 ? 15 : 8.5, i > 3 ? 16 : y - 1.4, 1], [clamp(p * 3 - 1), clamp(-p * 3 - 1), idle * (1 - rests), idle * again][i - 2]) : c < 0.5 ? hang(n, [(i ? -s : -q) > 0 ? -8.5 : 8.5, y - 1.4, 1], mix(0.35, 1, held(i)) * here) : hang(n, [i ? -9.5 : 9.5, HIGH + 6.3, 1], held(i) * there)));
     };
   }
 };
