@@ -15,7 +15,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), FINE = 144, AWAY = 34;  
 const rubbed = new Uint8Array(FINE * FINE);
 let of = '', none = true, pull = null, grab = null, pressed = null, hover = null;   // pull, grab: how it lay when the hand took it; hover: where on the row it is, before it presses
 
-const H = hands('trust', { bits: 26, machines: 1, cuts: [], x: 0.14, y: 0.14, known: false, found: 0, sent: [], home: null, last: null, moved: null, times: 0, nth: {} }, (u, v, s) => { s.sent = []; s.home = s.last = null; s.bits = Math.round(LEAST + (MOST - LEAST) * u); s.machines = 1; s.cuts = Array.from({ length: Math.round(CUTS * v) }, (_, k, n = Math.round(CUTS * v) + 1) => Math.round(s.bits * (k + 1) / n)); });
+const H = hands('trust', { bits: 26, machines: 1, cuts: [], x: 0.14, y: 0.14, known: false, found: 0, sent: [], home: null, last: null, moved: null, times: 0, nth: {} }, (u, v, s) => { s.sent = []; s.home = s.last = null; s.bits = Math.round(LEAST + (MOST - LEAST) * u); s.machines = 1; s.cuts = Array.from({ length: Math.round(CUTS * v) }, (_, k, n = Math.round(CUTS * v) + 1) => Math.round(s.bits * (k + 1) / n)); if (v >= 1) { s.home = hidesIn(s.turn, s.cuts, s.bits); s.sent = [...s.cuts]; } });   // the dial: across, how wide; up, how many cuts, and at its top the joins are tried as well
 /* which half is missing, in the place of the line that says it is not there yet */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 /* the joins: a cut that the adder reaches. sent: where a press has sent both over. home: where the fault is, once it was asked
