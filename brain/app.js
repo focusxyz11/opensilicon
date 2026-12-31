@@ -404,9 +404,9 @@ function draw(dt) {
   const said = V('open') === 1 && f > 0 ? smooth(0.12, 0, Math.min(f, 1 - f)) : clamp(Math.abs(2 * open - 1) * 1.7 - 0.7, 0, 1);
   seam.style.transform = `translateX(${x.toFixed(1)}px)`; seam.classList.toggle('low', !small() && x < 330); seam.classList.toggle('aside', small() && x < 58); seam.style.visibility = stacks[0] ? '' : 'hidden'; seam.setAttribute('aria-valuenow', Math.round(cut * 100));
   frame.style.setProperty('--foot', `${Math.max(0, H - floor + 14).toFixed(0)}px`); frame.style.setProperty('--said', said.toFixed(3)); frame.style.setProperty('--mid', `${midOf(0).toFixed(0)}px`);
-  const edge = small() ? [60, 120] : [170, 290], right_ = small() ? [138, 152] : edge;   // a name has room beside the line
+  const edge = small() ? [138, 152] : [170, 290];   // a name has room beside the line
   heads[0].root.style.right = `${(W - x + 30).toFixed(1)}px`; heads[1].root.style.left = `${(x + 30).toFixed(1)}px`;
-  heads[0].root.style.opacity = (smooth(edge[0], edge[1], x) * said * (stacks[0] ? 1 : 0)).toFixed(2); heads[1].root.style.opacity = (smooth(right_[0], right_[1], W - x) * said).toFixed(2);
+  heads[0].root.style.opacity = (smooth(edge[0], edge[1], x) * said * (stacks[0] ? 1 : 0)).toFixed(2); heads[1].root.style.opacity = (smooth(edge[0], edge[1], W - x) * said).toFixed(2);
   put(link, 'textContent', f > 0 && open === 1 ? cut < 0.35 ? word(`${LAYERS[low + 1].id}.rail`) : say(`layers.${LAYERS[low].id}.down`) : ''); link.style.opacity = (smooth(0.1, 0.32, f) * smooth(0.95, 0.78, f)).toFixed(2);
   const column = ends && !small() ? Math.max(...LAYERS.map((_, k) => stage.project(...stacks[1].edgeOf(k))?.[0] ?? 0)) + (comes() ? 92 : 54) : null, whole = open < 0.5;
   if (whole) { columnAt = column; if (ends && !small()) leftAt = Math.max(...ends.map(q => q[0][0])) + 6; }

@@ -87,7 +87,7 @@ export default {
       put: 'Put this fold into the machine', machine: 'With a borrowed fold', after: 'with a borrowed fold', name: 'Laid on each other',
       first: 'A chip cannot be folded, but laid on another it can be. Numbers fall straight down: {after} words a second, not {before}.',
       more: 'Read once, used by all, and no road: {after} words a second, not {before}. But where does all the heat go?',
-      whole: '{after} words a second, not {before}. But what lies close together gets warm together: {warm} at the bottom of its piles.',
+      whole: '{after} words a second, not {before}. What lies close together gets warm together: {warm} at the bottom of its piles.',
       wholeHot: 'It could go faster, but it may not: {warm} at the bottom of its piles, and only one roof to cool them.',
       package: '{after} words a second, and {warm} at the bottom. Higher piles are quicker, if they stay cool.',
       packageHot: 'Too warm to go faster: {after} words a second. All the heat leaves by one roof. Is a higher pile still better?',
