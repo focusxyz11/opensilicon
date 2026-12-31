@@ -317,6 +317,11 @@ test('Moore: a step for every two years up to the last chips known, each one hig
     stones.forEach(({ p, s }, i) => { for (const c of 'xyz') near(s[c], stones[0].s[c], 'no step is larger'); if (i) near(p.y - stones[i - 1].p.y, stones[1].p.y - stones[0].p.y, 'nor higher over the last');
       const under = men.filter(m => Math.abs(m.p.x - p.x) < s.x / 2 && Math.abs(m.p.z - p.z) < s.z / 2 && m.p.y < p.y - s.y / 2 && m.p.y > base[i].p.y + base[i].s.y / 2); assert.equal(under.length, Math.round(most ** (i / 4)), `as many lift it as is said, ${i}`); if (i === k) assert.equal(works.chip(k / 4).people, under.length); });
     assert.equal(men.length, stones.reduce((n, _, i) => n + works.chip(i / 4).people, 0), 'and nobody stands idle'); }
+  /* on the way: whoever is there stands under a step and never in it, none is there without its crew, the first is as large as ever, and the whole is seen from evenly further off */
+  const heads = all.filter(m => m.geometry.type === 'SphereGeometry' && m.count === crew.count), seen = []; for (let j = 0; j <= 200; j++) { const u = j / 200; lift(u, 0, 0); h.home.updateMatrixWorld(true); const stones = of(steps), men = of(crew); near(stones[0].s.x, stones[0].s.y * 8.7 / 2.4, 'true in shape'); seen.push(h.home.children.map(g => g.scale.x).find(x => x !== 1) ?? 1);
+    const want = CARDS.moore.works.chip(u).people, last = men.filter(m => Math.abs(m.p.x - stones.at(-1).p.x) < stones.at(-1).s.x / 2).length; assert.equal(men.length, stones.reduce((n, _, i) => n + works.chip(i / 4).people, 0), `each with its crew, ${u}`); assert.ok(last === want || stones.at(-1).s.x < stones[0].s.x, `${u}`);
+    assert.equal(heads.length, 2); for (const m of heads.flatMap(of)) { const over = stones.find(({ p, s }) => Math.abs(m.p.x - p.x) < s.x / 2); assert.ok(over && m.p.y + m.s.y / 2 < over.p.y - over.s.y / 2, `no head in a step, ${u}`); } }
+  for (let j = 1; j <= 200; j++) assert.ok(Math.abs(seen[j] / seen[j - 1] / (seen[1] / seen[0]) - 1) < 1e-9 && seen[j] < seen[j - 1], 'evenly');
   assert.equal(works.chip(1).people, most); assert.equal(against('moore', works.chip(1), 'So'), 'So: 18 times the researchers');
 });
 
@@ -398,11 +403,13 @@ test('where the machines stand on a question: worked out by the law of the stack
   assert.ok(many[3].words > many[2].words && many[3].idle > 90 && many[3].room < 10, 'spread out: fast, and mostly waiting');
 });
 
-test('Fluid, far from chips: the foal stands on its legs from the first moment and never leaves the ground; the child lies, crawls, walks, always on the ground or on its books, and ends over the foal', () => {
+test('Fluid, far from chips: the foal stands on its legs from the first moment, never leaves the ground and becomes a horse, longer and deeper on legs hardly longer; the child lies, crawls, walks, always on the ground or on its books, and ends over the horse', () => {
   const h = createTools(THREE, class extends THREE.BoxGeometry {}); h.home = new THREE.Group(); const set = CARDS.fluid.beyond(h), [foal, kid] = h.home.children[0].children, box = o => new THREE.Box3().setFromObject(o, true), tall = o => { const b = box(o); return b.max.y - b.min.y; }, at = [0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
   const seen = at.map(u => { set(u, 0, 0); h.home.updateMatrixWorld(true); return { foal: box(foal), kid: box(kid), high: tall(kid), horse: tall(foal) }; });
   seen.forEach((s, i) => { assert.ok(Math.abs(s.foal.min.y) < 0.4, `the foal on its feet, ${at[i]}: ${s.foal.min.y}`); if (at[i] <= 0.6) assert.ok(Math.abs(s.kid.min.y) < 0.5, `the child on the ground, ${at[i]}: ${s.kid.min.y}`); });
-  const [first, last] = [seen[0], seen.at(-1)]; assert.ok(first.high < 0.4 * first.horse && seen[7].high > 1.8 * first.high, 'it lies, and later stands'); assert.ok(last.horse / first.horse < 1.5 && last.kid.max.y > last.foal.max.y && seen[7].kid.max.y < seen[7].foal.max.y, 'and is over the foal only in the end');
+  const [first, last] = [seen[0], seen.at(-1)], wide = b => b.max.x - b.min.x;
+  const shape = u => { set(u, 0, 0); h.home.updateMatrixWorld(true); const [body, ...rest] = foal.children[0].children, b = box(body); return { deep: b.max.y - b.min.y, legs: b.min.y - box(foal).min.y, long: rest.length && b.max.x - b.min.x }; }, young = shape(0), old = shape(0.84), end = shape(1);
+  assert.ok(young.legs > 1.6 * young.deep && old.legs < 1.15 * old.deep, `long legs, then a deep chest: ${JSON.stringify([young, old])}`); assert.ok(old.long / young.long > 1.6 && old.legs / young.legs < 1.35, 'the body grows far more than the legs'); assert.ok(Math.abs(end.deep / old.deep - 1) < 1e-6, 'full-grown at six years'); assert.ok(first.high < 0.4 * first.horse && seen[7].high > 1.8 * first.high, 'it lies, and later stands'); assert.ok(last.horse / first.horse > 1.3 && wide(last.foal) > 1.5 * wide(first.foal) && last.kid.max.y > last.foal.max.y && seen[7].kid.max.y < seen[7].foal.max.y, 'and is over the horse only in the end');
   assert.equal(cardWords.fluid.ages.length, 5, 'each age has its name');
 });
 
