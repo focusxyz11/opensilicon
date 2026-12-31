@@ -3,6 +3,7 @@
 export default {
   rail: 'A net that teaches itself',
   line: 'it is only shown, and learns in what it is made of',
+  anew: 'Take a new net',
   whatIf: 'What if it kept learning?',
   wanders: 'It cannot stop learning, so it forgets.',
   small: 'It knows one thing only: which lamp is brighter.',

@@ -195,7 +195,7 @@ const without_ = rule => { if (lawless !== rule) { lawless = rule; ask(); } };
 const putBack = (m, layer) => { for (const k of moved(m)) if (!layer || changes(MACHINES[m].id)[k] === layer) pull(k, PULL[k].start); move = null; };   // a machine, or one layer of it, as it was before a hand changed it
 
 /* all of it as it was is the work it is asked for too, unless somebody asks for just so much (lab/needs.js) */
-const asItWas = (m, layer) => { putBack(m, layer); if (!layer && !need.taken) pull('answers', PULL.answers.start); move = null; };
+const asItWas = (m, layer) => { putBack(m, layer); if (MACHINES[m].job) lesson.anew(); if (!layer && !need.taken) pull('answers', PULL.answers.start); move = null; };
 
 /* where the visitor wants to be, on every dial (lab/atlas.js, where); the dials get there in order (steer) */
 const aim = { up: 1, open: 0, deep: 0, zoom: TOP, level: 0, made: 0 };
@@ -1008,6 +1008,7 @@ const servedAt = which => serves(need.who, waits[which]), whoIs = () => word(`la
 function answerTo(which, limit, there, alone) {
   if (lawless) return { other: 0, asks: word('lab.without.back') };
   const did = changed(which), at = here().place;
+  if (MACHINES[which].job && lesson.taught && (at === 'whole' || did.includes(at) || sliderAt(here().address) === 'turn')) return { other: which, asks: word(`${MACHINES[which].id}.anew`) };   // what a hand has taught it is a change too
   if (at === 'whole' ? did.length : did.includes(at)) return { other: which, asks: word(`lab.frame.${at === 'whole' && did.length > 1 ? 'allAsItWas' : 'asItWas'}`) };
   const next = alone || (which && !there) ? -1 : offered(which, limit, visit.met), to = next < 0 && which ? 0 : next;
   return to < 0 ? { other: null } : { other: to, asks: to ? word(`${MACHINES[to].id}.whatIf`) : word('lab.frame.back') };
