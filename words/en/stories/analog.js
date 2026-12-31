@@ -48,7 +48,7 @@ export default {
   },
   atom: {
     silicon: { is: 'A crystal: every atom holds four others. Warm things shake, and at room temperature a crystal is warm.', now: 'Each atom trembles about its place, and [[electrons|crowd]] that come by are knocked off their way.', without: 'There would be nothing to go through, and nothing to go wrong.', guess: 'How far they shake: drawn larger and very much slower.' },
-    crowd: { is: 'A current is no smooth thing. It is one electron, and one more, and each finds its own way.', now: 'In every moment as many come. Which of them are knocked back, nobody can say beforehand.', without: 'No current, and no sum in a wire.', guess: 'How many are drawn: a few for very many.' },
+    crowd: { is: 'A current is no smooth thing. It is one electron, and one more, and each finds its own way.', now: 'In every moment as many come. Which of them are knocked back, nobody can say beforehand.', without: 'No current, and [[nothing to count|counted]].', guess: 'How many are drawn: a few for very many.' },
     counted: { is: 'All that got out in one moment, laid in a row. The next moment has the next row.', now: 'The thin line is where each would end if nothing shook. In a real current the rows differ by far less, and a sum of many numbers still feels it.', without: 'You would think that a current always says the same.', guess: 'How uneven they are, and that a moment has an end.' }
   }
 };
