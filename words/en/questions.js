@@ -179,23 +179,23 @@ export default {
   nature: {
     short: 'What can’t be computed?', ask: 'If almost anything in nature can compute, what if anything remains beyond computation?',
     stands: 'Dominoes, water and light can all compute. So what can computing not do?',
-    drag: 'Press a blue square to change the rule. Or turn one square over, or go down the rows.',
+    drag: 'Press a blue square to change the rule. Go down the rows. Pale squares follow a short pattern.',
     dare: 'Find a rule that does not repeat in 3,000 rows.',
-    won: 'You found one. No row came twice in 3,000. How long would you wait?',
-    lost: 'With this rule the rows repeat.',
-    reads: { rows: 'of 3,000 rows are new', one: 'square changed', apart: 'squares changed' },
-    labels: { rule: 'The rule: three above give the one below', turn: 'turn one over', row: 'row', all: '{n} rows', again: 'With this rule the rows repeat after {n}.' },
+    won: 'No row came twice. Could you have known it?',
+    lost: 'The rows repeat.',
+    reads: { rows: 'of 3,000 rows are new', one: 'press from the goal', away: 'presses from the goal' },
+    labels: { rule: 'The rule: three above give the one below', row: 'row', which: 'row {n}', all: '{n} rows', again: 'Row {m} is row {n} again: {why}.', alike: 'all squares alike', still: 'nothing changes', turns: 'a few rows take turns', slides: 'it slid round, and is back', round: 'after a long way' },
     chip: 'A chip is one way to make matter compute: small, fast and easily copied.',
     ai: 'In 1936 Alan Turing showed that there are questions about programs that no program can always answer. Could an AI? Could you?',
     beyond: 'Does a cell, a brain or the universe do anything that a simple rule, followed long enough, could not?',
     open: 'If the only way to know is to run it, is it still a mystery?',
     more: {
-      hard: 'The picture adds {a} and {b}, written in ones and noughts, as in a chip. One push runs through {stones} stones, and in the end {sum} stands there. In 2012, {many} dominoes in Manchester were set up to add any two numbers up to {largest}, which take up to {digits} digits in ones and noughts. They could do it only once.\nSo very plain things can compute. What is hard is to know beforehand what will come of it, or whether it ever ends.',
+      hard: 'The picture adds {a} and {b}, written in ones and noughts, as in a chip. One push runs through {stones} stones, and in the end {sum} stands there. In 2012, {many} dominoes in Manchester were set up to add any two numbers up to {largest}, which take up to {digits} digits in ones and noughts. They could do it only once.\nSo plain things can compute. What is hard is to know beforehand what comes of it, or whether it ends.',
       chip: 'A chip adds with gates, small parts that take in ones and noughts and give out a one or a nought. You can see one at the Gate. The same sum takes {gates} of them. A chip adds far larger numbers, {quicker} times as quickly as the stones.\nMatter can also do a sum by itself, with no gate. Could one always work out what matter will do? In some materials there is a gap in energy between the calmest state and the next. In 2015 it was proved that no program can tell, for every imaginable material, whether it has such a gap.',
       ai: 'In 2026 AI was shown {programs} small programs and asked which of them come to an end. The best AI did about as well as the best tools made for this. But when it rightly said that a program never ends, it could prove it only {proof} times in a hundred.\nTuring thought of a very simple machine. It writes signs on a long tape, and at every step it is in one of a few states. Five of them run in the picture. The fourth, with five states, does stop, after {steps} steps. That none of its kind runs longer and still stops was proved only in {proved}. Of the fifth, with six states, nobody can say whether it ever stops.',
       beyond: 'In the picture, each square comes from the three above it, by one small rule. In 2004 it was proved that this rule can compute whatever a computer can.\nOne of the simplest living cells divides after {minutes} minutes. In 2026 one such life was followed in a computer. That took two graphics chips {from} to {to} days, with much left out. Some hope to build computers from cells, which grow and mend themselves. Could one know what such a computer will do, other than by letting it live?'
     },
-    guess: 'Where you try it, the rule is really followed, row by row. But we chose that there are 201 cells in a ring and three thousand rows, and we draw pale what we count as a repeat.'
+    guess: 'We chose 201 cells in a ring and three thousand rows, and we draw pale what we count as a repeat.'
   },
   emergence: {
     short: 'When do many become something new?', ask: 'Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?',
