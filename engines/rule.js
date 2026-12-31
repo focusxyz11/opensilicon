@@ -37,6 +37,16 @@ function apart(n, rows, row, cell) {
   return out;
 }
 
+/* how it is that a row came back: from the first of the two on, every square is alike; nothing moves; a few rows take turns; one row slides along the ring; or none of
+   these, and it took a long way round */
+export const HOW = ['alike', 'still', 'turns', 'slides', 'round'], FEW = 60;
+function howOf(rows, was, period) {
+  const a = rows[was], full = a.reduce((n, x) => n + x, 0), slid = (b, by) => a.every((x, i) => x === b[(i + by + CELLS) % CELLS]);
+  if (period === 1) return full === 0 || full === CELLS ? 'alike' : 'still';
+  for (let k = 1; k < Math.min(period, 21); k++) for (let by = 1; by <= 20; by++) if (slid(rows[was + k], by) || slid(rows[was + k], -by)) return 'slides';
+  return period <= FEW ? 'turns' : 'round';
+}
+
 export default {
   id: 'rule',
   about: 'What one rule of eight bits makes of a row of cells: how soon a row comes back, if it does',
@@ -55,9 +65,9 @@ export default {
       }
       while (rows.length < LIMIT + SHOWN) rows.push(period ? rows[rows.length - period] : step(n, rows.at(-1)));   // what has come back once comes back for ever
       if (kept.size > 12) kept.clear();
-      kept.set(which, { period, drawn, rows, shown: null });
+      kept.set(which, { period, drawn, rows, shown: null, back: period ? { was: drawn - period, again: drawn, how: howOf(rows, drawn - period, period), row: rows[drawn] } : null });
     }
-    const it = kept.get(which), first = Math.round(from), { period, drawn, rows } = it, { picture, fresh } = it.shown?.from === first ? it.shown : (it.shown = windowOf(rows, first));
-    return { values: { period, rows: drawn }, verdict: period ? `It repeats every ${period} rows.` : `${drawn} rows, and nothing has come back.`, tradeoffs: ['To learn what some rules do, there may be no shorter way than to run them.'], passes: !period, picture, fresh, number: n, apart: apart(n, picture, Math.round(at), Math.round(cell)) };
+    const it = kept.get(which), first = Math.round(from), { period, drawn, rows, back } = it, { picture, fresh } = it.shown?.from === first ? it.shown : (it.shown = windowOf(rows, first));
+    return { values: { period, rows: drawn }, verdict: period ? `It repeats every ${period} rows.` : `${drawn} rows, and nothing has come back.`, tradeoffs: ['To learn what some rules do, there may be no shorter way than to run them.'], passes: !period, back, picture, fresh, number: n, apart: apart(n, picture, Math.round(at), Math.round(cell)) };
   }
 };

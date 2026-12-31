@@ -4,13 +4,25 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runEngine } from '../engines/contract.js';
-import rule from '../engines/rule.js';
+import rule, { CELLS, HOW } from '../engines/rule.js';
 import sums, { COMMON, STREAMS, asInput } from '../engines/sums.js';
 import wafer, { WAFERS } from '../engines/wafer.js';
 import { AT, GOOD, LIES, START, THROWS, heapOf } from '../questions/physics.js';
 import signal from '../engines/signal.js';
 import { FIRST as WIRE, WIDEST, lineAt } from '../questions/digital.js';
 import { FIRST, HOME, madeOf, midOf, oneAt } from '../questions/nature.js';
+
+test('a row that comes back is the one it is said to be again, and what is said of the rows from there on is what they do', () => {
+  const met = new Set(), full = row => row.reduce((a, b) => a + b, 0) % CELLS === 0, same = (a, b, by = 0) => a.every((x, k) => x === b[(k + by + CELLS) % CELLS]);
+  for (const one of [0, 1]) for (let r = 0; r < 256; r += 1) {
+    const { back, passes, values } = runEngine(rule, { rule: r, one }); assert.equal(!back, passes, `rule ${r}`); if (!back) continue;
+    const { was, again, how, row } = back, now = runEngine(rule, { rule: r, one, from: was }).picture, next = now[1], turns = again - was; met.add(how);
+    assert.equal(values.rows, again); assert.ok(same(now[0], row) && same(runEngine(rule, { rule: r, one, from: again }).picture[0], row), `rule ${r}: row ${again} is row ${was}`);
+    if (how === 'alike') assert.ok(turns === 1 && full(row)); if (how === 'still') assert.ok(turns === 1 && same(next, row) && !full(row)); if (how === 'turns') assert.ok(turns > 1 && turns <= 60);
+    if (how === 'slides') assert.ok(now.slice(1, 21).some(b => Array.from({ length: 41 }, (_, k) => k - 20).some(by => by && same(row, b, by))), `rule ${r} slides`);
+  }
+  assert.deepEqual([...met].sort(), [...HOW].sort());
+});
 
 test('a rule that settles: no single result turned over changes that, and two do, in more than one way', () => {
   for (const turn of [0, 1]) {
