@@ -60,13 +60,13 @@ export default {
     },
     /* a machine of the visitor's own, with parts that have no name together: what the last of them did, why, and what holds it up now */
     mix: {
-      name: 'Your own machine', keeps: 'What each part does is calculated by its own engine, and all of them together by one law, that of the race.', guess: 'That these parts would bear each other. No one has put them into one machine, so this one is an idea.', with: 'With {part}', without: 'Without {part}', after: 'with {parts}', and: 'and', back: 'Give them all back',
+      name: 'Your own machine', keeps: 'What each part does is calculated by its own engine, and all of them together by one law, that of the race.', guess: 'That these parts would bear each other. No one has put them into one machine, so this one is an idea.', with: 'With {part}', without: 'Without {part}', together: 'All together', after: 'with {parts}', and: 'and', back: 'Give them all back',
       parts: { gate: 'the gate', contact: 'the contacts', cell: 'the cell', fold: 'the fold', veins: 'the vessels', web: 'the web' },
       short: { gate: 'gate', contact: 'contacts', cell: 'cell', fold: 'fold', veins: 'vessels', web: 'web' },
       faster: '{With}: {after} words a second, not {thenAll}.', slower: '{With} it is slower: {after} words a second, not {thenAll}.',
       cheaper: '{With} no word comes sooner, but one takes {joules} joules, not {thenJoules}.', dearer: '{With} a word takes {joules} joules, not {thenJoules}, and comes no sooner.',
       cooler: '{With} no word comes sooner, but it stays at {warm}, not {thenWarm}.', warmer: '{With} it gets warmer, {warm} and not {thenWarm}, and no quicker.',
-      places: '{With} the {room} chips stand on {piles} places, not on {thenPiles}.', nothing: '{With} hardly anything changes.', dies: 'At {volts} volts too many chips fail. Go to the Switch and give it more.',
+      places: '{With} the {room} chips stand on {piles} places, not on {thenPiles}.', nothing: '{With} hardly anything changes.', all: 'All together: {after} words a second, not {before}.', today: 'Today\'s machine writes {before}.', dies: 'At {volts} volts too many chips fail. Go to the Switch and give it more.',
       learns: '{With} no word comes sooner. But it learns from whoever speaks with it: go into its Mind.', learnt: '{With} it stays as it was made, whoever speaks with it.',
       why: {
         'gate+contact': 'The adders inside the memory were slow. This gate is not.',
@@ -129,7 +129,7 @@ export default {
     folded: {
       machine: 'With fold and vessels', after: 'with fold and vessels', name: 'Folded, and cooled from inside', back: 'Give them back',
       whole: 'Each needs the other. Alone, the vessels hurried nothing and the fold got too warm. Now it is {after} words a second, at {warm}.',
-      few: 'Cooler, but not quicker: with so few answers the fold is not too warm yet. Ask for more at once, and pile it higher.',
+      few: '{after} words a second, not {before}, and cool. For so few answers the fold alone is as quick. Ask for more at once, and pile it higher.',
       veins: 'Alone they hurried nothing. Between the folds they do: {after} words a second, not {alone}. Their pump takes {pump} watts. How slowly may it run?',
       slow: 'Too slow. The water is hot before it is through, and the pile has to wait: {after} words a second, at {warm}.', slowPackage: 'The water runs too slowly for so high a pile: {after} words a second, at {warm}. Let it run faster.',
       package: 'Every piece has its own cooler: none is over {warm}. But water wants room: a pile is {tall} mm high, not {dry}.',

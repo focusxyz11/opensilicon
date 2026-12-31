@@ -107,9 +107,9 @@ function because(set, p, now) {
   return best?.[0] ?? null;
 }
 /* which sentences are said of it (words/en/brain.js, borrow), each by its key, joined by `&`: at the layer of a part, or at the whole (null). last: the
-   part that was moved last. A machine that has a name of its own has words of its own; of any other it is said what the part, or the last move, did
+   part that was moved last, or null if they came together. alone: no table stands beside it, so how the whole of it does beside today's is said too. A machine that has a name of its own has words of its own; of any other it is said what the part, or the last move, did
    to it, why, if two of them did it together, and what holds it up now */
-export function saysOf(set, part, now, last = null) {
+export function saysOf(set, part, now, last = null, alone = false) {
   const j = judge(set, now), was = judge(null, now), top = now.supply > V_TOP - 0.02, behind = j.all < was.all, whole = !part, here = j.problem === layerOf('package') ? `&mix.now.${j.limit}` : '';   // whoever was sent to the Package to see what holds the machine up is told
   if (part && !(part in PARTS)) { if (partsOf(set).includes('cell')) return part === 'package' ? (partsOf(set).includes('fold') ? 'mix.piled' : `cell.${j.room < 100 ? 'packageNear' : 'package'}`) : `cell.${part}`; if (!['fold', 'folded'].includes(set)) return `mix.package&mix.now.${j.limit}`; }
   if (part === 'web') return 'web.start';
@@ -127,10 +127,11 @@ export function saysOf(set, part, now, last = null) {
     if (j.problem === layerOf('package')) return `both.${part === 'contact' ? 'blocksFew' : whole ? 'few' : 'switchFew'}`;
     return part !== 'contact' ? `both.${whole ? 'whole' : 'switch'}` : j.problem === layerOf('blocks') ? 'both.blocks' : 'contact.more';
   }
-  const has = partsOf(set), p = part ?? last ?? has.at(-1), did = changed(set, has.includes(p) ? without(set, p) : setOf(beside(has, p)), now), pair = did === 'faster' && has.includes(p) ? because(set, p, now) : did === 'places' && has.includes(p) ? 'cell+fold' : null;
+  const has = partsOf(set), p = part ?? last, than = thanOf(set, part, last), did = changed(set, than, now), pair = did === 'faster' && !p ? has.map(q => because(set, q, now)).find(Boolean) : did === 'faster' && has.includes(p) ? because(set, p, now) : did === 'places' && (!p || has.includes(p)) ? 'cell+fold' : null, [at, before, then] = [j, was, judge(than, now)].map(v => aSecond(v.all));
+  if (alone && whole && p && at !== before && then !== before) return `mix.${did}&mix.${did === 'faster' || did === 'slower' ? 'today' : 'all'}`;
   return `mix.${did}&${pair && !j.hot ? `mix.why.${pair}` : `mix.now.${j.limit}`}`;
 }
 /* and at the web, by what the small mind knows after so many days: how much of the boy's, and of what it knew; [0 to 1, 0 to 1]. rest: whether it rests at all */
 export const webSays = ({ his, old }, day, rest) => `web.${day < 1 ? 'start' : his < 0.6 ? (old < 0.85 ? 'soon' : 'stiff') : old < 0.85 ? (rest ? 'less' : 'forgets') : old < 0.92 ? 'nearly' : 'both'}`;
-/* the machine that such a sentence compares with: this one without the part, or with it again if it was taken out */
-export const thanOf = (set, part, last) => { const has = partsOf(set), p = part ?? last ?? has.at(-1); return p ? (has.includes(p) ? without(set, p) : setOf(beside(has, p))) : null; };
+/* the machine that such a sentence compares with: this one without the part, or with it again if it was taken out; today's, if all of them came together */
+export const thanOf = (set, part, last) => { const has = partsOf(set), p = part ?? last; return p ? (has.includes(p) ? without(set, p) : setOf(beside(has, p))) : null; };

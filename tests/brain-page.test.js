@@ -36,8 +36,15 @@ test('a brain on a phone: every thing tells its story, Back goes back one step a
     await page.touchscreen.tap(x, y); await at('#gate.body'); await rests(); await page.goBack(); await at('#gate'); await rests(4);
     const cdp = await context.newCDPSession(page), touch = (type, ...p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.length ? [{ x: p[0], y: p[1] }] : [] });
     const steps = await page.evaluate(() => history.length); await touch('touchStart', x, y + 26); for (let i = 1; i <= 6; i++) await touch('touchMove', x + (330 - x) * i / 6, y + 20); await touch('touchEnd'); await at('#gate~cell'); assert.equal(await page.evaluate(() => history.length), steps, 'one step, in the place of the one that was gone back');
-    /* and folded, what that saves is in the table */
-    await page.evaluate(() => { window.__brain.take(['cell', 'fold']); window.__brain.go(null); }); await at('#~cell+fold'); await rests();
+    /* a stack with parts in it is the picture on a phone, nearly as large as without them: no table lies under it, and what the parts did is said in a sentence, however they came in */
+    await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(() => { window.__brain.take([]); window.__brain.go(null); }); await at(''); await rests(6);
+    const high = () => page.evaluate(() => { const { stage, stacks } = window.__brain, y = [0, 7].flatMap(k => stacks[1].cornersOf(k).map(c => stage.project(...c)[1])); return Math.max(...y) - Math.min(...y); }), bare = await high();
+    for (const [parts, name, says] of [[['fold'], 'fold', /140 words a second, not 32/], [['fold', 'gate'], 'gate+fold', /^With the gate .*All together: 140 words a second, not 32/]]) {
+      await page.evaluate(p => { window.__brain.ask(1); window.__brain.take(p); }, parts); await at(`#~${name}`); await rests(6); const h = await high(); assert.ok(h > 0.8 * bare && h > 236, `${name}: ${h} of ${bare}`);   // with a table under it: 172 with one part, 131 with two
+      assert.equal(await page.evaluate(() => document.querySelector('.tried').offsetHeight), 0); assert.match((await told()).lead, says);
+    }
+    /* and folded, what that saves is in the table, where there is room for one */
+    await page.setViewportSize({ width: 1240, height: 560 }); await page.evaluate(() => { window.__brain.take(['cell', 'fold']); window.__brain.go(null); }); await at('#~cell+fold'); await rests();
     const cells = await page.evaluate(() => [...document.querySelectorAll('.tried tr')].slice(1).map(r => r.cells[3].textContent)); assert.equal(cells[0], '–'); assert.equal(new Set(cells.slice(1)).size, cells.length - 1, cells.join());
     assert.deepEqual(errors, []);
   } finally { await context.close(); server.close(); }
@@ -47,12 +54,13 @@ test('a brain on a phone: every thing tells its story, Back goes back one step a
 test('every step beside a brain is in the history when it is taken: Back in the middle of a movement goes one step back, twice goes two, and never out of the lab', { skip: browser ? false : 'no browser here' }, async () => {
   const server = await serve(), page = await browser.newPage({ viewport: { width: 340, height: 420 } }), errors = [], url = `${server.url}brain/?batch=1`;
   page.on('pageerror', e => errors.push(e.message));
-  const now = () => page.evaluate(() => ({ at: location.hash, steps: history.length, moves: !window.__brain.dials.settled() })), rests = () => page.waitForFunction(() => window.__brain.dials.settled(), null, LONG), ready = () => page.waitForFunction(() => window.__brain?.ready, null, LONG);
+  const now = () => page.evaluate(() => ({ at: location.hash, steps: history.length, moves: !window.__brain.dials.settled() })), still = () => page.waitForFunction(() => window.__brain.dials.settled(), null, LONG), ready = () => page.waitForFunction(() => window.__brain?.ready, null, LONG);
+  const rests = async () => { await page.evaluate(() => { const d = window.__brain.dials; for (const n of d.names) d.jump(n, d.target(n)); }); await still(); };   // how it gets there was seen; to wait for all of it takes minutes where there is no graphics card
   const open = f => page.evaluate(f), back = async to => { await page.goBack(); assert.ok(page.url().startsWith(url), `Back led to ${page.url()}`); assert.equal((await now()).at, to); }, forth = async to => { await page.goForward(); assert.equal((await now()).at, to); };
   try {
     await page.goto(url); await ready(); const { steps } = await now();
     /* right after arriving, by a key, and at once back */
-    await page.keyboard.press('ArrowDown'); assert.deepEqual(await now(), { at: '#mind', steps: steps + 1, moves: true }); await back(''); await rests(); assert.equal(await open(() => window.__brain.dials.value('open')), 0, 'the whole stack again');
+    await page.keyboard.press('ArrowDown'); assert.deepEqual(await now(), { at: '#mind', steps: steps + 1, moves: true }); await back(''); await still(); assert.equal(await open(() => window.__brain.dials.value('open')), 0, 'the whole stack again');
     /* a layer, another one before that is reached, a part, a thing: four steps, each told while the picture is still on its way */
     await open(() => window.__brain.go(3)); assert.equal((await now()).at, '#chip'); await open(() => window.__brain.go(2)); assert.equal((await now()).at, '#package');
     await open(() => window.__brain.take(['fold'])); assert.deepEqual(await now(), { at: '#package~fold', steps: steps + 3, moves: true });
@@ -65,7 +73,9 @@ test('every step beside a brain is in the history when it is taken: Back in the 
     { const was = await now(), b = await page.locator('.seam b').boundingBox(); await page.mouse.move(b.x + 19, b.y + 19); await page.mouse.down(); for (let i = 1; i < 6; i++) await page.mouse.move(b.x + 19 + i * 8, b.y + 19); await page.mouse.up(); await open(() => { const s = document.querySelector('#answers'); for (let i = 2; i < 30; i++) { s.value = i; s.dispatchEvent(new Event('input')); } }); await rests(); assert.equal((await now()).steps, was.steps); assert.equal((await now()).at, was.at); }
     /* the page loaded anew, and a link with parts: what was before is still before */
     await page.reload(); await ready(); assert.equal((await now()).at, '#chip.sheet~fold'); await back('#chip~fold'); await back('#package~fold');
-    await page.goto(`${url}#~gate+fold`); await rests(); assert.equal((await now()).at, '#~gate+fold'); await open(() => window.__brain.go(6)); await back('#~gate+fold'); await back('#package~fold');
+    await page.goto(`${url}#~gate+fold`); await rests(); assert.equal((await now()).at, '#~gate+fold'); await open(() => window.__brain.go(6)); await back('#~gate+fold');
+    /* a link that tells whoever needs a machine where to look is written as the lab writes it: it leads to that layer of this machine */
+    await open(() => { location.hash = '#package-stack'; }); await page.waitForFunction(() => location.hash === '#package~gate+fold', null, LONG); await back('#~gate+fold'); await back('#package~fold');
     assert.deepEqual(errors, []);
   } finally { await page.close(); server.close(); }
 });

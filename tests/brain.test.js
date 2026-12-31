@@ -197,6 +197,8 @@ test('any of the parts lie in one machine, by one law, and it is each part\'s ow
     if (has.includes('veins')) { const w = judge(without(m, 'veins'), now); assert.ok(j.all >= w.all - 1e-9 && j.warm <= w.warm + 1e-9, m); }
     /* whatever it is asked, at the whole, at each part and at what lies beside it, there are words for it, and every number in them is one */
     for (const at of [null, ...has, ...has.flatMap(p => BESIDE[p] ?? []).filter(l => l !== 'gate')]) for (const last of [null, ...has]) { const key = saysOf(m, at, now, last), part = at in PARTS ? at : null; assert.ok(!/package|piled/.test(key) || at === 'package', `${m} at ${at} speaks of another layer: ${key}`); spoken(key).forEach((say, i) => { assert.ok(say, `${m} at ${at}: ${key}`); filled(say, numbersOf(m, now, thanOf(m, part, last)), key); }); }
+    /* where no table stands beside it, what all of them did is said after what the last one did; and of parts that came together it is said at once */
+    for (const last of [null, ...has]) { const key = saysOf(m, null, now, last, true); assert.ok(spoken(key).every(Boolean), `${m}: ${key}`); if (last && /mix\.all/.test(key)) assert.notEqual(judge(without(m, last), now).all, judge(null, now).all, `${m}: the same is said twice`); if (!last) assert.doesNotMatch(key, /mix\.(all|today)/); }
   }
 });
 
