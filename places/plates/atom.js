@@ -9,13 +9,29 @@ import { chance, createBalls, mix, smooth } from '../stack/parts.js';
 import { STRAY, FIVE, THREE as WITH_THREE } from '../../engines/strays.js';
 
 const LACKS = '#6f9c56';   // a guest with three, as inside (places/free)
-export function atom(stage, group, b) {
-  b.done();
-  const { THREE } = stage, a = 13.6, atoms = [], basis = [[0, 0, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.5, 0.5, 0]], N = [7, 1, 3];
+const EDGE = 13.6;   // of a cell of the crystal, on a plate
+/* the atoms of a piece of silicon, those that lie inside; and what holds them: a bond from each to the four beside it, a quarter of the cell's diagonal away */
+export function latticeOf(inside) {
+  const a = EDGE, atoms = [], basis = [[0, 0, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.5, 0.5, 0]], N = [7, 1, 3];
   for (let i = -1; i <= N[0]; i++) for (let j = 0; j <= N[1]; j++) for (let k = -1; k <= N[2]; k++) for (const [x, y, z] of basis) for (const q of [0, 0.25]) {
     const p = [(i + x + q) * a - 47.6, (j + y + q) * a + 1.9, (k + z + q) * a - 20.4];
-    if (Math.abs(p[0]) < 48.5 && Math.abs(p[2]) < 20.8 && p[1] < 12.6) atoms.push(p);
+    if (inside(p)) atoms.push(p);
   }
+  return atoms;
+}
+export function sticks({ THREE }, group, atoms) {
+  const bonds = [], long = EDGE * Math.sqrt(3) / 4;
+  atoms.forEach((p, i) => atoms.forEach((q, j) => { if (j > i && Math.abs(Math.hypot(...p.map((v, k) => v - q[k])) - long) < 0.05) bonds.push([p, q]); }));
+  const stick = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.42, 0.42, 1, 10), new THREE.MeshStandardMaterial({ color: '#b9b5aa', roughness: 0.9 }), bonds.length), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
+  bonds.forEach(([p, q], i) => { v.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); const l = v.length(); q4.setFromUnitVectors(up, v.normalize()); m4.compose(new THREE.Vector3((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2), q4, new THREE.Vector3(1, l, 1)); stick.setMatrixAt(i, m4); });
+  stick.castShadow = true;
+  stick.frustumCulled = false;
+  group.add(stick);
+}
+
+export function atom(stage, group, b) {
+  b.done();
+  const atoms = latticeOf(p => Math.abs(p[0]) < 48.5 && Math.abs(p[2]) < 20.8 && p[1] < 12.6);
   /* the three that have a name stand in the front row, where nothing hides them and each is seen with the four it holds */
   const at = (x, y, z) => atoms.reduce((m, p, i) => (Math.hypot(p[0] - x, p[1] - y, p[2] - z) < Math.hypot(atoms[m][0] - x, atoms[m][1] - y, atoms[m][2] - z) ? i : m), 0), other = at(30.6, 5.3, 17), first = at(-10.2, 5.3, 17), plain = at(-37.4, 5.3, 17);   // plain: silicon, whatever turns round it
   /* who turns, one after another: never two beside each other while there is room, the first ones in front where they are seen */
@@ -41,14 +57,7 @@ export function atom(stage, group, b) {
     on(spots[1], of(now.five), other); on(spots[2], of(now.three), first);
   }
   lie();
-  /* a bond from each atom to the four beside it, a quarter of the cell's diagonal away */
-  const bonds = [], long = a * Math.sqrt(3) / 4;
-  atoms.forEach((p, i) => atoms.forEach((q, j) => { if (j > i && Math.abs(Math.hypot(...p.map((v, k) => v - q[k])) - long) < 0.05) bonds.push([p, q]); }));
-  const stick = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.42, 0.42, 1, 10), new THREE.MeshStandardMaterial({ color: '#b9b5aa', roughness: 0.9 }), bonds.length), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
-  bonds.forEach(([p, q], i) => { v.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); const l = v.length(); q4.setFromUnitVectors(up, v.normalize()); m4.compose(new THREE.Vector3((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2), q4, new THREE.Vector3(1, l, 1)); stick.setMatrixAt(i, m4); });
-  stick.castShadow = true;
-  stick.frustumCulled = false;
-  group.add(stick);
+  sticks(stage, group, atoms);
   const MOST = 5 + STRAY - FIVE, free = createBalls(stage, group, MOST, 'electron', 0.5), c = atoms[other], here = Array.from({ length: MOST }, (_, i) => (i < 5 ? 1 : 0));
   let moved = 0;
   return {
