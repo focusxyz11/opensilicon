@@ -29,9 +29,9 @@ test('every way out of a question\'s picture leads to a thing that is there', ()
   }
 });
 
-test('a wafer: more voltage, or fewer copies, and every wafer another', () => {
-  for (let w = 0; w < WAFERS; w++) { no(wafer, { wafer: w }); no(wafer, { wafer: w, clock: 1.15 }); ok(wafer, { wafer: w, clock: 1.15, volts: 1.35 }); }
-  ok(wafer, { clock: 1.15, volts: 1.1, cut: 0.7 });
+test('a wafer: more voltage burns too much, and throwing away costs too many; a little of both is enough, and every wafer is another', () => {
+  for (let w = 0; w < WAFERS; w++) { const at = { wafer: w, clock: 1.15 }; no(wafer, { wafer: w }); no(wafer, at); no(wafer, { ...at, volts: 1.35 }); no(wafer, { ...at, cut: 1 / 1.15 }); assert.equal(run(wafer, { ...at, volts: 1.35 }).values.late, 0, 'all in time, and far too warm'); }
+  ok(wafer, { clock: 1.15, volts: 1.12, cut: 0.94 });
 });
 
 const all = a => asInput(Array(STREAMS).fill(a)), some = (n, a) => asInput(Array.from({ length: STREAMS }, (_, k) => (k < n ? a : 0)));
