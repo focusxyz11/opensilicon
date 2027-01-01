@@ -2,9 +2,9 @@
    the pump draws off the rest; then the other. Beside it the mouth of one trench, cut through, and the film that grows in it,
    molecule by molecule. All of it is from engines/tools/cover.js. Kept: how long each gas is let in and how long one waits, how
    much of one is left when the other comes, where each molecule and each speck of dust has come to lie, and all the clocks, said. Given up: sizes;
-   that there are far more molecules; the arms of a molecule are drawn as one round thing. Drawn round its own middle, its open side toward +z. */
+   that there are far more molecules; that an arm is a carbon with its hydrogen, drawn as one ball. Drawn round its own middle, its open side toward +z. */
 
-import { WAIT, LETS, EMPTIES, TURNS, CUT, SEAT, FILMED, DUST, FLIES, coverAt, turnOf, leftAfter } from '../../../engines/tools/cover.js';
+import { WAIT, LETS, EMPTIES, CUT, AIR, startsAs, SEAT, FILMED, DUST, FLIES, coverAt, turnOf, leftAfter } from '../../../engines/tools/cover.js';
 import { INK } from '../../../kit/styles.js';
 import { PAINT, HEAT } from '../look.js';
 
@@ -68,8 +68,8 @@ export function createCover(stage) {
     q.frustumCulled = false; q.castShadow = false; q.receiveShadow = true; q.count = 0; group.add(q);
     return { begin() { q.count = 0; }, put(x, y, z, r, c, k = 1) { if (q.count >= count || r <= 0.001) return; const o = q.count * 16, h = q.count++ * 3; at[o] = at[o + 5] = at[o + 10] = r; at[o + 15] = 1; at[o + 12] = x; at[o + 13] = y; at[o + 14] = z; hues[h] = c.r * k; hues[h + 1] = c.g * k; hues[h + 2] = c.b * k; }, end() { q.instanceMatrix.needsUpdate = q.instanceColor.needsUpdate = true; } };
   };
-  const paint = c => new THREE.Color(c), GAS = GASES.map(paint), FILM = RING.map(paint), GREY = paint(SPECK), GONE = paint('#c9cfc8'), hue = paint('#ffffff');
-  const loose = many(900), film = many(14000);
+  const paint = c => new THREE.Color(c), GAS = GASES.map(paint), FILM = RING.map(paint), GREY = paint(SPECK), ARM = paint('#2f7565'), hue = paint('#ffffff');
+  const loose = many(1600), film = many(14000);
 
   /* the mouth of a trench, cut through: glass, a wire of copper under it, and what has grown there */
   const px = x => PIECE.x + (x + 0.5 - CUT.wide / 2) * U, py = y => PIECE.y + (y + 0.5) * U, pz = z => PIECE.z - (CUT.deep - z - 0.5) * U, X0 = PIECE.x - CUT.wide * U / 2, X1 = PIECE.x + CUT.wide * U / 2, BEHIND = PIECE.z - CUT.deep * U;
@@ -99,27 +99,32 @@ export function createCover(stage) {
      others, until every place is taken and all fly off; then nothing; then the other gas, which takes the arms off */
   /* the last turn after which the rim still fits in the near picture: where much dust falls it is soon too high */
   const fits = r => { const c = r.cells; for (let n = 0; n < r.at.length; n++) if (c[n * 4] < CUT.left && c[n * 4 + 1] > CUT.tall + 13) return Math.max(1, Math.floor(r.at[n]) - 1); return r.turns - 1; };
+  const DIRS = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0], [0, -1, 0]];
   const FOCUS = [CUT.left - 7, CUT.deep - 4];
   const turns = new Map(), turnFor = (r, k) => {
     const key = `${r.seconds}|${k}`; if (turns.has(key)) return turns.get(key);
     const c = r.cells, all = []; for (let n = 0; n < r.at.length; n++) if (Math.floor(r.at[n]) === k && c[n * 4 + 3] === FILMED) all.push([c[n * 4], c[n * 4 + 1], c[n * 4 + 2]]);
     const far = p => Math.hypot(p[0] - FOCUS[0], p[2] - FOCUS[1]) - 2 * p[1], first = all.reduce((a, p) => (far(p) < far(a) ? p : a), all[0]), rest = all.filter(p => p !== first);
-    const t = { first, rest: rest.map((p, n) => ({ p, lands: STARTS[1] + FLY * 0.4 + SHOW[1] * 0.95 * (n + 1) / rest.length, turns: STARTS[4] + 0.5 + (SHOW[4] - 1) * chance(n + 7), near: p[0] < CUT.left + 16 && p[1] > CUT.tall - 16, way: n })) };
+    /* its arms lie over the places beside it that are still free */
+    const full = new Set(); for (let n = 0; n < r.at.length && r.at[n] < k; n++) full.add(`${c[n * 4]},${c[n * 4 + 1]},${c[n * 4 + 2]}`); const arms = ([x, y, z]) => DIRS.filter(([a, b, d]) => startsAs(x + a, y + b) === AIR && !full.has(`${x + a},${y + b},${z + d}`));
+    const t = { first, arms: arms(first), rest: rest.map((p, n) => ({ p, arms: arms(p), lands: STARTS[1] + FLY * 0.4 + SHOW[1] * 0.95 * (n + 1) / rest.length, turns: STARTS[4] + 0.5 + (SHOW[4] - 1) * chance(n + 7), near: p[0] < CUT.left + 16 && p[1] > CUT.tall - 16, way: n })) };
     turns.set(key, t); return t;
   };
   const from = (n, lean = 1) => { const a = (chance(n + 11) - 0.35) * 1.5 * lean, b = (chance(n + 29) - 0.3) * 0.9 * lean, l = Math.hypot(1, a, b); return [a / l, 1 / l, b / l]; };
   const fly = (p, d, u, r, c) => { const k = (1 - u) * OFF; loose.put(px(p[0]) + d[0] * k * U, py(p[1]) + d[1] * k * U, pz(p[2]) + d[2] * k * U, r * smooth(0, 0.14, u), c); };   // u: 0 far off, 1 there
-  const ARMS = 1.12;   // how large a molecule is with its arms, in places
+  const CORE = 0.82, ARMS = 0.46, REACH = 0.92;   // how large the middle of a molecule and each of its arms is, and how far an arm reaches, in places
+  /* one in flight, with three arms, turning a little */
+  const whole = (p, d, u, n) => { fly(p, d, u, U * CORE, GAS[0]); for (let a = 0; a < 3; a++) { const w = a * 2.094 + n + u * 2.5; fly([p[0] + Math.cos(w) * REACH, p[1] + 0.35 * Math.sin(w * 2 + n), p[2] + Math.sin(w) * REACH], d, u, U * ARMS, ARM); } };
   function single(r, k, t, wait) {
-    const all = turnFor(r, k), lands = FLY + 0.2, bounces = (p, n, at, c) => { const u = (t - at) / FLY, d = from(n); if (u > -1 && u <= 0) fly(p, d, 1 + u, U * (c === GAS[0] ? ARMS * 0.8 : 0.6), c); else if (u > 0 && u < 1) { const e = from(n + 500, 1.6); fly([p[0] + e[0], p[1] + 1.6, p[2] + e[2]], e, 1 - u, U * (c === GAS[0] ? ARMS * 0.8 : 0.6), c); } };
+    const all = turnFor(r, k), lands = FLY + 0.2, bounces = (p, n, at, c) => { const u = (t - at) / FLY, d = from(n); const one = (q, e, v) => (c === GAS[0] ? whole(q, e, v, n) : fly(q, e, v, U * 0.6, c)); if (u > -1 && u <= 0) one(p, d, 1 + u); else if (u > 0 && u < 1) { const e = from(n + 500, 1.6); one(p, e, 1 - u); } };
     /* one that stays: with its arms until the other gas has come */
-    const stays = (p, lands, loses) => { if (t < lands) return; const bare = smooth(loses, loses + 0.4, t); hue.copy(GAS[0]).lerp(ring(k), 0.68 * bare); film.put(px(p[0]), py(p[1]) + (1 - bare) * U * 0.25, pz(p[2]), U * mix(ARMS, FIT, bare), hue); };
+    const stays = (p, arms, lands, loses) => { if (t < lands) return; const bare = smooth(loses, loses + 0.4, t); hue.copy(GAS[0]).lerp(ring(k), 0.68 * bare); film.put(px(p[0]), py(p[1]) + (1 - bare) * U * 0.25, pz(p[2]), U * mix(CORE, FIT, bare), hue); if (bare < 1) for (const [a, b, c] of arms) film.put(px(p[0] + a * REACH), py(p[1] + b * REACH), pz(p[2] + c * REACH), U * ARMS * (1 - bare), ARM); };
     const loses0 = STARTS[4] + 0.6;
-    const draw = () => { stays(all.first, lands, loses0); for (const q of all.rest) stays(q.p, q.lands, q.turns); };
-    const d0 = from(3, 0.5); if (t < lands && t > lands - FLY) fly(all.first, d0, 1 - (lands - t) / FLY, U * ARMS, GAS[0]);
+    const draw = () => { stays(all.first, all.arms, lands, loses0); for (const q of all.rest) stays(q.p, q.arms, q.lands, q.turns); };
+    const d0 = from(3, 0.5); if (t < lands && t > lands - FLY) whole(all.first, d0, 1 - (lands - t) / FLY, 3);
     bounces([all.first[0], all.first[1] + 1.5, all.first[2]], 4, lands + FLY + 0.3, GAS[0]);
     const near = all.rest.filter(q => q.near);
-    for (const q of near) { const u = (t - q.lands) / FLY; if (u > -1 && u < 0) fly(q.p, from(q.way), 1 + u, U * ARMS, GAS[0]); const v = (t - q.turns) / FLY; if (v > -1 && v < 0) fly([q.p[0], q.p[1] + 1, q.p[2]], from(q.way + 90), 1 + v, U * 0.6, GAS[1]); else if (v >= 0 && v < 1) { const e = from(q.way + 700, 1.6); fly([q.p[0], q.p[1] + 1.4, q.p[2]], e, 1 - v, U * 0.36, GONE); } }
+    for (const q of near) { const u = (t - q.lands) / FLY; if (u > -1 && u < 0) whole(q.p, from(q.way), 1 + u, q.way); const v = (t - q.turns) / FLY; if (v > -1 && v < 0) fly([q.p[0], q.p[1] + 1, q.p[2]], from(q.way + 90), 1 + v, U * 0.6, GAS[1]); else if (v >= 0 && v < 1) { const e = from(q.way + 700, 1.6); fly([q.p[0], q.p[1] + 1.4, q.p[2]], e, 1 - v, U * 0.42, ARM); } }
     /* and those that come too late */
     if (!near.length) return draw;
     for (let n = 0; n < 30; n++) bounces([near[(n * 7) % near.length].p[0], near[(n * 7) % near.length].p[1] + 1.3, near[(n * 7) % near.length].p[2]], n + 40, STARTS[1] + 2.5 + (SHOW[1] + SHOW[2] - 3.9) * n / 30, GAS[0]); for (let n = 0; n < 8; n++) bounces([near[(n * 11) % near.length].p[0], near[(n * 11) % near.length].p[1] + 1, near[(n * 11) % near.length].p[2]], n + 140, STARTS[4] + SHOW[4] - 1 + n * 0.1, GAS[1]);
@@ -136,7 +141,7 @@ export function createCover(stage) {
     shower: { x: MID, y: 5.6, z: Z, wide: 8, high: 6.4, tilt: 0.14, turn: 0.2 }, empty: { x: MID + 0.4, y: 2.6, z: Z, wide: 8.2, high: 5.4, tilt: 0.24, turn: 0.18 }, hot: { x: MID, y: 1.9, z: Z, wide: 7, high: 4.4, tilt: 0.34, turn: 0.2 },
     seat: { x: px(CUT.left - 2), y: py(CUT.tall + 5), z: PIECE.z, wide: 2.5, high: 1.9, tilt: 0.36, turn: 0.26 }, film: { x: PIECE.x, y: 2.5, z: PIECE.z, wide: 6.2, high: 4.8, tilt: 0.2, turn: 0.2 }   // from as far off as all that has fallen there is high
   };
-  let clock = 0.9, s = TURNS, begun = null, cleared = null, since = 0, shownAt = 0, old = true, last = null, one = 0, which = null, wasOne = false, top = CUT.tall; const lifts = [0, 0];
+  let clock = 0.9, s = 0, begun = null, cleared = null, since = 0, shownAt = 0, old = true, last = null, one = 0, which = null, wasOne = false, top = CUT.tall; const lifts = [0, 0];
   return {
     group, onDark: ['empty'],
     /* hand: { wait }; part: what is looked at closely, or null */
@@ -197,11 +202,11 @@ export function createCover(stage) {
       loose.end();
       return { gas: pace, stands: STANDS, one: SLOWER, turn: Math.min(end, Math.floor(s) + 1), steady: true };
     },
-    parts: () => ({
+    parts: () => (wasOne ? { seat: [[X0 - 0.1, X1 + 0.1, 0.1, PIECE.y + CUT.high * U, BEHIND - 0.1, PIECE.z + 0.1]] } : {
       shower: [[MID - SIDE - 0.8, MID + SIDE + 0.8, TEE - 0.15, TEE + 3, Z - 0.8, Z + 0.8], [MID - 2.5, MID + 2.5, PLATE - 0.05, PLATE + 0.3, Z - 2.5, Z + 1.9]], hot: [[MID - WAFER - 0.25, MID + WAFER + 0.25, LOW, FLAT + 0.05, Z - WAFER - 0.2, Z + WAFER + 0.25]], empty: [[PUMP[0] - 0.75, PUMP[0] + 0.75, PUMP[1] - 0.75, PUMP[1] + 0.75, FAR, FAR + 0.2], [LEFT + 0.1, RIGHT - 0.1, FLAT + 0.1, PLATE - 0.1, Z - 2.4, Z + 1.8]],
       seat: [[X0, X0 + CUT.left * U + 0.2, PIECE.y + CUT.tall * U, PIECE.y + CUT.tall * U + 0.5, BEHIND, PIECE.z + 0.1]], film: [[X0 - 0.1, X1 + 0.1, 0.1, PIECE.y + CUT.tall * U + 0.35, BEHIND - 0.1, PIECE.z + 0.08]]
     }),
-    names: () => [['shower', MID, TEE + 3.35, Z], ['empty', PUMP[0] - 0.3, PUMP[1] - 1.0, FAR + 0.1], ['hot', MID, LOW - 0.1, NEAR], ['seat', X0 + CUT.left * U * 0.5, py(top) + 0.95, PIECE.z], ['film', PIECE.x, 0.02, PIECE.z + 0.9]],
+    names: () => [['shower', MID, TEE + 3.35, Z], ['empty', PUMP[0] + 0.12, PUMP[1] - 1.0, FAR + 0.1], ['hot', MID, LOW - 0.1, NEAR], ['seat', X0 + CUT.left * U * 0.5, py(top) + 0.95, PIECE.z], ['film', PIECE.x, 0.02, PIECE.z + 0.9]],
     looks
   };
 }
