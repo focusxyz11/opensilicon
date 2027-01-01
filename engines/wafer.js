@@ -7,7 +7,7 @@
 import { mulberry } from './copies.js';
 
 const N = 14, MEAN = 0.845, SPREAD = 0.045, SLOW = 0.1, RIM = 0.94;
-export const WAFERS = 3, HELPS = 0.7, FASTER = 1.15, HOT = 1.3, THROWN = 20, MIDDLE = MEAN, CUT = [0.7, 1.3];   // what is asked: this much faster than it was drawn for, on so much of the energy, with so few thrown away; CUT: where the slowest can be cut off, by how long they take at today's voltage
+export const WAFERS = 3, HELPS = 0.7, FASTER = 1.15, HOT = 1.3, THROWN = 12, MIDDLE = MEAN, CUT = [0.7, 1.3];   // what is asked: this much faster than it was drawn for, on so much of the energy, with so few thrown away; CUT: where the slowest can be cut off, by how long they take at today's voltage
 const SHAPES = [(x, y) => (x * x + y * y) ** 1.6, (x, y) => ((x * 0.8 + y * 0.6 + 1) / 2) ** 3, (x, y) => Math.exp(-(((Math.hypot(x, y) - 0.5) / 0.16) ** 2)) * 0.8];
 const kept = new Map();
 export function copiesOf(k) {

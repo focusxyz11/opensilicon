@@ -103,7 +103,7 @@ const drawn = H.draw((g, o, say, i, h) => {
   g.box(bar - 2.5, top, 5, Y(ran) - top, P.ink, 0.7);
   /* the flag: what one says. It can be pulled as long as nothing was run */
   const ys = never ? end : Y(S.said || 1400), x1 = bar + 13, yf = clamp(ys, top + 19, end - 19), two = (a, b, tone) => { lab(x1 + grip / 2, yf - 16, a, 'c', true, tone); lab(x1 + grip / 2, yf + 1, b, 'c', true, tone); };
-  for (const n of wide || end - top > 250 ? [100, 500, 1000, 2000, 3000] : [100, 1000, 3000]) { const y = Y(n); g.line([[bar + 3, y], [bar + 8, y]], P.quiet, 1); if (Math.abs(y - yf) > 27 || !(S.said || open)) lab(bar + 12, y - 8, whole(n)); }
+  for (const n of wide || end - top > 250 ? [100, 500, 1000, 2000, 3000] : [100, 1000, 3000]) { const y = Y(n); g.line([[bar + 3, y], [bar + 8, y]], P.quiet, 1); if (Math.abs(y - yf) > 27 || !(S.said || open)) lab(bar + 12, y - 8, n === 100 ? say('labels.which', { n: 100 }) : whole(n)); }
   if (S.said || open) {
     if (open) h.hold('said', { at: [x1 + grip / 2, ys], on: [x1 - 4, yf - 25, grip + 12, 50], by: [0, (end - top) / 80], to: ([, y], st) => { const n = rowAt(y); st.said = y >= end - 4 ? NEVER : Math.max(30, Math.round(n / (n < 600 ? 1 : 10)) * (n < 600 ? 1 : 10)); } });
     if (!open) g.line([[bar + 4, ys], [x1 + 3, clamp(ys, yf - 14, yf + 14)]], flag, 2);   // once the rows run it stands as it was said, and is no more to be pulled
@@ -117,18 +117,13 @@ const drawn = H.draw((g, o, say, i, h) => {
     if (st.ran >= o.end && !st.known[o.number]) st.known = { ...st.known, [o.number]: { said: st.said, ran: o.end, met: metOf(st), ends: o.never ? NEVER : o.end } };
   } });
   g.knob(bar, yd);
-  /* the row that came back, in the same squares, under the one that it is again: the part that is in the picture, or the first one that is not all alike */
-  const y0 = end + (wide ? 34 : 27);
-  if (!back) lab(x0, y0 - 14, say('labels.ring', { n: whole(cols), all: whole(CELLS) }), 'l', true);
-  else {
-    const { was, again, row } = back, at = (n, k) => row[(n + k) % CELLS], mixed = n => { for (let k = 1; k < cols; k++) if (at(n, k) !== at(n, 0)) return true; return false; };
-    let n = skip; for (let k = 0; k < CELLS && !mixed(n); k++) n++;
-    [[was, P.ink], [again, o.right ? P.accent : P.hot]].forEach(([j, tone], l) => {
-      const y = y0 + l * (s + 5); g.box(x0, y, cols * s, s, tone, 0.07);
-      for (let k = 0, from = 0; k <= cols; k++) if (k === cols || at(n, k) !== at(n, from)) { if (at(n, from)) g.box(x0 + from * s, y, (k - from) * s, s, tone, 0.66); from = k; }
-      lab(x0 + cols * s + 9, y + s / 2 - 7, say('labels.which', { n: whole(j + 1) }), 'l', !!l, l ? tone : null);
-    });
-  }
+  /* under the picture the whole ring, laid out in one line: the last row that was run, with all its squares, and the part of it that the picture shows, so that one sees what has gone out at one side come
+     in at the other. And when a row has come back, it lies there under the one that it is again */
+  const y0 = end + (wide ? 40 : 30), unit = cols * s / CELLS, deep = wide ? 12 : 10, strip = (row, y, tone) => { g.box(x0, y, cols * s, deep, tone, 0.1); for (let k = 0, from = 0; k <= CELLS; k++) if (k === CELLS || row[k] !== row[from]) { if (row[from]) g.box(x0 + from * unit, y, Math.max(2, (k - from) * unit), deep, tone, 0.7); from = k; } };
+  const a = (skip % CELLS) * unit, b = a + cols * unit, part = (a, b) => { c.save(); c.globalAlpha = 0.07; c.fillStyle = P.ink; c.beginPath(); c.moveTo(x0, end + 1); c.lineTo(x0 + cols * s, end + 1); c.lineTo(x0 + b, y0 - 2); c.lineTo(x0 + a, y0 - 2); c.fill(); c.restore(); g.frame(x0 + a, y0 - 2, b - a, deep + 4, P.ink, 1.5); };
+  strip(back ? back.row : o.picture[clamp(now_ - i.from, 1, tall) - 1], y0, P.ink);
+  if (back) { const tone = o.right ? P.accent : P.hot; strip(back.row, y0 + deep + 5, tone); lab(x0 + cols * s + 9, y0 + deep / 2 - 8, say('labels.which', { n: whole(back.was + 1) })); lab(x0 + cols * s + 9, y0 + deep * 1.5 - 1, say('labels.which', { n: whole(back.again + 1) }), 'l', true, tone); }
+  else { part(a, Math.min(b, cols * s)); if (b > cols * s) part(0, b - cols * s); lab(x0, y0 + deep + 7, say('labels.ring', { all: whole(CELLS) }), 'l', true); }
   if (page) saying(tells(o, say, S));
   /* not there yet: it is drawn again */
   h.ease('again', 0); if (left > 0.03) h.ease('again', 1, 1e9);
