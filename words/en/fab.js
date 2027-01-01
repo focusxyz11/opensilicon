@@ -223,7 +223,7 @@ export default {
   steps: {
     bare: { name: 'Bare silicon', lead: '[[One perfect crystal|silicon]]. Nothing has been drawn on it yet.' },
     films: { name: 'Films, one on another', lead: '[[Two|sige]] [[kinds|sheet]] of crystal, grown in turn. Only one of them will stay.' },
-    rowsPrint: { name: 'Light draws', lead: 'A [[mask]] throws light down, and the [[film|resist]] changes [[where it lands|lit]].' },
+    rowsPrint: { name: 'Light draws', lead: 'A [[mask]] throws light back down. [[Where it lands|lit]] the [[film|resist]] stays, the rest is washed off.' },
     rowsCarve: { name: 'Carve the rows', lead: 'What the [[film|lit]] does not cover is eaten away.' },
     standCover: { name: 'A gate that will not stay', lead: 'A [[stand-in|standin]] is poured over everything. It only keeps the place.' },
     standPrint: { name: 'Light draws again', lead: 'Lines this time: one for every gate.' },

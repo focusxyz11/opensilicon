@@ -80,7 +80,7 @@ export function build(i, p) {
     const drawn = less(AREA, open);
     drawn.forEach(r => put(q > 0.44 ? 'lit' : 'resist', r, top, top + film));
     open.forEach(r => put('resist', r, top, top + film * (1 - gone)));
-    if (hang > 0.01) { less([-HALF - 14, HALF + 14, BACK - 14, 14], drawn).forEach(r => out.mask.push([r[0], r[1], top + MASK_UP, top + MASK_UP + 3, r[2], r[3]])); drawn.forEach(r => out.bright.push([r[0], r[1], top + MASK_UP, top + MASK_UP + 3, r[2], r[3]])); }
+    if (hang > 0.01) { less([-HALF - 14, HALF + 14, BACK - 14, 14], drawn).forEach(r => out.mask.push([r[0], r[1], top + MASK_UP, top + MASK_UP + 7, r[2], r[3]])); drawn.forEach(r => out.bright.push([r[0], r[1], top + MASK_UP, top + MASK_UP + 6.4, r[2], r[3]])); }
     if (shine > 0.01) drawn.forEach(r => out.light.push([r[0], r[1], top + film, top + MASK_UP, r[2], r[3]]));
     return { hang, shine, from: top + MASK_UP };
   };

@@ -45,7 +45,7 @@ export function createSpot(stage, kit) {
       meshes.glass.castShadow = clear < 0.5;
       meshes.glass.renderOrder = clear > 0.02 ? 3 : 0;
       /* the mask: what swallows the light, and what throws it on */
-      for (const m of ['mask', 'bright']) { looks[m].opacity = (0.9 + 0.1 * dark) * now.hang; meshes[m].position.y = 40 * (1 - now.hang); meshes[m].castShadow = false; }
+      for (const m of ['mask', 'bright']) { looks[m].opacity = now.hang; meshes[m].position.y = 40 * (1 - now.hang); meshes[m].castShadow = false; }
       looks.bright.color.set(BRIGHT); looks.bright.userData.side.set(BRIGHT);
       thrown.set([-HALF, HALF, BACK, 0], now.from ?? 0, FROM, quiet ? 0 : 0.72 * (1 - dark) * (now.shine ?? 0));
       looks.light.opacity = 0.34 * (1 - dark) * now.shine;
