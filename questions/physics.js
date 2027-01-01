@@ -24,12 +24,12 @@ const H = hands('physics', { noise: AT, streams: START, met: false }, (u, v, s) 
    Tries that came to the very same place, just where they should, do not roll: they lie on each other in the middle, two and two (same), and what is a little off lies beside them */
 export const GOOD = 0.05, heapOf = (offs, NEAR, FAR) => { const STEP = GOOD / NEAR; const high = new Map(), at = c => high.get(c) ?? 0, good = c => c >= -NEAR && c < NEAR; const same = offs.filter(e => Math.abs(e) < 1e-4).length; let n = 0; return offs.map((e, k) => ({ e, k })).sort((a, b) => Math.abs(b.e) - Math.abs(a.e)).map(({ e, k }) => { if (Math.abs(e) < 1e-4) return { c: -(n % 2), up: n++ >> 1, fine: true, past: 0, same: true }; const fine = Math.abs(e) <= GOOD; let c = clamp(Math.floor(e / STEP), fine ? -NEAR : -FAR, fine ? NEAR - 1 : FAR - 1); if (!fine && good(c)) c = e > 0 ? NEAR : -NEAR - 1; if (same && (c === 0 || c === -1)) c = e > 0 ? 1 : -2; const past = Math.abs(e) > FAR * STEP ? Math.sign(e) : 0; if (past) while (at(c) > 3) c -= past; else for (;;) { const next = (k % 2 ? [c - 1, c + 1] : [c + 1, c - 1]).find(n => n >= -FAR && n < FAR && good(n) === good(c) && !(same && (n === 0 || n === -1)) && at(n) < at(c) - 1); if (next === undefined) break; c = next; } high.set(c, at(c) + 1); return { c, up: at(c) - 1, fine, past }; }); };
 /* why it is too far off. Shaken so hard that not even six open gates would do, that is said; else every current brings a shake as large as any other's, so a thin one brings more of
-   it than of the sum, and those of many partly cancel. Whoever goes on shaking once it was near enough is told which of the two has given way (met) */
+   it than of the sum, and those of many partly cancel; what they have in common does not. Whoever goes on shaking once it was near enough is told which of the two has given way (met) */
 export function whyFar(i, met) {
   const streams = Array.from({ length: STREAMS }, (_, k) => i[`c${k + 1}`]), at = c => runEngine(engine, { ...i, ...asInput(c) }), open = streams.some(a => a);
   if (i.noise < LEAST - 1e-9) return 'labels.calm';
   if (!open) return 'labels.few';
-  if (!at(Array(STREAMS).fill(1)).passes) return !met ? 'lost' : at(streams).values.bits > GOOD ? 'labels.neither' : 'labels.exact';
+  if (!at(Array(STREAMS).fill(1)).passes) return !met ? (i.common ? 'labels.shared' : 'lost') : at(streams).values.bits > GOOD ? 'labels.neither' : 'labels.exact';
   return streams.some(a => a > 0 && a < 0.6) ? 'labels.thin' : streams.some(a => !a) ? 'labels.few' : 'labels.thin';
 }
 /* what is missing, in the place of the line that says it is not there yet */
@@ -44,7 +44,7 @@ export default {
   draw: H.draw((g, o, say, i, h) => {
     const { P, B, c, lab } = g, w = Math.min(B.w, 620), x0 = B.x + (B.w - w) / 2, mx = x0 + w / 2, wide = w > 380, NEAR = wide ? 4 : 5, FAR = 7 * NEAR, STEP = GOOD / NEAR, col = w / (2 * FAR), pile = col * (wide ? 9 : 8) + 2, name = 18;
     /* from the top: the pool, its gates, the way down, the heap, the tower of the bits, the shaking */
-    const pool = name + (wide ? 12 : 5), gate = pool + (wide ? 16 : 8), grip = wide ? 32 : 26, ys = g.H - (wide ? 24 : 19), two = ys - (wide ? 34 : 25), apart = h.ease('apart', (h.s.met ||= o.passes) ? 1 : 0, 0.25), there = h.ease('there', apart > 0.97 ? 1 : 0, 0.3), one = two - 20 + (20 - pile - (wide ? 44 : 23)) * apart, top = one - pile, neck = top - (wide ? 6 : 1);
+    const pool = name + (wide ? 12 : 5), gate = pool + (wide ? 16 : 8), grip = wide ? 32 : 26, ys = g.H - (wide ? 24 : 19), two = ys - (wide ? 46 : 38), apart = h.ease('apart', (h.s.met ||= o.passes) ? 1 : 0, 0.25), there = h.ease('there', apart > 0.97 ? 1 : 0, 0.3), one = two - 20 + (20 - pile - (wide ? 44 : 23)) * apart, top = one - pile, neck = top - (wide ? 6 : 1);
     const pitch = w / STREAMS, T = pitch * 0.64, from = k => x0 + pitch * k + (pitch - T) / 2, flow = h.s.streams.map((a, k) => h.ease(`c${k}`, a, h.held ? 0.001 : 0.16)), sum = flow.reduce((s, a) => s + a, 0), thin = wide ? 0.42 : 0.5, common = i.common;
     /* what should come out, and how far off is still good: one strip under both heaps */
     g.box(mx - NEAR * col, top - 2, 2 * NEAR * col, one + (two - one) * apart - top + 2, P.accent, 0.13);
@@ -66,6 +66,8 @@ export default {
     { const room = x0 + w - 74, at = Math.min(mx + Math.max(m, NEAR * col) + 8, room); lab(at, one + (m > at - mx - 8 ? 9 : 5), say('labels.mean')); }
     /* what shakes both of them: a wave that grows wilder along its way, and one grip that goes along it */
     c.font = '600 13.5px Inter, system-ui, sans-serif'; const text = `‹ ${say('labels.shaking')} ›`, long = c.measureText(text).width + 34, start = x0 + long / 2, till = x0 + w - long / 2, xk = start + (till - start) * (h.s.noise - 0.02) / 0.48, high = wide ? 13 : 11, tall = wide ? 34 : 30, yq = x => ys - high * (0.06 + 0.94 * (x - x0) / w) * Math.sin(2 * Math.PI * 17 * (x - x0) / w), way = (a, b) => Array.from({ length: 1 + Math.max(1, Math.ceil((b - a) / 2)) }, (_, n) => { const x = Math.min(b, a + n * 2); return [x, yq(x)]; });
+    /* where the shaking begins to count, and a pointer on the grip that comes to stand there */
+    const least = start + (till - start) * (LEAST - 0.02) / 0.48, over = ys - tall / 2; g.line([[least, over - 7], [least, over - 1]], P.quiet, 1.6); lab(least - 5, over - 15, pct(LEAST, 0), 'r'); g.line([[xk, over - 5], [xk, over + 2]], P.accent, 2.4);
     g.line(way(xk, x0 + w), P.quiet, 1.4, null, 0.6); g.line(way(x0, xk), P.ink, 2);
     /* held at its end, so that the ring of the keys does not lie over its name */
     const end = long / 2 + 3; h.hold('noise', { at: [xk - end, ys], on: [xk - end - 7, ys - 24, 2 * end + 14, 48], to: ([x], s) => { s.noise = clamp(0.02 + 0.48 * (x + end - start) / (till - start), 0.02, 0.5); }, by: [(till - start) / 48, 0] });
@@ -74,7 +76,7 @@ export default {
     flow.forEach((a, k) => { const x = from(k) + a * T, end = x0 + pitch * (k + 1); g.box(k ? from(k) - (pitch - T) : x0, gate - 3, (k ? pitch - T : (pitch - T) / 2), 6, P.ink); g.box(x, gate - 2.5, from(k) + T - x, 5, P.quiet); if (k === STREAMS - 1) g.box(from(k) + T, gate - 3, end - from(k) - T, 6, P.ink); });
     flow.forEach((a, k) => { const x = from(k) + a * T, over = h.hold(`c${k + 1}`, { at: [x, gate], on: [x0 + pitch * k, pool - 18, pitch, gate + 38 - pool + 18], to: ([to], s) => { const v = clamp((to - from(k)) / T, 0, 1); s.streams = s.streams.map((b, j) => (j === k ? (v < 0.04 ? 0 : v) : b)); }, by: [T / 20, 0] }), n = over ? 7 : 6; c.fillStyle = '#fffdf8'; c.beginPath(); c.roundRect(x - n - 1.5, gate - grip / 2 - 1.5, 2 * n + 3, grip + 3, n + 1.5); c.fill(); c.fillStyle = P.accent; c.beginPath(); c.roundRect(x - n, gate - grip / 2, 2 * n, grip, n); c.fill(); });
     /* the names, each on what it names */
-    if (!common || w > 300) lab(x0, 2, say('labels.gates')); if (common) lab(x0 + w, 2, say('labels.together'), 'r');
+    lab(x0, 2, say('labels.gates'));
     const low = pile - 2; h.way(x0, one - low, say('labels.matter', { n: TRIES }), 'switch/larger.electrons'); if (there > 0) h.way(x0, two - low, say('labels.bits'), 'blocks/stack.adder'); lab(mx + NEAR * col + 8, one - low, say('labels.good'), 'l', false, P.accent);
     if (typeof document !== 'undefined') saying(say(whyFar(i, h.s.met)));
   })
