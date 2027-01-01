@@ -55,13 +55,13 @@ export function createWays(host, now, { onMachine = null, onForm = null, onAsks 
     root, form, reading,
     /* in the lab: which of the three is in view; on a page that is read, the part of it (kit/leaf.js), or null at its sources */
     shows(w) { for (const [k, a] of Object.entries(links)) if ((k === w) !== a.hasAttribute('aria-current')) { if (k === w) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } },
-    /* the layer in view, by its name, or null for the whole stack; and the machine, if it is not today's: that has one room where it is made. page: the layer whose page is read, or null */
-    at(id, machine = null, page = null) {
-      const key = `${id}|${machine}|${page}`; if (said === key) return; said = key; layer = id; const own = machine ? `-${machine}` : '', i = Math.max(0, MACHINES.findIndex(m => m.id === machine));
+    /* the layer in view, by its name, or null for the whole stack; and the machine, if it is not today's: that has one room where it is made. page: the layer whose page is read, or null; name: what the machine beside the brain is called, once parts are in it */
+    at(id, machine = null, page = null, name = null) {
+      const key = `${id}|${machine}|${page}|${name}`; if (said === key) return; said = key; layer = id; const own = machine ? `-${machine}` : '', i = Math.max(0, MACHINES.findIndex(m => m.id === machine));
       links.works.href = PAGES.works + ((now !== 'works' && !machine && id && wasAt(id)) || `#${id ? `${id}-` : ''}stack${own}`); links.made.href = PAGES.made + (own ? `#${machine}-works` : id ? `#make-${id}` : '');
       links.asks.href = (now === 'works' ? '' : PAGES.works) + ASKS;
       if (page) for (const [k, part] of [['works', ''], ['made', '-made'], ['asks', '-open']]) links[k].href = `${READ}-${page}${part}`;   // while a layer's page is read, the three are its parts
-      if (now !== 'brain') { which.textContent = nameOf(i); rows.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); } else which.textContent = word('lab.ways.brain');
+      if (now !== 'brain') { which.textContent = nameOf(i); rows.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); } else which.textContent = name ?? word('lab.ways.brain');
       rows.forEach((a, k) => { a.href = `${PAGES.works}#${id ? `${id}-` : ''}stack${k ? `-${MACHINES[k].id}` : ''}`; });
     }
   };

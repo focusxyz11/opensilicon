@@ -96,7 +96,7 @@ test('each part that can be borrowed has a place to take it from and one to lie,
   for (const [id, p] of Object.entries(PARTS)) {
     const at = LAYERS[p.layer].id, own = plates[p.layer].spots; assert.equal(partAt(p.layer), id);
     for (const g of p.grips) assert.ok(own.some(s => s.id === g), `${id} is taken by ${g}, which is not there`);
-    for (const k of ['put', 'machine', 'after', 'name', 'keeps', 'guess', 'whole', ...(id === 'veins' ? ['lead'] : id === 'web' ? ['start', 'both', 'forgets'] : ['first', 'package'])]) assert.ok(W.borrow[id][k], `${id}: ${k}`);
+    for (const k of ['put', 'after', 'name', 'keeps', 'guess', 'whole', ...(id === 'veins' ? ['lead'] : id === 'web' ? ['start', 'both', 'forgets'] : ['first', 'package'])]) assert.ok(W.borrow[id][k], `${id}: ${k}`);
     for (const f of p.from) assert.ok(FACTS.some(x => x.id === f) || brainFact(f), f);
     for (let n = 1; n <= FITS; n++) for (const supply of [0.12, 0.2, V_TOP]) for (const whole of [true, false]) { const now = { supply, answers: n }, say = spoken(saysOf(id, whole ? null : id, now)).join(' '), fill = numbersOf(id, now); assert.ok(say, `${id} says nothing of ${n}`); for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b); assert.ok(judge(id, now).problem >= 0); }
     assert.ok(at);

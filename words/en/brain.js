@@ -4,10 +4,10 @@
    with a line for the pointer and a short story. */
 export default {
   rail: 'The brain',
-  about: 'A brain and today\'s machine, each opened into the same eight layers, in one picture that is cut by a line you can move.',
+  about: 'A brain and a machine, each opened into the same eight layers, in one picture that is cut by a line you can move.',
   opening: 'The brain is on its way',
   failed: 'The brain did not load. Please open the page again.',
-  seam: 'The line between the brain and today\'s machine',
+  seam: 'The line between the brain and the machine',
   both: 'The problem both have',
   whole: 'The whole stack',
   back: 'Back',
@@ -19,11 +19,11 @@ export default {
   /* beside what is kept and what is guessed, while a machine is built for somebody (lab/needs.js) */
   needs: 'The people are made up, and what they ask for with them. We count {thinks} words of thinking for an answer. The price is that of the lab\'s machine that comes nearest: nobody has priced borrowed parts.',
   borrow: {
-    back: 'Give it back', whole: 'What did it do to the whole?', where: 'Where is the problem now?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.', heldBack: 'Let go of it over the brain, and it is given back.', pullBack: 'Pull it back over the line', own: 'A brain\'s part for the {layer}',
-    chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', places: 'places to stand on', before: 'Today\'s machine', wholeName: 'One part from a brain', sheets: 'memory chips', degrees: '°C at the warmest', warmest: '°C where it is warmest',
+    back: 'Give it back', whole: 'What did it do to the whole?', where: 'Where is the problem now?', pull: 'Pull it over the line', held: 'Let go of it over the machine.', heldBack: 'Let go of it over the brain, and it is given back.', pullBack: 'Pull it back over the line', own: 'A brain\'s part for the {layer}',
+    chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', places: 'places to stand on', before: 'Today\'s machine', came: 'What came of it?', sheets: 'memory chips', degrees: '°C at the warmest', warmest: '°C where it is warmest',
     supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Ask for more answers', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' }, high: { name: 'Pieces on each other', at: '{high}' }, stream: { name: 'How fast the water runs', at: '{flow} ml a minute' }, ease: { name: 'How easily it changes', at: '{ease}%' }, rest: { name: 'Rest at night', at: '{dreams} dreams' }, days: { name: 'Days with the boy', at: '{day}' }, pinch: { name: 'How big the pinch', at: '{pinch}' }, none: 'none', one: 'one in {among}',
     gate: {
-      put: 'Put this gate into the machine', machine: 'With a borrowed gate', after: 'with a borrowed gate', name: 'A borrowed gate',
+      put: 'Put this gate into the machine', after: 'With a borrowed gate', name: 'A borrowed gate',
       keeps: 'What it saves is calculated by the law of the race. How low it may go is calculated as for today\'s switch: the push gets smaller, the difference between two switches does not.',
       guess: 'That it is as quick as today\'s switch, and that two of them differ as much. Nobody has built one like it.',
       first: 'Its charges move as one now, so it needs far less push. Lower the voltage.',
@@ -35,7 +35,7 @@ export default {
       much: 'a borrowed gate', of: 'at {volts} volts, not {top}', still: 'at {volts} volts, as before'
     },
     contact: {
-      put: 'Put this contact into the machine', machine: 'With borrowed contacts', after: 'with borrowed contacts', name: 'Borrowed contacts',
+      put: 'Put this contact into the machine', after: 'With borrowed contacts', name: 'Borrowed contacts',
       keeps: 'What it gains and what it loses is calculated by the law of the race, for the machine that comes nearest to it: small adders inside the memory. One like that has been built, to try it.',
       guess: 'That both are one idea. A real contact needs no adder: its strength alone does the sum. And the machine is one small sample, copied until it is as large as today\'s.',
       first: 'Numbers are used where they lie, so a word comes {sooner} times sooner. Now ask for more answers at once.',
@@ -46,7 +46,7 @@ export default {
       switch: 'The problem is here now. The adders lie in the memory, and switches that keep well are slow.'
     },
     both: {
-      machine: 'With both', after: 'with both', name: 'Two parts from a brain', back: 'Give them back',
+      back: 'Give them back',
       few: '{after} words a second, not {before}. But so few answers hardly need a quicker switch. Ask for more at once.',
       whole: 'Alone, the gate hurried nothing. With the contacts the problem came to it: {after} words a second, not {alone}.',
       many: 'With {answers} answers at once today\'s machine is ahead of both: it reads once for all.',
@@ -60,7 +60,7 @@ export default {
     },
     /* a machine of the visitor's own, with parts that have no name together: what the last of them did, why, and what holds it up now */
     mix: {
-      name: 'Your own machine', keeps: 'What each part does is calculated by its own engine, and all of them together by one law, that of the race.', guess: 'That these parts would bear each other. No one has put them into one machine, so this one is an idea.', with: 'With {part}', without: 'Without {part}', together: 'All together', after: 'with {parts}', and: 'and', back: 'Give them all back',
+      keeps: 'What each part does is calculated by its own engine, and all of them together by one law, that of the race.', guess: 'That these parts would bear each other. No one has put them into one machine, so this one is an idea.', with: 'With {part}', without: 'Without {part}', together: 'All together', after: 'With {parts}', and: 'and', back: 'Give them all back',
       parts: { gate: 'the gate', contact: 'the contacts', cell: 'the cell', fold: 'the fold', veins: 'the vessels', web: 'the web' },
       short: { gate: 'gate', contact: 'contacts', cell: 'cell', fold: 'fold', veins: 'vessels', web: 'web' },
       faster: '{With}: {after} words a second, not {thenAll}.', slower: '{With} it is slower: {after} words a second, not {thenAll}.',
@@ -84,7 +84,7 @@ export default {
       titles: { package: 'How high?' }, sides: { package: 'Piles, {high} pieces high' }
     },
     fold: {
-      put: 'Put this fold into the machine', machine: 'With a borrowed fold', after: 'with a borrowed fold', name: 'Laid on each other',
+      put: 'Put this fold into the machine', after: 'With a borrowed fold', name: 'Laid on each other',
       first: 'A chip cannot be folded, but laid on another it can be. Numbers fall straight down: {after} words a second, not {before}.',
       more: 'Read once, used by all, and no road: {after} words a second, not {before}. But where does all the heat go?',
       whole: '{after} words a second, not {before}. What lies close together gets warm together: {warm} at the bottom of its piles.',
@@ -99,7 +99,7 @@ export default {
       roomGuess: 'That the heat is the same all over a pile. In a real one some spots are warmer, and it may have to rest sooner.'
     },
     veins: {
-      put: 'Put these vessels into the machine', machine: 'With borrowed vessels', after: 'with borrowed vessels', name: 'Cooled from inside',
+      put: 'Put these vessels into the machine', after: 'With borrowed vessels', name: 'Cooled from inside',
       lead: 'Water keeps it at {warm}, not {warmNow}, and its pump takes {pump} watts. But no word comes sooner. How slowly may it run?',
       worse: 'It runs so slowly that it is worse than no water: {warm} where it is warmest, not {warmNow}.',
       slow: 'Too slow. The water is hot before it is through, so the work has to wait: {after} words a second, not {before}.',
@@ -109,7 +109,7 @@ export default {
       guess: 'That a large machine is cooled as well as that small one, the same everywhere, and that its pump and pipes lose as much as theirs: nearly all of what goes in.'
     },
     web: {
-      put: 'Put this web into the machine', machine: 'With a borrowed web', after: 'with a borrowed web', name: 'It learns while it works',
+      put: 'Put this web into the machine', after: 'With a borrowed web', name: 'It learns while it works',
       /* what the small mind knew before anybody spoke with it, and what the boy without a voice says (engines/learns.js). Each word is one ball */
       old: ['good morning how are you', 'can i have some water please', 'i am very tired today', 'what time is it now', 'please open the window', 'thank you very much', 'the bus is late again', 'where is my other shoe', 'it is cold outside today', 'i would like some tea'],
       his: ['my dog ate the sofa', 'race you to the river', 'that joke was so bad', 'please hide my homework quickly', 'the cat has a plan', 'i am faster than you', 'good grief not again', 'my left shoe can fly', 'a dragon ate the bus'],
@@ -127,7 +127,7 @@ export default {
       guess: 'That a large mind would do the same. Large ones do forget: in tests with models of {size} billion numbers, what they scored in many subjects fell on average by {least} to {most}% while they were taught new tasks. Whether such dreams would save it, and what they cost, nobody knows. The sentences are ours.'
     },
     folded: {
-      machine: 'With fold and vessels', after: 'with fold and vessels', name: 'Folded, and cooled from inside', back: 'Give them back',
+      back: 'Give them back',
       whole: 'Each needs the other. Alone, the vessels hurried nothing and the fold got too warm. Now it is {after} words a second, at {warm}.',
       few: '{after} words a second, not {before}, and cool. For so few answers the fold alone is as quick. Ask for more at once, and pile it higher.',
       veins: 'Alone they hurried nothing. Between the folds they do: {after} words a second, not {alone}. Their pump takes {pump} watts. How slowly may it run?',
@@ -137,7 +137,7 @@ export default {
       titles: { package: 'Many coolers' }, sides: { package: 'Piles, {high} pieces high, with water between' }
     },
     cell: {
-      put: 'Put this cell into the machine', machine: 'With a borrowed cell', after: 'with a borrowed cell', name: 'A sum without an adder',
+      put: 'Put this cell into the machine', after: 'With a borrowed cell', name: 'A sum without an adder',
       first: 'It adds as the cell did, by being one piece: each contact lets its share through, and the flows meet. A word comes {sooner} times sooner.',
       more: 'No number is fetched, for one answer or for {answers}: {after} words a second, not {before}. Where is the problem now?',
       whole: 'No road and no rows: {after} words a second, not {before}. But a number that never moves needs a place of its own.',

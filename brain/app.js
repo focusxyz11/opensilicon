@@ -203,8 +203,8 @@ function leadAt(k, id, far) {
 const ATOM = LAYERS.length - 1, many = n => { const two = Number(n.toPrecision(2)); return two >= 1e9 ? `${two / 1e9} billion` : two >= 1e6 ? `${two / 1e6} million` : String(two).replace(/\B(?=(\d{3})+$)/g, ','); };
 const among = () => LEAST * (AS_BRAIN / LEAST) ** V('pinch'), wakes = () => { const none = V('pinch') < 0.005; return { none, ...(none ? { wetter: 1, dryer: 1 } : pinching.run({ among: among() }).values) }; };
 const pinchFill = () => { const q = wakes(), a = many(among()); return { among: a, brain: many(AS_BRAIN), wet: q.wetter < 10 ? q.wetter.toFixed(1) : many(q.wetter), silicon: many(q.dryer), pinch: q.none ? say('borrow.none') : say('borrow.one', { among: a }), easier: (easeOf(1e14) / SODIUM / 1e6).toFixed(0) }; };
-/* a machine by its parts, `with gate and fold`; and what is said at a layer where a part has something to say that was put in at another */
-const afterOf = set => { if (!set) return say('borrow.before'); if (SAID.borrow[set]) return say(`borrow.${set}.after`); const l = partsOf(set).map(p => say(`borrow.mix.short.${p}`)); return say('borrow.mix.after', { parts: `${l.slice(0, -1).join(', ')} ${say('borrow.mix.and')} ${l.at(-1)}` }); };
+/* a machine has one name, and that is what it is made of, `With gate and fold`: in the bar, beside the line, in the table and the race; and what is said at a layer where a part has something to say that was put in at another */
+const afterOf = set => { if (!set) return say('borrow.before'); if (SAID.borrow[set]?.after) return say(`borrow.${set}.after`); const l = partsOf(set).map(p => say(`borrow.mix.short.${p}`)); return say('borrow.mix.after', { parts: `${l.slice(0, -1).join(', ')} ${say('borrow.mix.and')} ${l.at(-1)}` }); };
 const awayOf = (what, p, id) => { const at_ = [taken, p === 'fold' ? 'mix' : p].find(q => SAID.borrow[q]?.[what]?.[id]); return say(`borrow.${at_}.${what}.${id}`, numbers()); };
 let listed = '';
 /* the numbers that go into the words now */
@@ -216,7 +216,7 @@ function tell() {
   if (key !== saidKey) {
     const fresh = () => {
       const w = thing && tells(thing.side, k, thing.id);
-      put(title, 'textContent', w ? w.name[0].toUpperCase() + w.name.slice(1) : taken && k === null ? (parts.length > 1 ? SAID.borrow[taken]?.name ?? say('borrow.mix.name') : say('borrow.wholeName')) : own ? say(`borrow.${can}.name`) : other ? awayOf('titles', other, id) : say(`layers.${id}.name`));
+      put(title, 'textContent', w ? w.name[0].toUpperCase() + w.name.slice(1) : taken && k === null ? say('borrow.came') : own ? say(`borrow.${can}.name`) : other ? awayOf('titles', other, id) : say(`layers.${id}.name`));
       put(lead, 'textContent', !w ? telling(state, k) : story ? say(ours(thing.side, k) ? `borrow.cell.parts.${id}.${thing.id}.story` : `parts.${id}.${thing.id}.story`, { ...IN_CELL, ...webFill(), ...pinchFill(), wires: numbers().wires }) : w.line);
       if (can) put(act.put, 'textContent', say(`borrow.${can}.put`)); put(act.give, 'textContent', k === null && parts.length > 1 ? SAID.borrow[taken]?.back ?? say('borrow.mix.back') : say('borrow.back')); put(act.down, 'textContent', own ? say('borrow.whole') : k === null ? say(taken ? 'borrow.where' : 'both') : k < COUNT - 1 ? `${word(`${LAYERS[k + 1].id}.rail`)} ↓` : say('whole')); put(act.back, 'textContent', say('back')); put(act.story, 'textContent', say('story')); put(act.trust, 'textContent', word('lab.frame.partly'));
       act.put.hidden = !can || !!mine || (!!thing && !(thing.side === 0 && PARTS[can].grips.includes(thing.id))); act.give.hidden = !taken || !!thing || !(mine || k === null); act.down.hidden = !!thing; act.down.classList.toggle('big', act.put.hidden); act.back.hidden = !thing; act.trust.hidden = !!thing; act.story.hidden = !thing || story; if (thing && !story) act.story.href = atWork(`${id}/stack${machineOf() === 'today' ? '' : `~${machineOf()}`}.${thing.id}`);
@@ -224,7 +224,7 @@ function tell() {
       keeps.replaceChildren(el('p', '', k === null ? real : say('real', { what: real.replace(/^./, c => c.toLowerCase()) })), el('p', '', word('lab.frame.guess', { what: mixed ? say('borrow.mix.guess') : wet ? say('borrow.veins.guess') : room ? say(`borrow.${other}.roomGuess`) : other ? say(`borrow.${other}.guess`) : own ? say(`borrow.${as}.guess`) : say(`layers.${id}.guess`) })));
       if (comes() && need.taken) keeps.append(el('p', '', say('needs', { thinks: THINKS })));
       if (from) { const p = el('p', '', `${say('from')} `); from.forEach((f, i) => { const { source, url } = sourceOf(f), a = el('a', '', source); a.href = url; a.target = '_blank'; a.rel = 'noopener'; p.append(i ? ', ' : '', a); }); keeps.append(p); }
-      heads.forEach((h, s) => { put(h.name, 'textContent', say(`layers.whole.${SIDE[s]}`)); put(h.sub, 'textContent', s && taken && (k === null || own) ? afterOf(taken).replace(/^./, c => c.toUpperCase()) : s && has('contact') && k === PROBLEM ? say('borrow.contact.packageAt') : k === null ? '' : say(`layers.${id}.${SIDE[s]}`)); });
+      heads.forEach((h, s) => put(h.sub, 'textContent', k === null || (s && (own || (has('fold') && id === 'blocks'))) ? '' : s && has('contact') && k === PROBLEM ? say('borrow.contact.packageAt') : say(`layers.${id}.${SIDE[s]}`)));   // what lies there; not where a part lies that came, nor of a road that a fold took away
       for (const e of [title, lead]) e.classList.remove('away');
       fading = 0;
     };
@@ -413,7 +413,7 @@ function draw(dt) {
   if (whole && column) document.body.style.setProperty('--beside', `${Math.round(2 * (column - midOf(0)) - 24)}px`);
   const memory = has('contact'), own_ = i => ['cell', 'fold', 'veins'].find(p => has(p) && SAID.borrow[p].takes[LAYERS[i].id]), rowOf = (q, i) => (own_(i) ? { much: say(`borrow.${own_(i)}.takes.${LAYERS[i].id}.much`), of: say(`borrow.${own_(i)}.takes.${LAYERS[i].id}.of`), new: true } : has('fold') && LAYERS[i].id === 'blocks' ? { ...takesOf('blocks', MACHINES[2].id, NUMBERS), new: true } : has('gate') && i === SWITCH ? { much: say(`borrow.${memory ? 'both' : 'gate'}.much`), of: (n => say(`borrow.${memory ? 'both.of' : n.volts === n.top ? 'gate.still' : 'gate.of'}`, n))(numbersOf(taken, now())), new: true } : memory && has('gate') && i === PARTS.contact.layer && problem() === i ? { much: say('borrow.both.rows.much'), of: say('borrow.both.rows.of'), new: true } : memory && MACHINES[1].changes.includes(LAYERS[i].id) ? { ...takesOf(LAYERS[i].id, MACHINES[1].id, NUMBERS), new: true } : q);
   spine.update({ gathered: smooth(0, 1, open), ends, column: column !== null && W - column > 250 ? column : null, at: deep, problem: problem(), there: !whole && Math.round(deep) === problem(), show: 1, width: '', wires: '', named: open < 0.5 ? over : null, active: cur, takes: taken ? TAKES.map(rowOf) : TAKES });
-  ways.at(aim === null ? null : LAYERS[aim].id);
+  const name = taken ? afterOf(taken) : null; ways.at(aim === null ? null : LAYERS[aim].id, null, null, name); put(heads[0].name, 'textContent', say('layers.whole.brain')); put(heads[1].name, 'textContent', name ?? say('layers.whole.machine'));
   nameThem(x, floor); sayThem(x);
 }
 
