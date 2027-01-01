@@ -5,15 +5,18 @@
 export default {
   line: {
     cover: { is: 'Gas streams out of a [[shower]] over a hot wafer. Where it lands it becomes a [[film]], sometimes only a few atoms thick.', without: 'Nothing would keep one wire from the next.' },
-    print: { is: 'Light falls through a [[mask|drawing]], and a [[lens]] makes the drawing small. Then the [[wafer|stage]] moves on, and the next chip gets the same. The room is lit in yellow, for other light would change the film.', without: 'Only films over everything, and no pattern in them.' },
+    print: { is: 'A [[drop of tin|drop]] glows. [[Mirrors]] throw its light on the [[mask|drawing]], make the drawing small, and lay it on a [[wafer|stage]], one place after another.', guess: 'The sizes, and the trace of light between two places, when it is really off.' },
+    drop: { name: 'A drop of tin', short: 'Tin', is: 'A laser hits it twice: the first blow makes it flat, the second turns it into a glow. A bowl gathers the light for the [[mirrors]]. In one second this happens {each} times.', without: 'No lamp gives light as fine as this.', guess: 'How long the glow lasts: it is over much sooner.' },
+    mirrors: { name: 'Mirrors, and no glass', short: 'Mirrors', is: 'Glass would swallow this light, and so would air. So mirrors lead it, through almost empty space. Even the best give back only {back} in a hundred. The light is thrown {bounces} times, and {arrives} in a hundred reach the [[wafer|stage]].', guess: 'Where each one stands. Some books count ten.' },
     carve: { is: 'Charged atoms fall straight down out of a [[glow]]. They dig a [[trench]] wherever nothing covers the glass.', without: 'The drawing would stay on the surface.' },
     fill: { is: 'The wafer hangs face down in a [[bath]], and copper grows out of every trench.', without: 'There would be trenches, and no wires in them.' },
     polish: { is: 'A [[pad]] turns, and an [[arm|head]] presses the wafer on it until it is flat.', without: 'Every layer would lie on the bumps of the last, and soon no drawing would be sharp.' },
     shower: { name: 'A shower of gas', is: 'A plate with many small holes. Gas comes down evenly through them, so that the [[film]] is as thick at the edge as in the middle.' },
     film: { name: 'A film that grows', is: 'It is glass here. Other machines of this kind lay down metal, or go on with the crystal itself. The gas comes from the [[shower]].' },
-    drawing: { name: 'The mask', is: 'A plate with the drawing of one layer, larger than it will be on the chip. Another [[house|masks]] makes it, with electrons.', without: 'Light would fall everywhere alike.' },
-    lens: { name: 'The lens', is: 'It takes the [[drawing]] and lays it down much smaller on the [[wafer|stage]].', guess: 'What it looks like. A real one is many pieces of glass, and the newest machines use mirrors, for glass would swallow their light.' },
-    stage: { name: 'The wafer on its table', is: 'The table carries it from chip to chip under the [[lens]], stops, and goes on.', without: 'Each layer would lie beside the last, and no wire would meet the one below.' },
+    drawing: { name: 'The mask', short: 'Mask', is: 'The drawing of one layer, on its underside, {smaller} times larger than on the chip. It runs one way while the [[wafer|stage]] runs the other, and a thin line of light wipes over all of it. Another [[house|masks]] makes it.', without: 'Light would fall everywhere alike.' },
+    stage: { name: 'The wafer on its table', short: 'Wafer', is: 'It has {places} places. Each gets {lit} seconds of light, and for that {drops} [[drops of tin|drop]] burst. Then the table carries it on.', without: 'Each layer would lie beside the last, and no wire would meet the one below.' },
+    next: { name: 'The wafer after it', short: 'The next, measured', is: 'While one [[wafer|stage]] is printed, this one is measured: where it lies, and every rise and dip in it. When its turn comes, the table follows them.', without: 'The printing would have to wait for the measuring.' },
+    spot: { name: 'One spot of the film', short: 'One spot of the wafer, printed', is: 'Only {wide} nm of the [[wafer|stage]]. Where enough light fell, the film stays. But light comes in grains, and only about {taken} are caught on each square nanometre. Chance decides where, so no edge is quite straight.', guess: 'How dark it is between the lines. The film adds a chance of its own, which is left out.' },
     glow: { name: 'A glow of charged atoms', is: 'Gas in a strong electric field comes apart, and glows. The field pulls the charged atoms straight down into the [[trench]].', without: 'What digs without a direction digs sideways too.' },
     trench: { name: 'A trench', is: 'It is dug where the film on top is open, and what is covered stays. A [[bath]] fills it with copper later.' },
     bath: { name: 'A bath of copper', is: 'Copper, dissolved in water, and a current. Where the current reaches the wafer the copper settles, from the bottom of each [[trench]] up.' },
@@ -43,7 +46,7 @@ export default {
   wafer: {
     chip: { name: 'One chip of many', is: 'It gets the same layers at the same time as all the others. Only the [[light]] goes from one to the next.', now: 'It is one of {dice} on this wafer. Some [[will fail|bad]].' },
     bad: { name: 'One that does not work', is: 'A speck of dust, or a wire that misses the one below. A small fault can be switched off with the part it is in, a large one ends the [[chip]].', guess: 'Which ones fail, and how many.' },
-    mask: { name: 'The mask', is: 'The drawing of one layer. [[Light]] passes where it is open. The next layer needs another one.' },
+    mask: { name: 'The mask', short: 'Mask', is: 'The drawing of one layer. [[Light]] passes where it is open. The next layer needs another one.' },
     light: { name: 'Light', is: 'It cuts nothing. It only changes a film where it lands, and what is changed can be washed off. The [[mask]] decides where.' },
     rim: { name: 'Wafer that nobody uses', is: 'Chips are square and a wafer is round. What is left at the edge is lost, and the larger the [[chip]], the more of it.' }
   },
@@ -89,6 +92,6 @@ export default {
     copper: { name: 'Copper', is: 'A wire. Nobody carves copper: a trench is dug into the [[glass]] and filled, and what is too much is polished off.' },
     resist: { name: 'The film', is: 'It is made for [[light|lit]]. What it covers is not eaten away.' },
     lit: { name: 'Where the light fell', is: 'Here the [[film|resist]] is changed, and will be washed off.' },
-    mask: { name: 'The mask', is: 'The drawing of this one layer, held between the light and the [[film|resist]]. Every layer has its own.' }
+    mask: { name: 'The mask', short: 'Mask', is: 'The drawing of this one layer, held between the light and the [[film|resist]]. Every layer has its own.' }
   }
 };

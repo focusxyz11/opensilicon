@@ -20,6 +20,8 @@ import { WAY as mind, readAt } from '../places/fab/mind.js';
 import { TEXT, WORDS, LAST, BEST, rightAt, saysFrom } from '../engines/learn.js';
 import lap, { lapOf, linksOf, fasterBy, holdsOf, layersOf, FILMS, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
 import { making } from '../engines/data/making.js';
+import * as printer from '../engines/tools/print.js';
+import * as drawn from '../places/fab/inside/print.js';
 import { waitAt } from '../lab/numbers.js';
 import { DIE } from '../places/chip/size.js';
 import { LAYERS as STACK } from '../lab/atlas.js';
@@ -268,4 +270,31 @@ test('memory that adds is another machine when it is made another way, and no wa
   /* and it is the machine that the lab knows by the same law */
   assert.equal(m({ answers: 8 }).words, waitAt(8, 2).words);
   for (const [way, own] of [[adds, W.adds.steps], [ALONE, W.adds.alone]]) for (const s of way.ids.filter(s => s !== 'works')) assert.ok(own[s].lead, s);
+});
+
+test('the machine that prints: what moves and what is said comes from a few sourced numbers', () => {
+  const { speedAt, EACH, REST, PLACES, BOUNCES, ARRIVES, DROPS, LIGHT, GIVEN, grains, TAKEN, straysAt, spotAt, SPOT } = printer;
+  /* the two speeds its maker gives come out again, and both a wait and a price of light are left between them */
+  assert.ok(Math.abs(speedAt(making('print-speed', 'little')).hour - making('print-speed', 'fast')) < 1e-6 && Math.abs(speedAt(making('print-speed', 'much')).hour - making('print-speed', 'slow')) < 1e-6);
+  assert.ok(EACH > 0 && REST > 0 && GIVEN[0] > LIGHT.least && GIVEN[1] < LIGHT.most);
+  for (const q of [LIGHT.least, 20, LIGHT.most]) { const v = speedAt(q); assert.ok(v.lit < v.place && Math.abs(v.place * PLACES - v.wafer) < 1e-9 && Math.abs(v.drops - v.lit * DROPS) < 1e-9); }
+  assert.ok(ARRIVES > 0.01 && ARRIVES < 0.03, 'about two in a hundred arrive');
+  assert.ok(Math.abs(grains(15) - 10.2) < 0.1, 'the grains that a study at Berkeley counts at 15 mJ (EECS-2017-125)');
+  /* fewer grains, rougher edges: half the light, the square root of two times as far, as chance has it */
+  const s = [7.5, 15, 30, 60].map(straysAt); s.slice(1).forEach((v, i) => assert.ok(Math.abs(s[i] / v - Math.SQRT2) < 0.16, `${s}`));
+  assert.deepEqual(spotAt(20), spotAt(20), 'the same spot every time');
+  const stays = spotAt(30).filter(v => v >= 1).length / (SPOT.wide * SPOT.high); assert.ok(stays > 0.45 && stays < 0.55, 'half of it lines, half of it gaps');
+  assert.ok(TAKEN > 0.1 && TAKEN < 0.3);
+});
+
+test('inside it: as many mirrors as the light is thrown by, every place on the wafer once, and nothing in the way of the light', () => {
+  const { WAY, MASK, GRID } = drawn;
+  assert.equal(WAY.length - 2, printer.BOUNCES); assert.equal(WAY.filter(p => p[3]).length, printer.BOUNCES - 1, 'all of them mirrors but the mask'); assert.equal(MASK, printer.MIRRORS[0] + 1);
+  assert.equal(new Set(GRID.map(g => g.slice(0, 2).map(v => v.toFixed(3)).join())).size, printer.PLACES);
+  /* no beam passes through a mirror it is not meant for */
+  for (let n = 0; n < WAY.length - 1; n++) for (let m = 1; m < WAY.length - 1; m++) {
+    if (m === n || m === n + 1 || !WAY[m][3]) continue;
+    const [a, b, c] = [WAY[n], WAY[n + 1], WAY[m]], d = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((c[0] - a[0]) * d[0] + (c[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2))), far = Math.hypot(a[0] + d[0] * t - c[0], a[1] + d[1] * t - c[1]);
+    assert.ok(far > 0.45, `the light from ${n} to ${n + 1} passes mirror ${m} at ${far.toFixed(2)}`);
+  }
 });
