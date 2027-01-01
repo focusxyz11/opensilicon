@@ -725,7 +725,7 @@ function drawInside(dt, nowMs, under) {
   if (running && t === dials.target('t')) running = false;
   kit.applyStyle(STYLE, 0);
   stage.setStyle({ ...STYLE, shadow: 0.34 });
-  const now = spot.update({ i, p, clear, quiet: running });
+  const now = spot.update({ i, p, clear, quiet: running, dark: close?.id === 'mask' ? dials.value('near') : 0 });
   kit.bevel.value = 0.4;
   kit.heat.value = piling ? 1 : now.hot;
   kit.beat.value = nowMs / 1000;
