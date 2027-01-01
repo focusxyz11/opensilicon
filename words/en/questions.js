@@ -76,7 +76,7 @@ export default {
     won: 'Near enough. Now the same sum is also made of 0 and 1. Shake both harder.',
     lost: 'Shaken this hard, no gate helps enough.',
     reads: { matter: 'off, on average', bits: 'off in 0 and 1', noise: 'of shaking' },
-    labels: { gates: 'drag each gate', shaking: 'shake it all', matter: 'their sum, {n} tries', good: 'within 5%', mean: 'on average', bits: 'sum in 0 and 1', shared: 'All streams share some shaking. No gate cancels that.', calm: 'Shake it by 10% or more.', thin: 'A thin stream shakes as much as a wide one.', few: 'Shakes that meet partly cancel.', exact: 'The streams gave way. 0 and 1 hold.', neither: 'Now 0 and 1 give way, too.' },
+    labels: { gates: 'drag each gate', shaking: 'shake it all', matter: 'their sum, {n} tries', good: 'within 5%', mean: 'on average', bits: 'sum in 0 and 1', shared: 'All streams share some shaking. Gates cancel only the rest.', calm: 'Shake it by 10% or more.', thin: 'A thin stream shakes as much as a wide one.', few: 'Shakes that meet partly cancel.', exact: 'The streams gave way. 0 and 1 hold.', neither: 'Now 0 and 1 give way, too.' },
     chip: '0 and 1 are kept far apart in voltage, so that shaking hardly ever mixes them up. Every flip pays for that.',
     ai: 'Currents that meet in a wire add themselves up. AI can live with small errors, so an old idea is back.',
     beyond: 'Cells decide with jostling chemistry, and copy their DNA almost without error.',
