@@ -107,7 +107,14 @@ test('Physics: the pen is as far off as the engine says and red past 5%, the squ
   }
   for (const u of at) { const { solid } = bits(u), { x, z } = solid[0].scale, { energy, apart } = works.chip(u), one = bits(0).solid[0].scale.x; bits(u); assert.ok(Math.abs(x * z / one ** 2 - energy) < 1e-9 && Math.abs(x / one - apart) < 1e-9); assert.ok(Math.abs(energy - runEngine(signal, { swing: 0.5 * shake(u) }).values.energy / 0.25) < 1e-9 && Math.abs(misread(0.12 * shake(u) / (0.5 * shake(u))) - misread(0.24)) < 1e-12, 'no more are misread'); }
   for (const u of at) { const { left } = runEngine(analog, { noise: shake(u) }).values, tiles = mind(u).many.find(m => m.all.length === 100).all; assert.equal(tiles.filter(q => q.col === '#e0561f').length, 100 - Math.round(left), `${u}`); }
-  assert.ok(works.ai(0.5).fewer < 1.01 && works.ai(1).fewer > 4, 'nothing is lost for long, and then much of it');
+  /* the sign over the board: just one is seen wherever the hand is, and it says how many are ticked */
+  { const signs = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), many = [], T = new Proxy({ Sprite: class { constructor() { this.scale = { set(x, y) { Object.assign(this, { x, y }); } }; this.position = { set() {} }; this.material = { color: any }; this.visible = true; this.text = said; signs.push(this); } } }, { get: (o, k) => o[k] ?? any }); let said = null;
+    globalThis.document = { createElement: () => ({ getContext: () => ({ measureText: () => ({ width: 100 }), fillText: (l, _, y) => { if (y < 60) said.length = 0; said.push(l); } }) }) };
+    try {
+      const spot = () => ({ set() {} }), set = ai({ T: new Proxy(T, { get: (o, k) => { if (k === 'Sprite') said = []; return o[k]; } }), ink: 'ink', group: () => ({ position: spot(), rotation: {}, add() {} }), mat: c => c, mesh: () => ({ position: spot(), scale: spot(), rotation: {} }), many: () => { const m = []; many.push(m); return { put: (i, p, size, r, col) => { m[i] = col; }, rod() {}, done() {} }; } }), seen = [];
+      for (let k = 0; k <= 200; k++) { const u = (k <= 100 ? k : 200 - k) / 100; set(u, 0, 0); const now = signs.filter(s => s.visible); assert.equal(now.length, 1, `${u}`); const right = many.find(m => m.length === 100).filter(col => col !== '#e0561f').length; assert.equal(now[0].text.join(' ').replaceAll('\u00a0', ' '), cardWords.physics.right.replaceAll('\u00a0', ' ').replace('{n}', right), `${u}`); seen.push(right); }
+      assert.ok(seen[50] >= 99 && seen[100] < 25, 'nothing is lost for long, and then much of it'); assert.equal(signs.length, new Set(seen).size, 'none is made twice');
+    } finally { delete globalThis.document; } }
 });
 
 test('Geometry: apart is cooler and further, in the hand and on the chip, and neither shape has both', () => {

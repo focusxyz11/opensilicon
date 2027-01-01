@@ -70,9 +70,9 @@ export default {
   },
   physics: {
     do: 'Shake it harder', low: 'Six yellow wheels and one cord. The pen draws their sum.', mid: 'The blue line is right. Red is more than 5% off.', high: 'It still adds. Is it still good enough?',
-    chip: 'Kept far apart, at a price', ai: 'Currents add themselves', beyond: 'A wrong letter is taken out again',
+    chip: 'Kept far apart, at a price', ai: 'Currents add themselves', beyond: 'A wrong letter is taken out again', right: '{n}\u00a0of\u00a0100 right',
     does: { chip: 'Keep them further apart', ai: 'Shake it harder', beyond: 'Go on copying' },
-    reads: { off: 'as far off', apart: 'as far apart', energy: 'the energy', shaking: 'as far off', fewer: 'fewer right' }, against: { hand: 'Compared with hardly any shaking', chip: 'As few misread', ai: 'Compared with hardly any shaking' }, guess: 'We let each wheel shake by itself, and chose how much. In the chip, the shaking is drawn far larger than it really is. How many of the hundred answers go wrong comes from a study that was itself a simulation. Which ones go wrong is ours. The copying of the letters is only drawn, and a cell makes a mistake far less often. The shaking starts at a different size in each picture. From there it grows alike in all of them.'
+    reads: { off: 'as far off', apart: 'as far apart', energy: 'the energy', shaking: 'as far off' }, against: { hand: 'Compared with hardly any shaking', chip: 'As few misread', ai: 'Compared with hardly any shaking' }, guess: 'We let each wheel shake by itself, and chose how much. In the chip, the shaking is drawn far larger than it really is. How many of the hundred answers go wrong comes from a study that was itself a simulation. Which ones go wrong is ours. The copying of the letters is only drawn, and a cell makes a mistake far less often. The shaking starts at a different size in each picture. From there it grows alike in all of them.'
   },
   digital: {
     do: 'Move the border', low: 'A wave. We only call it ones and noughts.', mid: 'Left of the border, each column is called a 0 or a 1.', high: 'Hardly a wave is left. Was it ever ones and noughts?',
