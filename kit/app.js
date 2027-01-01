@@ -857,7 +857,7 @@ if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.fr
     if (w > 0.02) {
       const names = labelsOf(id, MACHINES[m].id);
       /* while one looks for what is wrong, on a small page, no name lies on the words: they are what there is to read */
-      for (const n of stack.names(i)) if ((n.name !== 'caller' || asksIn(m)) && !(sick() && small() && ['layers', 'looks'].includes(n.name))) labels.push(n.name === 'caller' ? { id: 'caller', text: whoIs(), is: 'does', do: () => (ill && !ill.left ? (ill.taken ? (ill = { ...ill, taken: false, left: true }, keepCase(ill)) : bring(ill.id, true)) : serve(!need.taken)), at: n.at, w } : n.door ? { id: n.id, text: word(`${LAYERS[i + 1].id}.rail`), is: 'door', at: n.at, w } : { id: n.name, text: names[n.name].replace(/\{(\w+)\}/g, (_, k) => numbers[k]), at: n.at, down: n.down, w });
+      for (const n of stack.names(i)) if ((n.name !== 'caller' || asksIn(m)) && !(sick() && small() && ['layers', 'looks'].includes(n.name))) labels.push(n.name === 'caller' ? { id: 'caller', text: whoIs(), is: 'does', do: () => (ill && !ill.left ? (ill.taken ? go(HOME) : bring(ill.id, true)) : serve(!need.taken)), at: n.at, w } : n.door ? { id: n.id, text: word(`${LAYERS[i + 1].id}.rail`), is: 'door', at: n.at, w } : { id: n.name, text: names[n.name].replace(/\{(\w+)\}/g, (_, k) => numbers[k]), at: n.at, down: n.down, w });
     }
     const pins = labels.map(l => ({ ...l, px: stage.project(...l.at) })), ends = LAYERS.map((_, k) => stack.cornersOf(k).map(c => stage.project(...c) ?? [0, 0]));
     /* the plates change where they lie: the pile with the old ones, and over it the pile with the new, down to where the wave is */

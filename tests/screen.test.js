@@ -219,6 +219,17 @@ test('a phone on its side has the picture at the left and the words at the right
   assert.deepEqual(wrong, []);
 });
 
+test('at a desk the line under a layer stands in the middle and stays there, whether one is only looking or has begun to do something', { skip }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  try {
+    await page.goto(`${server.url}?batch=1#gate-stack`); await page.waitForFunction(() => window.__lab?.ready && window.__lab.dials.settled(), null, { timeout: 90000 }); await page.evaluate(() => { window.__lab.stage.render = () => {}; }); await page.waitForTimeout(1500);
+    /* the words of one row, from the first to the last that can be seen */
+    const row = () => page.evaluate(() => { const r = [...document.querySelectorAll('.caption > :is(.telling, .trouble, .acts, .level-line)')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility === 'visible').map(e => e.getBoundingClientRect()); return { middle: Math.round((Math.min(...r.map(b => b.left)) + Math.max(...r.map(b => b.right))) / 2), top: Math.round(Math.min(...r.map(b => b.top))), quiet: document.body.classList.contains('quiet') }; });
+    const before = await row(); await page.mouse.move(1180, 300); await page.mouse.down(); for (let x = 1180; x > 1150; x -= 5) { await page.mouse.move(x, 300); await page.waitForTimeout(80); } await page.mouse.up(); await page.waitForFunction(() => !document.body.classList.contains('quiet'), null, { timeout: 60000 }); await page.waitForTimeout(1000); const after = await row();
+    assert.ok(before.quiet && !after.quiet); for (const r of [before, after]) assert.ok(Math.abs(r.middle - 720) < 12, JSON.stringify([before, after])); assert.ok(Math.abs(before.top - after.top) < 3, JSON.stringify([before, after]));
+  } finally { await page.close(); server.close(); }
+});
+
 test('at a desk the name of a machine is read whole over its large number, however long both are, and a pull moves neither the number nor the slider', { skip }, async () => {
   const server = await serve(), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), wrong = []; page.on('pageerror', e => wrong.push(e.message));
   try {
