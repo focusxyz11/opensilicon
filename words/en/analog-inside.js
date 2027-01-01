@@ -3,7 +3,7 @@
 export default {
   larger: {
     name: 'How many can meet?',
-    lead: 'Let fewer meet. Watch the beads.',
+    lead: 'Take one out. Watch the beads.',
     body: [
       'Here is one wire. [[Every cream piece|piece]] at it is a number of the mind, and lets through a current as large as itself. All the currents run together into [[the same wire|wire]], and what comes out in front is their sum. The blue bar shows the end of it, seen close.',
       'Then the door has to say how much that is. [[A bead|reads]] falls on the mark the door takes it for. Every bead is the same sum, read once more. [[The line|meant]] is where all of them should lie.',
