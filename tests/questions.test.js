@@ -65,12 +65,11 @@ test('a sum left to matter: more currents, stronger ones or a calmer world; and 
   assert.equal(run(sums, asInput(Array(STREAMS).fill(0))).passes, false);
 });
 
-test('a wide adder is tried in pieces, by many machines with one join left to trust, or by one machine with more', () => {
+test('a wide adder is tried in pieces, by many machines with one join, or by one machine with more; and it is not done before every join is tried too', () => {
   const run = i => runEngine(exhaust, i);
-  const two = run({ bits: ASKED, first: 32, machines: MACHINES }), three = run({ bits: ASKED, first: 21, second: 42 }), four = run({ bits: ASKED, first: 16, second: 32, third: 48 });
-  assert.ok(two.passes && two.values.joins === 1 && three.passes && three.values.joins === 2 && four.passes && four.values.joins === 3);
+  for (const [i, joins] of [[{ first: 32, machines: MACHINES }, 1], [{ first: 21, second: 42 }, 2], [{ first: 16, second: 32, third: 48 }, 3]]) for (let tested = 0; tested <= joins; tested++) { const o = run({ bits: ASKED, ...i, tested }); assert.equal(o.values.day, 1); assert.equal(o.values.joins, joins - tested); assert.equal(o.passes, tested === joins, `${joins} joins, ${tested} tried`); }
   assert.ok(!run({ bits: ASKED, machines: MACHINES }).passes, 'no number of machines here tries it whole');
-  assert.ok(!run({ bits: ASKED, first: 32 }).passes && !run({ bits: ASKED, first: 10, second: 20 }).passes && !run({ bits: ASKED - 1, first: 16, second: 32, third: 48 }).passes, 'a cut alone is not enough');
+  assert.ok(!run({ bits: ASKED, first: 32, tested: 1 }).passes && !run({ bits: ASKED, first: 10, second: 20, tested: 2 }).passes && !run({ bits: ASKED - 1, first: 16, second: 32, third: 48, tested: 3 }).passes, 'a cut alone is not enough');
   assert.ok(run({ bits: 32, machines: 213504 }).values.day === 1);
   /* one piece alone is every pair of numbers; cut in two, the first takes a carry in: twice as many for it */
   assert.equal(run({ bits: 26 }).values.cases, 2 ** 52); assert.equal(run({ bits: 26, first: 13 }).values.cases, 3 * 2 ** 26);
@@ -84,20 +83,21 @@ test('a join is proved where both that can cross it arrive; the one that hides t
   assert.deepEqual([0, 2, 3, 5].map(t => hidesIn(t, cuts, ASKED)), [null, null, null, null]);
   for (const t of [1, 4, 7, 10]) assert.ok(cuts.includes(hidesIn(t, cuts, ASKED)));
   assert.equal(new Set([1, 4, 7].map(t => hidesIn(t, cuts, ASKED))).size, 3, 'another one each time'); assert.equal(hidesIn(1, [], ASKED), null);
-  const at = proved => runEngine(exhaust, { bits: ASKED, first: 16, second: 32, third: 48, proved });
-  assert.deepEqual([0, 1, 3].map(n => at(n).values.joins), [3, 2, 0]); assert.ok(at(0).passes && at(3).passes); assert.equal(at(3).values.cases, at(0).values.cases, 'a proof tries nothing');
+  const at = tested => runEngine(exhaust, { bits: ASKED, first: 16, second: 32, third: 48, tested });
+  assert.deepEqual([0, 1, 3].map(n => at(n).values.joins), [3, 2, 0]); assert.ok(!at(0).passes && !at(2).passes && at(3).passes); assert.equal(at(3).values.cases, at(0).values.cases, 'two more tries are nothing');
 });
 
-test('what comes of trying says what it found, and a proved join is no longer on trust', () => {
-  const i = trust.input(1, 1), said = proved => trust.read(runEngine(exhaust, { ...i, proved }), k => k, i);
-  assert.equal(faultOf(0).kind, 'block'); assert.equal(said(0).said, 'labels.found', 'every case was tried, and one of them was wrong');
+test('what comes of trying says what it found, and a join that was tried is no longer open', () => {
+  const i = trust.input(1, 1), said = tested => trust.read(runEngine(exhaust, { ...i, tested }), k => k, i), whole = trust.input(1, 0);
+  assert.equal(faultOf(0).kind, 'block'); assert.equal(said(3).said, 'labels.right', 'no join has lost anything');
   assert.deepEqual([0, 2, 3].map(n => said(n).reads[2].slice(0, 2)), [['3', 'joins'], ['1', 'join'], ['0', 'joins']]);
+  assert.deepEqual([0, 2, 3].map(n => !!said(n).reads[2][2]), [true, true, false]); assert.equal(trust.read(runEngine(exhaust, whole), k => k, whole).reads.length, 2, 'uncut, there is no join to speak of');
 });
 
 test('no click on the adder is lost: three cut it, and with a fourth the nearest cut moves there, one that is not proved if there is one', () => {
   const s = { cuts: [], sent: [], last: null, moved: null }, at = k => { const does = clickAt(s, k, 2); click(s, does); return does; };
   for (const k of [32, 24, 48]) assert.deepEqual(at(k), { cut: k }); assert.deepEqual(s.cuts, [32, 24, 48]);
-  assert.deepEqual(at(16), { cut: 16, from: 24 }); assert.deepEqual([s.cuts, s.moved, s.last], [[32, 16, 48], { to: 16, from: 24, nth: 1 }, 16]); assert.ok(runEngine(exhaust, { bits: ASKED, first: 16, second: 32, third: 48 }).passes, 'and so it can be won from any three cuts');
+  assert.deepEqual(at(16), { cut: 16, from: 24 }); assert.deepEqual([s.cuts, s.moved, s.last], [[32, 16, 48], { to: 16, from: 24, nth: 1 }, 16]); assert.ok(runEngine(exhaust, { bits: ASKED, first: 16, second: 32, third: 48, tested: 3 }).passes, 'and so it can be won from any three cuts');
   s.sent = [16, 48]; assert.deepEqual(at(12), { cut: 12, from: 32 }, 'a proof stays where it is while another cut can move'); assert.deepEqual(s.sent, [16, 48]);
   s.sent = [12, 16, 48]; assert.equal(at(44).from, 48); assert.deepEqual([s.cuts.length, s.sent], [CUTS, [12, 16]], 'a proved one is open again where it goes');
   assert.deepEqual([at(43), at(17)], [{ over: 44 }, { away: 16 }]); assert.deepEqual([s.cuts, s.sent], [[12, 44], [12]]);
