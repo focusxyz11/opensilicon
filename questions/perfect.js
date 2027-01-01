@@ -6,7 +6,7 @@ import engine, { CUT, FASTER, HOT, MIDDLE, THROWN, WAFERS, HELPS } from '../engi
 import { hands } from '../kit/hands.js';
 import { pct, times, whole } from '../kit/say.js';
 
-const LO = 0.6, HI = 1.3, BIN = 0.0125, OPEN = 1.16, MOST = Math.sqrt(HOT), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const LO = 0.6, HI = 1.3, BIN = 0.0125, OPEN = 1.1, MOST = 1.31, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const H = hands('perfect', { clock: 1, volts: 1, cut: OPEN, one: null }, (u, v, s) => { s.clock = 0.75 + 0.7 * u; s.volts = 0.8 + 0.55 * v; });
 /* what is missing, in the place of the line that says it is not there yet */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
@@ -33,10 +33,10 @@ export default {
     const whom = p => o.copies.find(k => { const [x, y] = at(k); return p[0] >= x && p[0] < x + s && p[1] >= y && p[1] < y + s; });
     h.hold('one', { at: [at(one)[0] + s / 2, at(one)[1] + s / 2], on: [wx, wy, d, d], near: p => !!whom(p), jumps: true, by: [s, s], to: (p, st) => { const k = whom(p); if (k) st.one = k.i * 100 + k.j; } });
     const mid = X(o.middle * later);
-    h.hold('crowd', { at: [mid, base + 19], on: [mid - w * 0.17, top + (base - top) * 0.3, w * 0.34, (base - top) * 0.7 + 34], to: ([x], st) => { const t = LO + (x - x0) / w * (HI - LO); const v = clamp((o.middle * i.volts ** HELPS / t) ** (1 / HELPS), 0.8, 1.35); st.volts = Math.abs(v - MOST) < 0.008 ? MOST : v; }, by: [w / 90, 0] });
-    /* how far it was pulled from where the drawing had it, which is what it burns more, and a mark where that is as much as it may be */
-    const low = base + 19, home = X(MIDDLE), limit = X(MIDDLE / MOST ** HELPS), over = i.volts > MOST + 1e-9, many = o.values.thrown > THROWN;
-    if (mid < home) g.line([[home, low], [mid, low]], over ? P.hot : P.warm, 4); g.line([[limit, low - 8], [limit, low + 8]], over ? P.hot : P.warm, 2.4); lab(limit, low + 11, say('labels.goal', { n: HOT }), 'c', false, over ? P.hot : '#9a6420');
+    h.hold('crowd', { at: [mid, base + 19], on: [mid - w * 0.17, top + (base - top) * 0.3, w * 0.34, (base - top) * 0.7 + 34], to: ([x], st) => { const t = LO + (x - x0) / w * (HI - LO); st.volts = clamp((o.middle * i.volts ** HELPS / t) ** (1 / HELPS), 0.8, MOST); }, by: [w / 90, 0] });
+    /* how far it was pulled from where the drawing had it, which is what it burns more */
+    const low = base + 19, home = X(MIDDLE), over = o.values.energy > HOT + 1e-9, many = o.values.thrown > THROWN;
+    if (mid < home) g.line([[home, low], [mid, low]], over ? P.hot : P.warm, 4);
     g.knob(mid, base + 19);   // under the line, where it covers none of them
     const tick = X(o.tick);
     h.hold('tick', { at: [tick, (top + base) / 2], on: [tick - 20, top - 30, 40, base - top + 6], to: ([x], st) => { const to = clamp(1 / (LO + (x - x0) / w * (HI - LO)), 0.75, 1.45); st.clock = Math.abs(to - FASTER) < 0.012 ? FASTER : to; }, by: [w / 90, 0] });

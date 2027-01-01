@@ -53,7 +53,7 @@ function roundsOf(rows, was, period) {
 }
 
 /* what somebody says before the rows are run: which row is the first that was there before (over LIMIT: none). It counts once they were run as far as that, when it is at most NEAR off,
-   and only for a rule that brings more than LEAST new rows, for that an empty one comes back at once is plain to see */
+   only for a rule that brings more than LEAST new rows, for that an empty one comes back at once is plain to see; and only when it is no end that was just seen of another rule, for that is said after, and not before */
 export const NEAR = 50, LEAST = 100, NEVER = LIMIT + 1;
 
 export default {
@@ -61,9 +61,9 @@ export default {
   about: 'What one rule of eight bits makes of a row of cells: how soon a row comes back, if it does',
   source: 'run, not modeled: elementary cellular automata, on a ring of 201 cells from a random start or a single cell',
   inputs: { rule: { unit: 'of 256', range: [0, 255], default: 90 }, one: { unit: '1: the first row is a single cell', range: [0, 1], default: 0 }, row: { unit: 'where a cell is turned over, -1: nowhere', range: [-1, SHOWN - 1], default: -1 }, cell: { unit: 'and which', range: [0, CELLS - 1], default: 100 }, from: { unit: 'the first row that is looked at; the poke counts from there', range: [0, LIMIT], default: 0 },
-    said: { unit: 'the row that was said to be the first that was there before; 0: nothing was said', range: [0, NEVER], default: 0 }, ran: { unit: 'rows that were run', range: [0, LIMIT], default: LIMIT } },
+    said: { unit: 'the row that was said to be the first that was there before; 0: nothing was said', range: [0, NEVER], default: 0 }, met: { unit: 'an end that was seen before, of another rule; 0: none', range: [0, NEVER], default: 0 }, ran: { unit: 'rows that were run', range: [0, LIMIT], default: LIMIT } },
   outputs: { period: { unit: 'rows until it repeats, 0 if it has not', kind: 'modeled' }, rows: { unit: 'rows before one comes back', kind: 'modeled' } },
-  run({ rule, one, row: at, cell, from, said, ran }) {
+  run({ rule, one, row: at, cell, from, said, met, ran }) {
     const n = Math.round(rule), which = n + (one ? 256 : 0);
     if (!kept.has(which)) {
       const r = mulberry(3), key = a => String.fromCharCode.apply(null, a);
@@ -78,7 +78,7 @@ export default {
       kept.set(which, { period, drawn, rows, shown: null, back: period ? { was: drawn - period, again: drawn, how: howOf(rows, drawn - period, period), rounds: howOf(rows, drawn - period, period) === 'slides' ? roundsOf(rows, drawn - period, period) : 0, row: rows[drawn] } : null });
     }
     const it = kept.get(which), first = Math.round(from), { period, drawn, rows, back } = it, { picture, fresh } = it.shown?.from === first ? it.shown : (it.shown = windowOf(rows, first));
-    const end = period ? drawn + 1 : LIMIT, ended = ran >= end, right = said > 0 && (period ? said < NEVER && Math.abs(said - end) <= NEAR : said >= NEVER);   // the rows are counted from 1
-    return { values: { period, rows: drawn }, verdict: period ? `It repeats every ${period} rows.` : `${drawn} rows, and nothing has come back.`, tradeoffs: ['To learn what some rules do, there may be no shorter way than to run them.'], passes: ended && right && drawn > LEAST, never: !period, end, ended, right, back, picture, fresh, number: n, apart: apart(n, picture, Math.round(at), Math.round(cell)) };
+    const end = period ? drawn + 1 : LIMIT, ended = ran >= end, right = said > 0 && (period ? said < NEVER && Math.abs(said - end) <= NEAR : said >= NEVER), again = right && met > 0 && (said >= NEVER) === (met >= NEVER) && Math.abs(said - met) <= NEAR;   // the rows are counted from 1
+    return { values: { period, rows: drawn }, verdict: period ? `It repeats every ${period} rows.` : `${drawn} rows, and nothing has come back.`, tradeoffs: ['To learn what some rules do, there may be no shorter way than to run them.'], passes: ended && right && !again && drawn > LEAST, again, never: !period, end, ended, right, back, picture, fresh, number: n, apart: apart(n, picture, Math.round(at), Math.round(cell)) };
   }
 };

@@ -24,6 +24,8 @@ export const FIRST = [156, 20], PAGE = 20, oneAt = turn => (turn % 2 ? 0 : 1);
 const H = hands('nature', { rule: FIRST[0], mid: CELLS >> 1, from: 0, seen: [4, 4], asks: -1, ran: 0, said: 0, known: {}, tall: PAGE }, (u, v, s) => { make(s, ORDER[Math.round(255 * u)]); if (v >= 1) { s.said = runEngine(engine, { rule: s.rule, one: oneAt(s.turn) }).end; s.ran = s.said; if (s.said === LIMIT) s.said = NEVER; } });   // the dial: across, which rule; at its top the right row is said, and all is run. ran: rows that were run, 0: none beyond the first page; said: the row that was said; known: what had been said of every rule whose end was seen; tall: rows on a page; seen: the square that is shown at work, or near it; asks: which result is shown at work, -1: whichever made that square
 /* another rule: nothing is said of it yet, and nothing is run; one whose end was seen is as it was then */
 export function make(s, rule) { s.rule = rule; s.from = 0; const was = s.known[rule]; s.said = was?.said ?? 0; s.ran = was?.ran ?? 0; }
+/* the end that was seen before, of another rule, and is nearest to what is said now; 0: none. A rule keeps what had been seen before its own end was */
+export const metOf = s => s.known[s.rule]?.met ?? Object.values(s.known).map(k => (k.ends)).reduce((a, e) => (!a || Math.abs(e - s.said) < Math.abs(a - s.said) ? e : a), 0);
 /* which of the eight results made a square: the three above it, read as a number; -1 in the first row */
 export const HOME = H.s.seen, madeOf = (rows, j, c) => (j ? (rows[j - 1][(c + CELLS - 1) % CELLS] << 2) | (rows[j - 1][c] << 1) | rows[j - 1][(c + 1) % CELLS] : -1);
 /* a hand that goes over the squares takes the one that is shown at work along; the kit only tells which thing it is on */
@@ -39,7 +41,7 @@ const page = typeof document !== 'undefined';
 const WHY = { alike: 'labels.still', still: 'labels.still', turns: 'labels.turns', slides: 'labels.slides', round: 'labels.round' };
 const cameBack = ({ was, again, how, rounds }, say) => say('labels.back', { n: whole(was + 1), m: whole(again + 1), why: say(rounds > 1 ? 'labels.rounds' : WHY[how], { n: rounds }) });
 /* what can be done next, and what came of it */
-const tells = (o, say, s) => (o.ended ? `${o.back ? cameBack(o.back, say) : say('labels.none')} ${say(o.values.rows <= LEAST ? 'labels.soon' : 'labels.other')}` : say(s.ran ? (s.said ? 'labels.yet' : 'labels.first') : s.said ? 'labels.run' : 'lost'));
+const tells = (o, say, s) => (o.ended ? (o.again && o.values.rows > LEAST ? say('labels.met') : `${o.back ? cameBack(o.back, say) : say('labels.none')} ${say(o.values.rows <= LEAST ? 'labels.soon' : 'labels.other')}`) : say(s.ran ? (s.said ? 'labels.yet' : 'labels.first') : s.said ? 'labels.run' : 'lost'));
 /* what is missing, in the place of the line that says it is not there yet */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 /* a page holds a part of the ring. Down the rows it is the part round its middle, unless nothing there is new any more and
@@ -104,22 +106,24 @@ const drawn = H.draw((g, o, say, i, h) => {
   for (const n of wide || end - top > 250 ? [100, 500, 1000, 2000, 3000] : [100, 1000, 3000]) { const y = Y(n); g.line([[bar + 3, y], [bar + 8, y]], P.quiet, 1); if (Math.abs(y - yf) > 27 || !(S.said || open)) lab(bar + 12, y - 8, whole(n)); }
   if (S.said || open) {
     if (open) h.hold('said', { at: [x1 + grip / 2, ys], on: [x1 - 4, yf - 25, grip + 12, 50], by: [0, (end - top) / 80], to: ([, y], st) => { const n = rowAt(y); st.said = y >= end - 4 ? NEVER : Math.max(30, Math.round(n / (n < 600 ? 1 : 10)) * (n < 600 ? 1 : 10)); } });
-    c.fillStyle = S.said ? flag : '#fffef9'; c.strokeStyle = flag; c.lineWidth = 2; c.beginPath(); c.moveTo(bar + 4, ys); c.lineTo(x1, clamp(ys - 7, yf - 19, yf + 4)); c.lineTo(x1, clamp(ys + 7, yf - 4, yf + 10)); c.closePath(); c.fill(); if (!S.said) c.stroke(); c.beginPath(); c.roundRect(x1, yf - 19, grip, 38, 9); c.fill(); if (!S.said) c.stroke();
-    if (never) lab(x1 + grip / 2, yf - 7, say('labels.never'), 'c', true, '#fff'); else if (S.said) two(say('labels.again'), whole(S.said), '#fff'); else two(say('labels.again'), say('labels.where'), P.accent);
+    if (!open) g.line([[bar + 4, ys], [x1 + 3, clamp(ys, yf - 14, yf + 14)]], flag, 2);   // once the rows run it stands as it was said, and is no more to be pulled
+    else { c.fillStyle = S.said ? flag : '#fffef9'; c.strokeStyle = flag; c.lineWidth = 2; c.beginPath(); c.moveTo(bar + 4, ys); c.lineTo(x1, clamp(ys - 7, yf - 19, yf + 4)); c.lineTo(x1, clamp(ys + 7, yf - 4, yf + 10)); c.closePath(); c.fill(); if (!S.said) c.stroke(); c.beginPath(); c.roundRect(x1, yf - 19, grip, 38, 9); c.fill(); if (!S.said) c.stroke(); }
+    const on = open ? '#fff' : flag;
+    if (never) lab(x1 + grip / 2, yf - 7, say('labels.never'), 'c', true, on); else if (S.said) two(say('labels.again'), whole(S.said), on); else two(say('labels.again'), say('labels.where'), P.accent);
   }
   h.hold('ran', { at: [bar, yd], on: [bar - 20, top - 8, 33, end - top + 24], by: [0, (end - top) / 60], to: ([, y], st) => {
     let row = Math.round(rowAt(y)); if (y >= end - 3) row = LIMIT; row = clamp(row, Math.min(tall, o.end), o.end);
     st.from = Math.max(0, row - tall); st.ran = Math.max(st.ran, row); if (row <= tall && !o.ended && st.ran < o.end) st.ran = 0;   // back at the top, before it has ended, it is as if it was not run
-    if (st.ran >= o.end) st.known = { ...st.known, [o.number]: { said: st.said, ran: o.end } };
+    if (st.ran >= o.end && !st.known[o.number]) st.known = { ...st.known, [o.number]: { said: st.said, ran: o.end, met: metOf(st), ends: o.never ? NEVER : o.end } };
   } });
   g.knob(bar, yd);
   /* the row that came back, in the same squares, under the one that it is again: the part that is in the picture, or the first one that is not all alike */
   const y0 = end + (wide ? 34 : 27);
-  if (!back) lab(x0, y0 - 14, say('labels.ring', { n: whole(cols), all: whole(CELLS) }));
+  if (!back) lab(x0, y0 - 14, say('labels.ring', { n: whole(cols), all: whole(CELLS) }), 'l', true);
   else {
     const { was, again, row } = back, at = (n, k) => row[(n + k) % CELLS], mixed = n => { for (let k = 1; k < cols; k++) if (at(n, k) !== at(n, 0)) return true; return false; };
     let n = skip; for (let k = 0; k < CELLS && !mixed(n); k++) n++;
-    [[was, P.ink], [again, P.hot]].forEach(([j, tone], l) => {
+    [[was, P.ink], [again, o.right ? P.accent : P.hot]].forEach(([j, tone], l) => {
       const y = y0 + l * (s + 5); g.box(x0, y, cols * s, s, tone, 0.07);
       for (let k = 0, from = 0; k <= cols; k++) if (k === cols || at(n, k) !== at(n, from)) { if (at(n, from)) g.box(x0 + from * s, y, (k - from) * s, s, tone, 0.66); from = k; }
       lab(x0 + cols * s + 9, y + s / 2 - 7, say('labels.which', { n: whole(j + 1) }), 'l', !!l, l ? tone : null);
@@ -132,7 +136,7 @@ const drawn = H.draw((g, o, say, i, h) => {
 export default {
   engine, two: true, better: null,
   get start() { const kept = H.begin(); if (kept) return kept; H.s.known = {}; return [ORDER.indexOf(FIRST[H.s.turn % 2]) / 255]; },
-  input: (u, v) => { const s = H.state(u, v), one = oneAt(s.turn); s.mid = midOf(s.rule, one, s.from, s.mid); return { rule: s.rule, one, from: s.from, said: s.said, ran: Math.min(LIMIT, Math.max(PAGE, s.ran)) }; },
+  input: (u, v) => { const s = H.state(u, v), one = oneAt(s.turn); s.mid = midOf(s.rule, one, s.from, s.mid); return { rule: s.rule, one, from: s.from, said: s.said, met: metOf(s), ran: Math.min(LIMIT, Math.max(PAGE, s.ran)) }; },
   read: (o, say, i) => { const s = H.s; return { reads: [[whole(s.ran || Math.min(s.tall, o.ended ? o.end : LIMIT)), 'ran'], ...(s.said ? [[s.said >= NEVER ? say('labels.never') : whole(s.said), 'said', o.ended && !o.right]] : [])], score: null, said: o.back ? cameBack(o.back, say) : say('labels.none') }; },
   draw: drawn
 };

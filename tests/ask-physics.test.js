@@ -10,7 +10,7 @@ import wafer, { CUT, FASTER, HELPS, HOT, THROWN, WAFERS } from '../engines/wafer
 import { AT, GOOD, LIES, START, THROWS, heapOf, whyFar } from '../questions/physics.js';
 import signal from '../engines/signal.js';
 import { FIRST as WIRE, WIDEST, lineAt } from '../questions/digital.js';
-import { FIRST, HOME, PAGE, madeOf, make, midOf, oneAt } from '../questions/nature.js';
+import { FIRST, HOME, PAGE, madeOf, make, metOf, midOf, oneAt } from '../questions/nature.js';
 
 /* what somebody says, and has run as far as it goes */
 const says = (r, one, said, ran = LIMIT) => runEngine(rule, { rule: r, one, said, ran });
@@ -37,6 +37,12 @@ test('what slides can be foreseen on the first page: how many squares to the sid
     if (said && says(r, one, said).passes) right++;
   }
   assert.ok(all > 200, `${all}`); assert.ok(right / all > 0.75, `${right} of ${all}`);
+});
+
+test('an end that was just seen is no foresight: said again of another rule it is right and does not count, and another end does', () => {
+  const at = (r, said, met) => runEngine(rule, { rule: r, one: 1, said, met }), s = { rule: 156, said: 200, known: { 30: { ran: LIMIT, ends: NEVER, met: 0 }, 2: { ran: 202, ends: 202, met: NEVER } } };
+  assert.ok(at(156, 200, 0).passes && !at(156, 200, 202).passes && at(156, 200, 202).again && at(156, 200, 402).passes && at(148, 400, 202).passes); assert.ok(at(30, NEVER, 202).passes && !at(30, NEVER, NEVER).passes && !at(30, 200, NEVER).again);
+  assert.equal(metOf(s), 202, 'the nearest to what is said'); assert.equal(metOf({ ...s, rule: 2 }), NEVER, 'a rule keeps what was seen before its own end'); assert.equal(metOf({ ...s, known: {} }), 0);
 });
 
 test('another rule begins at the top and with nothing said, and one whose end was seen is as it was then', () => {

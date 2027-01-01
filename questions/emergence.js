@@ -67,10 +67,11 @@ export default {
     if (h.over === 'reach') ring(m.x, m.y, FAR * S, 1.3, 0.55, [3, 5]);   // as far as they can reach
     ring(m.x, m.y, R, 2);
     for (let k = 0; k < n; k++) g.dot(...row(k), 1.5, P.faint, 0.8);
+    const atKnob = p => { const d = Math.hypot(p[0] - knob[0], p[1] - knob[1]); return d <= 24 && (d <= 12 || shown.slice(0, n).every(s => Math.hypot(p[0] - s.x, p[1] - s.y) > d)); };   // a dot that is nearer to the hand than the knob is the one that is meant
     h.hold('parts', { at: [gate, ry], on: [gate - 24, ry - 20, B.x + B.w - gate + 24, 40], by: [pitch, 0], to: ([x], s) => { s.parts = clamp(Math.round((x - rx) / pitch), LEAST, all); } });
-    h.hold('reach', { at: knob, by: [2, 0], to: ([x], s) => { s.reach = clamp((x - m.x) / S, NEAR, FAR); } });
+    h.hold('reach', { at: knob, near: atKnob, by: [2, 0], to: ([x], s) => { s.reach = clamp((x - m.x) / S, NEAR, FAR); } });
     /* a part is taken only on the water, where its disc is seen, and never where the knob of the ring or those that wait are found */
-    const to = p => { if (p[1] > low || p[1] < high || (Math.abs(p[0] - knob[0]) <= 24 && Math.abs(p[1] - knob[1]) <= 24)) return -1; let a = -1, d = Math.max(20, R); for (let k = 0; k < n; k++) { const q = Math.hypot(p[0] - shown[k].x, (p[1] - shown[k].y) / (R > 20 ? tilt : 1)); if (q < d) { d = q; a = k; } } return a; };
+    const to = p => { if (p[1] > low || p[1] < high || atKnob(p)) return -1; let a = -1, d = Math.max(20, R); for (let k = 0; k < n; k++) { const q = Math.hypot(p[0] - shown[k].x, (p[1] - shown[k].y) / (R > 20 ? tilt : 1)); if (q < d) { d = q; a = k; } } return a; };
     for (let k = 0; k < n; k++) h.hold(`part${k}`, { at: [shown[k].x, shown[k].y], near: p => to(p) === k, by: [S / 40, S * tilt / 40], to: ([x, y], s) => { s.moved = { ...s.moved, [k]: [clamp((x - x0) / S, 0, i.across), clamp((y - y0) / S / tilt, EDGE, 1 - EDGE)] }; } });
     if (n < all) lab(rx + all * pitch, ry + 13, say(all - n > 1 ? 'labels.more' : 'labels.last', { n: whole(all - n) }), 'r');
     g.knob(gate, ry); g.knob(...knob);
