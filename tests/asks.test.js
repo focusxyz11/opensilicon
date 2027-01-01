@@ -51,6 +51,20 @@ test('a finger on nothing scrolls the page of a question, and one on a knob hold
   } finally { await context.close(); server.close(); }
 });
 
+test('every join of the cut adder that waits says so itself, under a finger on a phone; none lies on another; a tried one is gone over again and nothing is lost', { skip }, async () => {
+  const server = await serve(), context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), page = await context.newPage(), try_ = word('questions.trust.labels.join');
+  try {
+    await page.addInitScript(() => { const was = CanvasRenderingContext2D.prototype.fillText; window.__said = []; CanvasRenderingContext2D.prototype.fillText = function (t, x, y, ...r) { if (this.canvas.matches?.('.ask-picture')) window.__said.push({ t, x, y, w: this.measureText(t).width }); return was.call(this, t, x, y, ...r); }; const clear = CanvasRenderingContext2D.prototype.clearRect; CanvasRenderingContext2D.prototype.clearRect = function (...r) { if (this.canvas.matches?.('.ask-picture')) window.__said = []; return clear.apply(this, r); }; });
+    await page.goto(`${server.url.split('#')[0]}?batch=1#ask-trust-read`); await page.waitForFunction(() => window.__lab?.ready && window.__lab.question.now() === 'trust' && window.__lab.question.whole(), null, LONG);
+    await page.evaluate(() => { window.__lab.stage.render = () => {}; const p = document.querySelector('.ask-pane'), e = p.querySelector('section[data-scene=try]'); p.scrollTop += e.getBoundingClientRect().top - p.getBoundingClientRect().top - p.clientHeight * 0.62; }); await page.waitForFunction(() => window.__lab.question.worlds.now().scene === 'try' && document.querySelector('.ask-reads b'), null, LONG);
+    await page.evaluate(() => window.__lab.question.set(1, 0.99));   // as wide as asked, three cuts, no join tried
+    const open = async n => { await page.waitForFunction(([t, n]) => window.__said.filter(s => s.t === t).length === n, [try_, n], LONG); await page.waitForTimeout(900); return page.evaluate(t => { const r = document.querySelector('.ask-picture').getBoundingClientRect(); return window.__said.filter(s => s.t === t).map(s => ({ x: r.x + s.x, y: r.y + s.y + 7, w: s.w })); }, try_); }, reads = () => page.evaluate(() => [...document.querySelectorAll('.ask-reads b')].at(-1).textContent);
+    for (let n = 3; n > 0; n--) { const at = (await open(n)).sort((a, b) => a.x - b.x); at.forEach((s, i) => assert.ok(!i || s.x - at[i - 1].x > s.w + 20, 'each by itself')); assert.equal(await reads(), String(n)); await page.touchscreen.tap(at[0].x, at[0].y); }
+    await open(0); const won = () => page.evaluate(() => [document.querySelector('.ask-verdict').classList.contains('won'), document.querySelector('.ask-reads').textContent]), was = await won(); assert.ok(was[0], 'every join was tried');
+    const row = await page.evaluate(() => { const c = document.querySelector('.ask-picture'), r = c.getBoundingClientRect(), long = Math.min(11, (c.clientWidth - 64) / 64) * 64; return [r.x + c.clientWidth / 2, r.y + 30 + c.clientHeight - 52 - 36, long]; }); await page.touchscreen.tap(row[0], row[1]); await page.waitForTimeout(900); assert.deepEqual(await won(), was, 'a second look at a join takes nothing away');
+  } finally { await context.close(); server.close(); }
+});
+
 test('nothing plays before a hand is there; what is made of a few parts comes forward whole; and a story that closes on the page leaves the text where it was', { skip }, async () => {
   const server = await serve(), page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), rests = n => page.evaluate(() => window.__lab.frames).then(f => page.waitForFunction(k => window.__lab.frames >= k, f + n, LONG));
   try {
