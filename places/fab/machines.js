@@ -18,39 +18,26 @@ function front(pen, busy, low = 0) {
 const back = (pen, open, high) => pen.box('grey', -5.9, 5.9, 0, mix(high, 0.8, open), -5.2, -4.2);
 
 export const DRAW = {
-  /* gas falls on a hot wafer and becomes a layer of glass, everywhere alike */
-  cover(pen, { open, t, busy }) {
-    front(pen, busy); back(pen, open, 3);
-    pen.round('dark', 0, 0.9, 1.2, 0, 1.7);
-    for (const [n, x] of [-3, 3].entries()) {
-      pen.round('grey', x, -1.3, 2.75, 0, 2.2); pen.round('shell', x, -1.3, 2.75, 2.2, 2.45);
-      pen.round('shell', x, -1.3, 2.5 * (1 - open), 2.45, 3.9); pen.round('dark', x, -1.3, 0.55 * (1 - open), 3.9, 5.1);
-      if (open <= 0.02) continue;
-      const u = (t / 5 + n * 0.5) % 1, thick = 0.55 * smooth(0.05, 0.85, u);
-      pen.round('wafer', x, -1.3, 2 * open, 2.45, 2.6); pen.round('film', x, -1.3, 1.95 * open, 2.6, 2.6 + thick);
-      pen.round('dark', x, -1.3, 1.9 * open, 6, 6.35); pen.round('dark', x, -1.3, 0.3 * open, 6.35, 7.6);
-      for (let i = 0; i < 16; i++) { const f = (t * 0.55 + chance(i + n * 40)) % 1, a = chance(i + 9) * 6.283, r = 1.7 * Math.sqrt(chance(i + 77)); pen.round('film', x + Math.cos(a) * r, -1.3 + Math.sin(a) * r, 0.1 * open, mix(5.9, 2.7 + thick, f), mix(5.9, 2.7 + thick, f) + 0.2); }
-    }
+  /* two round rooms with a pipe on each; open, all of it sinks, and what stands in one of them is drawn by places/fab/inside/cover.js */
+  cover(pen, { open, busy }) {
+    if (open > 0.97) return;
+    front(pen, busy, open); pen.box('grey', -5.9, 5.9, 0, mix(3, 0.1, open), -5.2, -4.2); pen.round('dark', 0, 0.9, 1.2, 0, mix(1.7, 0.1, open));
+    for (const x of [-3, 3]) { pen.round('grey', x, -1.3, 2.75, 0, mix(2.2, 0.1, open)); pen.round('shell', x, -1.3, 2.75, mix(2.2, 0.1, open), mix(2.45, 0.28, open)); pen.round('shell', x, -1.3, 2.5 * (1 - open), 2.45, 3.9); pen.round('dark', x, -1.3, 0.55 * (1 - open), 3.9, 5.1); }
   },
   /* shut, it is a long house with a yellow lamp on its roof; open, its shell sinks, and what stands in it is drawn by places/fab/inside/print.js */
   print(pen, { open, busy }) {
+    if (open > 0.97) return;
     front(pen, busy, open);
     pen.box('shell', -6.5, 3, 0, mix(4.9, 0.28, open), -5.2, 2.2); pen.box(open > 0.5 ? 'shell' : 'dark', open > 0.5 ? 2.95 : 3.2, 6.5, 0, mix(3.6, 0.28, open), -5.2, 2.2);
     pen.box('light', -5.4, 1.9, 4.9, 5, -4.2, 1.2, 1 - open);
   },
-  /* charged atoms fall straight down and dig wherever nothing covers the glass */
-  carve(pen, { open, t, busy }) {
-    front(pen, busy); back(pen, open, 3);
-    pen.round('dark', 0, 0.9, 1.2, 0, 1.7);
-    for (const [n, x] of [-3.1, 3.1].entries()) {
-      pen.box('grey', x - 2.6, x + 2.6, 0, 2.2, -3.9, 1.3); pen.box('shell', x - 2.6, x + 2.6, 2.2, 2.45, -3.9, 1.3);
+  /* two rooms with a violet window; open, all of it sinks, and what stands in one of them is drawn by places/fab/inside/carve.js */
+  carve(pen, { open, busy }) {
+    if (open > 0.97) return;
+    front(pen, busy, open); pen.box('grey', -5.9, 5.9, 0, mix(3, 0.1, open), -5.2, -4.2);
+    for (const x of [-3.1, 3.1]) {
+      pen.box('grey', x - 2.6, x + 2.6, 0, mix(2.2, 0.1, open), -3.9, 1.3); pen.box('shell', x - 2.6, x + 2.6, mix(2.2, 0.1, open), mix(2.45, 0.28, open), -3.9, 1.3);
       pen.box('shell', x - 2.2, x + 2.2, 2.45, 4.1, -3.5, 0.9, 1 - open); pen.box('plasma', x - 1.5, x + 1.5, 4.1, 4.3, -2.8, 0.2, 1 - open);
-      if (open <= 0.02) continue;
-      const u = (t / 5 + n * 0.5) % 1, deep = smooth(0.08, 0.85, u);
-      pen.round('wafer', x, -1.3, 2.1 * open, 2.45, 2.6);
-      for (let i = -3; i <= 3; i++) { const w = Math.sqrt(Math.max(0, 1.9 ** 2 - (i * 0.55) ** 2)); if (i % 2 === 0) pen.box('film', x + i * 0.55 - 0.27, x + i * 0.55 + 0.27, 2.6, 3.35, -1.3 - w, -1.3 + w, open); else pen.box('film', x + i * 0.55 - 0.27, x + i * 0.55 + 0.27, 2.6, 3.35 - 0.7 * deep, -1.3 - w, -1.3 + w, open); }
-      pen.box('dark', x - 1.9, x + 1.9, 6.2, 6.5, -3.2, 0.6, open); pen.box('plasma', x - 1.8, x + 1.8, 5.95, 6.2, -3.1, 0.5, open);
-      for (let i = 0; i < 14; i++) { const f = (t * 1.5 + chance(i + n * 50)) % 1, px = x + (chance(i + 5) - 0.5) * 3.2, pz = -1.3 + (chance(i + 31) - 0.5) * 3, y = mix(5.7, 3.1, f); pen.box('plasma', px - 0.05, px + 0.05, y, y + 0.55, pz - 0.05, pz + 0.05, open); }
     }
   },
   /* the wafer goes face down into a bath, and copper grows out of every trench */

@@ -21,6 +21,9 @@ import { TEXT, WORDS, LAST, BEST, rightAt, saysFrom } from '../engines/learn.js'
 import lap, { lapOf, linksOf, fasterBy, holdsOf, layersOf, FILMS, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
 import { making } from '../engines/data/making.js';
 import * as printer from '../engines/tools/print.js';
+import * as carver from '../engines/tools/carve.js';
+import * as coverer from '../engines/tools/cover.js';
+import { TOOLS } from '../fab/tools.js';
 import * as drawn from '../places/fab/inside/print.js';
 import { waitAt } from '../lab/numbers.js';
 import { DIE } from '../places/chip/size.js';
@@ -103,7 +106,7 @@ test('every step, matter and floor has its words, no number is typed into them, 
   for (const s of STEPS) assert.ok((s.layer === undefined ? W.steps[s.id] : W.loops[s.kind])?.lead, s.id);
   for (const m of MATTER.filter(m => m !== 'light')) assert.ok(TOLD.spot[m]?.is, m);
   for (const k of KINDS) assert.ok(W.floors[k]?.tells, k);
-  const app = ['../fab/app.js', '../fab/line.js', '../fab/adds.js', '../lab/made.js'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
+  const app = ['../fab/app.js', '../fab/line.js', '../fab/tools.js', '../fab/adds.js', '../lab/made.js'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
   const walk = (o, at = '') => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'object') { walk(v, `${at}${k}.`); continue; } assert.doesNotMatch(v.replace('2 nm test chip', '').replace("Intel 4's", '').replace('2022', ''), /\d/, `${at}${k} types a number`); for (const [, b] of v.matchAll(/\{(\w+)\}/g)) assert.ok(known.has(b), `${at}${k}: {${b}}`); if (/\.lead$/.test(at + k)) assert.ok(plain(v).split(/\s+/).length <= 18, `${at}${k} is long`); } };
   walk(W); walk(TOLD); walk(PAGE);
   for (const f of MAKING) { assert.ok(W.sources[f.id], f.id); assert.match(f.url, /^https:/); assert.ok(f.source && f.verified && f.kind); }
@@ -309,4 +312,41 @@ test('inside it: as many mirrors as the light is thrown by, every place on the w
     const [a, b, c] = [WAY[n], WAY[n + 1], WAY[m]], d = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((c[0] - a[0]) * d[0] + (c[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2))), far = Math.hypot(a[0] + d[0] * t - c[0], a[1] + d[1] * t - c[1]);
     assert.ok(far > 0.45, `the light from ${n} to ${n + 1} passes mirror ${m} at ${far.toFixed(2)}`);
   }
+});
+
+test('the machine that carves: more volts, straighter and quicker; too few, and the walls are hollowed out', () => {
+  const { leanAt, rateAt, digAt, filmLasts, VOLTS, CUT, startsAs, GLASSY, FILMED } = carver, near = (a, b, by) => assert.ok(Math.abs(a - b) < by, `${a} is not ${b}`);
+  near(leanAt(100), 4, 0.1); near(rateAt(making('glass-a-minute', 'volts')), making('glass-a-minute', 'rate'), 1e-6); near(filmLasts(making('glass-a-minute', 'volts')), making('film-lasts', 'times'), 1e-6);
+  const way = [VOLTS.least, 20, 50, 100, 250, VOLTS.usual, 1000, VOLTS.most].map(digAt);
+  way.slice(1).forEach((d, i) => { assert.ok(d.seconds < way[i].seconds, 'quicker with every volt more'); assert.ok(d.film <= way[i].film, 'and the film wears more'); });
+  assert.ok(way.every(d => d.done && d.shots.length === d.when.length && d.when.every((t, i) => !i || t >= d.when[i - 1]) && d.film > 0));
+  assert.ok(way[0].widest > 1.4 * CUT.open && Math.abs(way[5].widest - CUT.open) < 1, 'a weak pull hollows the walls, a usual one leaves them');
+  /* what is taken is gone for good; the wire below stays */
+  const d = way[0]; d.shots.slice(1).forEach((s, i) => assert.ok(s.every((v, k) => v <= d.shots[i][k])));
+  const kinds = new Set(), wire = CUT.sky + CUT.film + CUT.deep; for (let y = 0; y < CUT.high; y++) for (let x = 0; x < CUT.wide; x++) { kinds.add(startsAs(x, y)); if (y >= wire) assert.equal(d.shots.at(-1)[y * CUT.wide + x], 1); }
+  assert.ok(kinds.has(GLASSY) && kinds.has(FILMED)); assert.equal(CUT.pitch, printer.SPOT.pitch, 'the lines are those that Print has left');
+});
+
+test('the machine that covers: a turn stops by itself, as much everywhere; wait too short, and dust falls', () => {
+  const { WAIT, TURNS, SEAT, CUT, FILMED, GLASS, coverAt, leftAfter, turnOf, startsAs } = coverer, near = (a, b, by) => assert.ok(Math.abs(a - b) < by, `${a} is not ${b}`), good = coverAt(WAIT.usual);
+  /* what a turn lays down is not put in: it comes out near the measured one, for each molecule covers the places beside it */
+  near(good.top / TURNS, making('turn-of-gas', 'lays'), 0.02); near(good.lays * SEAT, making('turn-of-gas', 'lays'), 0.02); assert.ok(good.none > 0.99 && good.lays < 0.5, 'those that come last find no place');
+  for (const t of [good.wall, good.low]) near(t, good.top, 0.15 * good.top);
+  assert.ok(good.grains.length === 0 && good.seconds === TURNS * turnOf(WAIT.usual) && WAIT.usual / turnOf(WAIT.usual) > 0.49, 'nearly all of it is waiting');
+  /* less waiting leaves more of one gas to the other, and more waiting gains nothing */
+  const way = [2, 1.5, 1, 0.5].map(coverAt); way.forEach((r, i) => assert.ok(r.dust > (way[i - 1] ?? good).dust && r.grains.length > 0));
+  assert.deepEqual(coverAt(WAIT.most).cells, good.cells); assert.ok(leftAfter(0.1) > 0.7 && leftAfter(WAIT.usual) < 0.001);
+  assert.ok(way.at(-1).top > 1.5 * way.at(-1).wall, 'dust falls on the rim, gas gets to the wall');
+  for (const r of [good, way.at(-1), coverAt(WAIT.least)]) {
+    const seen = new Set(); r.at.forEach((t, n) => { const [x, y, z] = r.cells.slice(n * 4, n * 4 + 3); assert.ok(!n || t >= r.at[n - 1]); assert.ok(x >= 0 && x < CUT.wide && y >= 0 && y < CUT.high && z >= 0 && z < CUT.deep && startsAs(x, y) !== GLASS); seen.add(`${x},${y},${z}`); });
+    assert.equal(seen.size, r.at.length, 'two are never in one place');
+  }
+  /* in one turn no molecule touches another */
+  const turn = []; good.at.forEach((t, n) => { if (Math.floor(t) === 7 && good.cells[n * 4 + 3] === FILMED) turn.push(good.cells.slice(n * 4, n * 4 + 3)); });
+  turn.forEach((a, i) => turn.slice(i + 1).forEach(b => assert.ok(Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 1)));
+});
+
+test('every machine that is cut open has its hand, its numbers and its words', () => {
+  for (const [k, t] of Object.entries(TOOLS)) { assert.ok(t.on.includes(k)); for (const id of t.on) assert.ok(id === k || MADE.line[id].of === k, id); }
+  for (const [id, { of }] of Object.entries(MADE.line)) if (TOOLS[of]) assert.ok(TOLD.line[id].short, `${id} has a name on the picture`);
 });

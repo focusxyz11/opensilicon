@@ -8,7 +8,7 @@ import { runEngine } from '../engines/contract.js';
 import { ACCENT, FLOWS, INK } from '../kit/styles.js';
 import { first } from '../kit/touch.js';
 import { THINGS, meet } from './things.js';
-import { LIGHT, GIVEN, PLACES as SPOTS, SMALLER, DROPS, BOUNCES, BACK, ARRIVES, TAKEN, SPOT, speedAt, straysAt, grains } from '../engines/tools/print.js';
+import { TOOLS } from './tools.js';
 
 const FEWER = 0.75, PACE = 6, SPAN = GOAL.years * YEAR;   // days that go by in a second; and those of the strip
 const KIND = { work: ACCENT, box: '#e0dbcd', queue: '#bbb5a6', road: FLOWS.heat };
@@ -58,9 +58,9 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
   const kinds = Object.fromEntries(NAMES.map(k => { const b = el('button', 'house kind', ''), n = el('span', '', say(`line.kinds.${k}.name`)), s = el('small'); b.type = 'button'; b.append(n, s); b.small = s; b.addEventListener('click', () => { const i = state.floor.indexOf(k); if (i >= 0) go(i); }); names.append(b); return [k, b]; }));
   /* the parts of a machine that is cut open, by name */
   const parts_ = new Map(), nameParts = small => {
-    const list = near > 0.5 && focus?.i !== undefined && scene.isCut(state.floor[focus.i]) ? scene.inside.names() : [], show = list.length && !focus.part ? Math.min(1, near * 4 - 3) : 0;
-    for (const { id, at, left } of list) { let b = parts_.get(id); if (!b) { b = el('button', `part${['drop', 'mirrors', 'drawing'].includes(id) ? ' light' : ''}`, say(`things.line.${id}.short`)); b.type = 'button'; b.addEventListener('click', () => look(id)); names.append(b); parts_.set(id, b); } const p = stage.project(...at); /* on a small page only what nobody could guess is named: the sentence below names the rest */
-      const on = show > 0.05 && p && (!small || id === 'spot'); if (p && small) p[0] = Math.max(p[0], b.offsetWidth / 2 + 6);
+    const list = near > 0.5 && focus?.i !== undefined && scene.isCut(state.floor[focus.i]) ? scene.inside.names(state.floor[focus.i]) : [], show = list.length && !focus.part ? Math.min(1, near * 4 - 3) : 0;
+    for (const { id, at, left, light } of list) { let b = parts_.get(id); if (!b) { b = el('button', `part${light ? ' light' : ''}`, say(`things.line.${id}.short`)); b.type = 'button'; b.addEventListener('click', () => look(id)); names.append(b); parts_.set(id, b); } const p = stage.project(...at); /* on a small page only what nobody could guess is named: the sentence below names the rest */
+      const on = show > 0.05 && p && (!small || (!light && ['spot', 'trench', 'film'].includes(id))); if (p && small) p[0] = Math.max(p[0], b.offsetWidth / 2 + 6);
       b.style.opacity = show; b.style.visibility = on ? '' : 'hidden'; if (p) b.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(${left ? 0 : -50}%, 0)`; }
     if (!list.length) for (const b of parts_.values()) b.style.visibility = 'hidden';
   };
@@ -140,12 +140,7 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
     /* whether the machine that is open is one that is cut open (places/fab/inside/) */
     cut: () => focus?.i !== undefined && scene.isCut(state.floor[focus.i]),
     /* the one thing a hand changes in it */
-    hand(id) {
-      const h = scene.inside.hands.print;
-      if (id !== 'print' && id !== 'spot') return null;
-      let was = null, strays = 0;
-      return { name: say('line.light.name'), min: LIGHT.least, max: LIGHT.most, step: 1, value: () => h.light, set: v => { h.light = v; }, says: () => { if (was !== h.light) { was = h.light; strays = straysAt(was); } return say('line.light.says', { hour: `${h.light < GIVEN[0] || h.light > GIVEN[1] ? '≈ ' : ''}${round(speedAt(h.light).hour)}`, strays: strays.toFixed(1) }); }, why: say('line.light.why') };
-    },
+    hand(id) { const k = focus?.i !== undefined && state.floor[focus.i], t = TOOLS[k]; return t?.on.includes(id) ? t.hand(scene.inside.hands[k], say) : null; },
     at(id) { look(id); near = 1; looks = null; },
     /* where these things lie, all of a kind of them; what is small takes the floor round it along */
     allOf: ids => ids.flatMap(id => (NAMES.includes(id) ? state.floor.flatMap((k, i) => (k === id ? [scene.wholeOf(i)] : [])) : scene.things().filter(s => s.id === id).flatMap(s => s.grip ?? s.boxes))),
@@ -165,7 +160,7 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
     },
     /* the numbers of its story, as the factory stands */
     fill(id) {
-      const q = scene.inside.hands.print.light, v = speedAt(q), few = { each: DROPS.toLocaleString('en-US'), back: in100(BACK), bounces: round(BOUNCES), arrives: in100(ARRIVES), smaller: round(SMALLER), places: round(SPOTS), lit: v.lit.toFixed(2), drops: (Math.round(v.drops / 100) * 100).toLocaleString('en-US'), wide: round(SPOT.wide), taken: round(grains(q) * TAKEN) };
+      const at = focus?.i !== undefined && state.floor[focus.i], few = TOOLS[at]?.fill(scene.inside.hands[at]) ?? {};
       const l = lapOf(state), k = NAMES.includes(id) ? id : null, f = { ...few, lap: round(l.days), days: round(l.parts[id]?.days ?? 0), many: k ? round(l.count[k]) : round(state.together), box: round(l.box), queue: round(l.queue), longest: say(`line.kinds.${longestOf(l)}.name`), held: round(holdsOf(state.films)), mind: round(holdsOf(FILMS)) };
       return k ? { ...f, busy: in100(l.busy[k]), here: round(l.waits[k]) } : f;
     },
@@ -230,7 +225,7 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
       draw2({ ...l, films: shown.films }, day);
     },
     /* how much the open machine is slowed, under its picture */
-    tick(on) { const c = on ? scene.inside.clock() : null; clock.style.opacity = c ? Math.max(0, near * 3 - 2) : 0; clock.hidden = !c; if (c) { const p = 10 ** Math.floor(Math.log10(c.slower)); put(clock, 'textContent', say(focus?.part === 'drop' ? 'line.clockDrop' : 'line.clock', { slower: (c.steady ? c.slower : Math.round(c.slower / p) * p).toLocaleString('en-US'), place: round(c.place), places: round(SPOTS) })); } },
+    tick(on) { const c = on ? scene.inside.clock(state.floor[focus.i]) : null; clock.style.opacity = c ? Math.max(0, near * 3 - 2) : 0; clock.hidden = !c; if (c) put(clock, 'textContent', TOOLS[state.floor[focus.i]].clock(c, focus.part, say)); },
     /* what the engine says of the line as it is set, in words */
     judge() {
       const r = runEngine(run, { ...state, floor: codeOf(state.floor) }), key = JSON.stringify(state);
