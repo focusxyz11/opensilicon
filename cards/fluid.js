@@ -4,7 +4,7 @@ import fluid, { asInput, idleOf, WORLDS, YEARS } from '../engines/fluid.js';
 import loosen, { WORK } from '../engines/loosen.js';
 import { word } from '../words/index.js';
 import sides from './fluid-sides.js';
-import { clamp, mix, ss, S, C, INK, WHITE, AMBER, HOT, slab, boxes, balls, sign, hang } from './tools.js';
+import { clamp, mix, ss, S, C, INK, WHITE, AMBER, HOT, slab, rods, boxes, balls, sign, hang } from './tools.js';
 
 /* the hand says how much of it is left open: of the machine of the question's own picture, built once, while the work drifts away from it; of a chip, by what was measured; and of a chip cast for the work of 2016 */
 const lasts = open => { const { away, energy } = runEngine(fluid, { world: 0, ...asInput([0], [1 - open]) }).values; return { done: 1 - away, energy }; }, chipOf = open => runEngine(loosen, { open }).values;
@@ -42,13 +42,16 @@ export default {
     };
   },
   /* a hundredth of the chip, or of the work, is a block. Dark: cast, and of use. Nearly as the ground it stands before: cast, and its work has gone. Red: work that nobody does. What is open is gold, and goes where the work is.
-     Under each kind stands one thing that it did, by what the makers say of their nets: one sorted what a search had found, one spoke, one looked at pictures, one read whole texts */
+     Under each kind stands one thing that it did, by what the makers say of their nets: one sorted what a search had found, one spoke, one looked at pictures, one read whole texts.
+     Under them all stands the price. A lamp is the power that the chip takes when all of it is cast: as many shine as it takes times that, and the last one by the part that is there of it */
   ai: h => {
     const g = h.group(), s = 2.05, b = boxes(h, g, 160), GONE = '#6b9fa0', X = p => (p - (WORK.length - 1) / 2) * 8.6, at = (p, k) => [X(p) + (k % 3 - 1) * s, (Math.floor(k / 6) + 0.5) * s, (Math.floor(k / 3) % 2 - 0.5) * s]; g.rotation.y = 0.4; WORK.forEach((_, p) => sign(h, g, word(`cards.fluid.kinds.${p}`), [X(p), -0.6, 3.2], 2.8)); const idles = sign(h, g, word('cards.fluid.idle'), [0, 0, 0], 2.3), undone = sign(h, g, word('cards.fluid.undone'), [0, 0, 0], 2.3), over = (n, p) => [X(p), Math.ceil(n / 6) * s + 4.4, 0];
+    const MOST = chipOf(1).power, lamps = h.many(h.ball, h.mat(WHITE, { rough: 0.35, glow: WHITE, own: true }), MOST, g), caps = rods(h, g, MOST, '#1d3f43'), OFF = '#4b8083', LIT = '#fff0b8'; sign(h, g, word('cards.fluid.power'), [X(0) + 0.4, -5.6, 3.2], 2.8);
     return u => {
       let c = 0, gone = Math.round(100 * (chipOf(u).fits - chipOf(0).fits)), came = gone; const pale = Math.max(0, WORK[0].then - WORK[0].now - gone), red = Math.min(WORK[3].now, WORK.reduce((n, w) => n + Math.max(0, w.now - w.then), 0) - gone); hang(idles, over(WORK[0].now + pale, 0), clamp(pale / 4)); hang(undone, over(WORK[3].now, 3), clamp(red / 4)); const put = (p, k, col) => b.put(c++, at(p, k), [s * 0.93, s * 0.93, s * 0.93], null, col);
       WORK.forEach(({ then, now }, p) => { const same = Math.min(then, now), idle = then - same, off = Math.min(idle, gone); gone -= off; for (let k = 0; k < then - off; k++) put(p, k, k < same ? INK : GONE); });
       WORK.forEach(({ then, now }, p) => { for (let k = then; k < now; k++) put(p, k, came-- > 0 ? AMBER : HOT); }); b.done(c);
+      const { power } = works.ai(u); for (let i = 0; i < MOST; i++) { const on = clamp(power - i); lamps.put(i, [-9.9 + i * 2.37, -6.7, 3.2], [2.1, 2.1, 2.1], null, h.blend(OFF, LIT, on)); caps.put(i, [-9.9 + i * 2.37, -8, 3.2], [1.1, 1.2, 1.1]); } lamps.done(); caps.done();
     };
   },
   /* both grow up at once. The foal is on its legs from the first day, and a horse is all that it becomes: longer, deeper, with a full mane, on legs that were nearly long enough from the start. The child lies, crawls, stands, walks, and then goes on, from book to book, until it is over the
