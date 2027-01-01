@@ -190,6 +190,7 @@ test('Trust: far more is tried and there is far more to try, what is lit is what
   const count = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any }); const set = scene({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, many: () => { const m = { size: [], put: (i, p, w) => { m.size[i] = w[0]; }, done: (n = m.size.length) => { m.size.length = n; } }; made.push(m); return m; } }); return u => { set(u, 0, 60); return made.map(m => m.size); }; };
   const block = count(hand), plate = count(chip), share = (bits, machines) => runEngine(exhaust, { bits, machines }).values.day;
   for (const [u, bits, machines] of [[0, 25, 1], [0.5, 31, Math.round(1e6 ** (6 / 11))], [1, 36, 1e6]]) { const [dark, lit] = block(u), now = share(bits, machines); assert.ok(Math.abs(lit.length - (dark.length + lit.length) * now) <= 0.5 && now < 0.1, `block ${u}`); assert.ok([...dark, ...lit].every(w => w === lit[0]), 'pieces of one size'); }
+  for (const k of ['day', 'dark']) assert.ok(word(`cards.trust.${k}`).split(' ').length <= 5, 'what is lit has a name, and what is dark');
   /* the hand builds it larger: the lit part grows, none of it goes dark again, and the dark outgrows it */
   { const all = []; let lay = null; const any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any }), set = hand({ T: any, ink: '', mat: () => any, group: () => ({ position: { set() {} } }), many: () => { const m = { at: [], put: (i, p) => { m.at[i] = String(p); }, done: n => { m.at.length = n; } }; (lay ??= []).push(m); return m; } }); for (let k = 0; k <= 11; k++) { set(k / 11, 0, 60); all.push(lay.map(m => [...m.at])); }
     all.forEach(([dark, lit], k) => { if (!k) return; const [was, had] = all[k - 1]; assert.ok(lit.length >= had.length && had.every(p => lit.includes(p)), `lit stays lit, ${k}`); assert.ok(dark.length > was.length && lit.length / dark.length <= had.length / was.length * 1.12, `${k}`); }); assert.ok(all[11][1].length > 4 * all[0][1].length && all[11][0].length > 20 * all[0][0].length); }
@@ -475,7 +476,6 @@ test('perfect, what the machines do: nothing is off on paper and today, the rest
     const tops = columns.map(c => c.top), wide = Math.max(...tops) - Math.min(...tops), red = columns.filter(c => c.red > 0.5).length; assert.equal(columns.length, 10); assert.equal(red, Math.round(works[scene](u).wrong / 10), `${scene} ${u}`); assert.ok(columns.every(c => c.red > 0.5 === Math.abs(c.top - glass.HIGH) > glass.FAR), 'red is what ends outside the glass'); assert.ok(['hand', 'beyond'].includes(scene) ? wide < 1e-9 : wide > 1, `${scene}: ${wide}`);
   }
 });
-test('fluid, what the machines do: on its first day a cast mind already lacks a better one, and its own words say why', () => {
 /* the gold of each scene, with nothing to draw on: what lies under the columns, and what lies loose before them */
 test('perfect, what the machines do: as many bars of gold lie there as the words beside it count joules, all alike, and each step of the hand lays down one more, by the law of the race', () => {
   const { sides } = CARDS.perfect, { works } = sides, us = [0, 0.2, 0.4, 0.6, 0.8, 1], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any });
@@ -485,6 +485,7 @@ test('perfect, what the machines do: as many bars of gold lie there as the words
     if (scene !== 'beyond') assert.equal(now.loose.length, again, 'before them lie as many as there are tries'); else assert.ok(now.bars > 10 * joulesOf(u)); } }
   function joulesOf(u) { return works.ai(u).joules; }
 });
+test('fluid, what the machines do: on its first day a cast mind already lacks a better one, and its own words say why', () => {
   const { works } = CARDS.fluid.sides; assert.equal(works.hand(0).newer, 1); assert.ok(works.hand(0).late > 0); assert.match(cardWords.fluid.sides.hand.says, /\{late\}/);
 });
 
