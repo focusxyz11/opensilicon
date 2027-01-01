@@ -196,7 +196,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
         const d = does[r.id], own = job && r.id === which;
         r.b.hidden = !d || (job && !own);
         if (!d) continue;
-        { const is = r.id === 'changed' ? changed : d.altered ? word(`lab.frame.${d.altered}`, { name: r.is }) : r.is; if (r.name.textContent !== is) r.name.textContent = is; }
+        { const is = r.id === 'changed' ? changed : d.altered && !job ? word(`lab.frame.${d.altered}`, { name: r.is }) : r.is; if (r.name.textContent !== is) r.name.textContent = is; }
         const { v, said } = said_of[stand.indexOf(r)], t = own ? job.said : said ?? word('lab.frame.none');
         if (r.n.textContent !== t) { r.n.textContent = t; r.b.classList.toggle('guessed', t.startsWith('≈')); }
         { const long = own ? Math.max(LEAST, job.part).toFixed(4) : said ? Math.min(1, Math.max(LEAST, v / most)).toFixed(4) : 0; r.line.style.scale = `${long} 1`; r.line.style.setProperty('--long', long || 1); r.line.classList.toggle('beyond', !!said && v > most * 1.001); }   // one that leaves all others far behind runs off, and is drawn broken: or the others would be dots

@@ -567,6 +567,6 @@ test('on a phone no sentence under the picture of a question covers the first on
     }
     await page.setViewportSize({ width: 1440, height: 900 }); await to('fluid');
     const at = (s, off) => page.evaluate(async ([s, off]) => { const p = document.querySelector('.ask-pane'), l = window.__lab; p.scrollTop += p.querySelector(`section[data-scene=${s}]`).getBoundingClientRect().top - p.getBoundingClientRect().top + off; const n = l.frames; while (l.frames < n + 4) await new Promise(r => setTimeout(r, 20)); return l.question.worlds.now().scene; }, [s, off]);
-    assert.equal(await at('try', -200), 'try'); assert.equal(await at('try', -4), 'try'); assert.equal(await at('try', 60), 'ai');
+    assert.equal(await at('try', -400), 'try', 'its words can be read, half way down'); assert.equal(await at('try', -4), 'try'); assert.equal(await at('try', 60), 'ai');
   } finally { await page.close(); server.close(); }
 });
