@@ -176,7 +176,7 @@ body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0
 .needs { margin-top: 5px; } .for { margin: 0; font-size: 16.5px; line-height: 1.4; text-wrap: balance; }
 .asks { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 30px; margin: 2px 0 0; padding: 0; list-style: none; }
 .asks li { font: 400 22px/1.25 'Instrument Serif', Georgia, serif; color: var(--ink); } .asks b { display: block; font: 600 15px/1.35 Inter, system-ui, sans-serif; color: var(--heat); } .asks .ok b { color: var(--accent-ink); }
-.calls { position: absolute; left: 50%; top: 40px; translate: -50% 0; width: min(760px, calc(100% - 80px)); padding: 6px 20px 8px; text-align: center; pointer-events: none; opacity: calc(var(--said, 1) * (1 - var(--read, 0) * 2)); }
+.calls { position: absolute; left: 50%; top: 44px; translate: -50% 0; width: min(760px, calc(100% - 80px)); padding: 6px 20px 8px; text-align: center; pointer-events: none; opacity: calc(var(--said, 1) * (1 - var(--read, 0) * 2)); }
 .calls .for { font-weight: 600; font-size: 15.5px; } .calls .asks li { font-size: 27px; } .calls.met .for { color: var(--accent-ink); }
 .needs .share { margin: 0 9px; } .where { margin: 7px 0 3px; font-size: 15px; line-height: 1.4; text-wrap: balance; } .where .share { margin: 0 0 0 5px; white-space: nowrap; } .where .share:not(:hover) { text-decoration: none; } body.whole .caption:has(.where:not([hidden])) .trouble.rests[hidden] { display: none; }   /* where to look, for whoever is quick enough and still not served: in the place of the line about the problem */
 /* something is wrong with a machine: one thing to measure under the name of the layer, and what was read (kit/probe.js) */
@@ -559,7 +559,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body:is(.stack, :has(.level-line.new)) .caption { bottom: calc(232px - var(--spare, 0px)); }
   body:not(.whole):has(.control:is(.alone, .none)) { --spare: 98px; } .control.none .race { display: none; } body .control.none.none { min-height: 0; }   /* where nothing races the words and the dial come down to the slider */
   .telling:has(+ .trouble:is(.rests, :not([hidden]))) { display: none; }   /* where the problem is told, that is enough to read */
-  body.whole:not(.reading) .caption { bottom: calc(92px + var(--machines) * var(--run)); width: calc(100% - 16px); }
+  body.whole:not(.reading) .caption { bottom: calc(92px + var(--machines) * var(--run)); width: calc(100% - 16px); } body.whole.ill:not(.reading) .caption { bottom: 96px; }   /* nothing races then: its room is the picture's */
   /* the story, told in the caption by the layer that moves */
   body.whole .caption .lead { display: none; }
   body.whole .telling:not([hidden]) { min-height: 2.7em; margin: 2px auto 0; font-size: 14.5px; text-wrap: balance; }
@@ -612,7 +612,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .trouble { font-size: 13px; margin: 3px -14px 0; } .trouble.rests, body.whole:not(.reading) .trouble { min-height: 1.45em; } body.whole .trouble { margin-top: 2px; }
   .for { font-size: 14.5px; } .calls .asks li, body .asks li { font-size: 17px; } body.whole .acts { margin-top: 2px; } .share { padding: 4px 0; }
   .did { margin-top: 2px; } .did p { margin-top: 3px; font-size: 13.5px; line-height: 1.35; } .strip, .strip .bit { height: 18px; line-height: 18px; } .did .before { margin-top: 8px; }
-  .stop { padding-block: 4px; } body.whole .spine-name { font-size: 18px; } body.whole.ill:not(.reading) .caption { bottom: calc(22px + var(--machines) * var(--run)); }   /* nothing races then: its room is the picture's */
+  .stop { padding-block: 4px; } body.whole .spine-name { font-size: 18px; } body.whole.ill:not(.reading) .caption { bottom: 40px; }
   .closer { top: 40%; } .closer h2 { font-size: 27px; margin-bottom: 3px; } .closer .is { font-size: 15.5px; margin-bottom: 8px; } .closer button.do { padding: 7px 16px 8px; margin-bottom: 9px; }
   #world .veil { background: linear-gradient(to top, var(--sky) 59%, transparent 67%); }
 }
@@ -652,7 +652,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 /* the stack in small: where the question is met is dark, and leads there */
 .worlds-stack { list-style: none; margin: 0 0 0.7em; padding: 0; display: grid; gap: 1px; font-size: 15.5px; line-height: 1.35; } .worlds-stack li { display: grid; grid-template-columns: 52px 74px minmax(0, 1fr); align-items: center; padding: 3px 0; color: var(--quiet); } .worlds-stack i { width: 34px; height: 10px; background: var(--paper); border: 1px solid color-mix(in srgb, var(--ink) 34%, transparent); transform: skewX(-34deg); margin-left: 6px; } .worlds-stack .on i { background: var(--ink); border-color: var(--ink); } #frame .worlds-stack button { font-weight: 600; }
 .worlds .worlds-stands { margin: 0.6em 0 0; font-size: 19px; line-height: 1.45; } .worlds .worlds-dare { font: 400 27px/1.2 'Instrument Serif', Georgia, serif; color: var(--ink); text-wrap: balance; } .worlds .worlds-drag { font-size: 15.5px; color: var(--quiet); min-height: 9em; }
-.worlds-fig .ask-try { display: none; } .worlds-fig.tries .ask-try { display: block; } .worlds-fig.tries > :not(.ask-try) { display: none; }
+.worlds-fig .ask-try { display: none; } .worlds-fig.tries .ask-try { display: block; } .worlds-fig.tries > :not(.ask-try) { display: none; } .tries .ask-verdict { min-height: 3.24em; }   /* room for two rows from the start: what is said when it is won neither cuts the picture nor pushes the page */
 .worlds-meets span, .worlds .now { color: var(--quiet); } .worlds .now { margin: 0; font-size: 15px; } .worlds-from { font-size: 14.5px; line-height: 1.55; color: var(--quiet); } .worlds-from a { margin-right: 12px; }
 #frame .worlds-stuck button { font: 400 23px/1.2 'Instrument Serif', Georgia, serif; } .worlds-stuck { margin-bottom: 1.1em; } .worlds-stuck p { margin: 2px 0 0; font-size: 16px; } .worlds .worlds-open { font: 400 27px/1.2 'Instrument Serif', Georgia, serif; color: var(--ink); text-wrap: balance; } #frame .worlds-meets button { display: block; margin: 5px 0; font: 400 20px/1.22 'Instrument Serif', Georgia, serif; }
 .worlds-fig { position: sticky; top: 4px; margin: 0; } .worlds-field { height: min(56vh, 520px); border-radius: 14px; overflow: hidden; } .worlds-fig.all .worlds-field { height: min(34vh, 300px); } .worlds-field canvas { display: block; width: 100%; height: 100%; }
@@ -696,9 +696,12 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 @media (min-width: 901px) {
   body.layer .caption { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 18px; } body.layer .caption .now { flex: 0 0 100%; }
   body.layer .caption h1 { font-size: 42px; } body.layer .caption :is(.clock, .strip, .before) { display: none; }
-  body.layer .caption :is(.level-line, .telling, .trouble, .acts) { margin: 0; min-height: 30px; line-height: 30px; font-size: 15px; } body.layer .caption :is(.acts > button) { padding-block: 0; } body.layer .caption .acts:not(:has(> button:not([hidden]))) { display: none; } body.layer .caption .level-line { order: 5; font-size: 13.5px; } body.layer .caption .trust { margin-left: 8px; }
+  body.layer .caption :is(.level-line, .telling, .trouble, .acts) { margin: 0; min-height: 30px; line-height: 30px; font-size: 15px; } body.layer .caption :is(.acts > button) { padding-block: 0; } body.layer .caption .acts:not(:has(> button:not([hidden]))) { display: none; } body.layer .caption .level-line { order: 5; flex: 0 0 100%; font-size: 13.5px; } body.layer .caption .trust { margin-left: 8px; }
   body.layer .caption .did { margin-top: 5px; width: auto; } body.layer .caption .did p { margin: 0 auto; font-size: 17px; }
-  body.layer:not(.quiet) .caption .telling:has(~ .trouble:not([hidden])), body.quiet .caption :is(.trouble, .acts) { display: none; }
+  body.layer:not(.quiet) .caption .telling:has(~ .trouble:not([hidden])), body.quiet .caption .acts { display: none; }
+  /* they stand in one row, and where the one comes the other goes: nothing is kept beside what can be seen there, and where nothing is, the height of that row is kept */
+  body.quiet .caption .trouble, body.layer .caption .trouble.rests[hidden] { display: block; visibility: hidden; flex: 0 0 100%; height: 30px; overflow: hidden; white-space: nowrap; }
+  body.layer .caption .telling:not([hidden]) ~ .trouble.rests[hidden], body.quiet .caption .telling:not([hidden]) ~ .trouble, body.layer:not(.quiet) .caption .trouble.rests[hidden]:has(~ .acts > button:not([hidden])) { display: none; }
   body.layer:not(.near) .control:not(.none) { min-height: 196px !important; } body.layer:not(.near) .control.two:not(.none) { min-height: 218px !important; } body.layer:not(.near) .control.two:not(.used) { --heads: 20px; } body.layer:not(.near) .control.two:not(.used) .dare { display: none; }
   body.quiet .levels { opacity: 0 !important; visibility: hidden !important; } .levels { transition: opacity 0.6s, visibility 0s; }
   body.layer:not(.near) .control:not(.used, :hover, :focus-within) .race { opacity: 1; } body.layer:not(.near) .control:not(.used) :is(.dare, .run b) { visibility: hidden; } body.layer:not(.near) .control:not(.used) .run:not([aria-pressed="true"]) { display: none; } body.layer .caption:has(.did:not([hidden])) .level-line { display: none; }

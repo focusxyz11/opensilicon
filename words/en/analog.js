@@ -18,7 +18,8 @@ export default {
     chip: 'fields, each read one floor at a time',
     blocks: 'a wire where currents meet',
     gate: 'nothing: no yes or no is decided here',
-    switch: 'a switch that stands half open'
+    switch: 'a switch that stands half open',
+    atom: 'silicon as ever, and here its shaking counts'
   },
   takes: {
     mind: { much: '≈ {anWrong} of a hundred', of: 'hard sums wrong' },
@@ -150,15 +151,16 @@ export default {
     },
     atom: {
       name: 'It never holds still',
-      lead: 'Heat shakes its electrons. There the mistake begins.',
+      lead: 'As many electrons come in each time. Heat decides how many get out.',
       body: [
-        'You see today’s silicon. A current is a crowd of [[electrons|other]] that push through it, and a crowd never passes evenly. Heat shakes them all the time. Count them for a moment, and count again: it is not the same.',
+        'This is [[silicon|silicon]], as in every machine. A current is a crowd of [[electrons|crowd]] that push through it, and a crowd never passes evenly. Heat shakes them all the time, and there the mistake begins. Count [[those that got out|counted]] in one moment, and in the next: it is not the same.',
         'In every other machine that does not matter. A gate only asks whether many come or few, and there is a wide gap between the two. Here the crowd itself is the number.',
         'So the shaking that goes unseen in all the others is on its way to the top. It is a little off here, a little off in the sum, a little off in the next, and at the end of the story there are too few pears.'
       ],
+      turn: 'Compare the rows. The bar over them is where all would end if nothing shook. Which one is right?',
       asks: ['And what does the mind make of it?', 'What else does heat shake loose?'],
       keeps: 'That a current is made of electrons which heat shakes, so that it is never quite the same twice.',
-      guess: 'That this shaking is what counts most. In a real wire there are more things that tremble, and some of them fade.'
+      guess: 'How many come, and that about half of them turn round: it is drawn far more uneven than it is, so that you see it. That this shaking is what counts most. In a real wire there are more things that tremble, and some of them fade.'
     }
   },
   inside: { blocks: { larger: inside.larger, idea: inside.idea } },
@@ -170,11 +172,15 @@ export default {
     chip: { fields: 'fields', floor: 'this floor adds', readers: 'counters' },
     blocks: { comes: 'comes in', kept: 'a number', wire: 'here they meet', reader: 'a counter', ...inside.labels },
     gate: { empty: 'no gate' },
-    switch: { held: 'locked in', stream: 'gets through', pull: 'the pull' }
+    switch: { held: 'locked in', stream: 'gets through', pull: 'the pull' },
+    atom: { silicon: 'silicon', crowd: 'electrons', counted: 'got out, each time' }
   },
   sum: {
     says: { crates: '6 crates', each: 'of 48 pears', all: 'make 278', bad: '19 are bad', left: '259 are left' },
-    short: '6 times 48',
+    small: {   // on a phone: shorter, and whose it is
+      says: { whose: 'this one', each: '6 × 48', all: 'make 278', bad: '19 bad', left: '259 left' },
+      holds: { whose: 'today’s', each: '6 × 48', all: 'make 288', bad: '19 bad', left: '269 left' }
+    },
     holds: { crates: '6 crates', each: 'of 48 pears', all: 'make 288', bad: '19 are bad', left: '269 are left' }
   },
   parts: {
@@ -221,6 +227,11 @@ export default {
       stream: { name: 'what gets through', line: 'The more, the larger the number.' },
       pull: { name: 'the row it hangs on', line: 'A voltage here lets the current try.' },
       atoms: { name: 'the silicon', line: 'What the current runs through.' }
+    },
+    atom: {
+      silicon: { name: 'silicon', line: 'Its atoms never hold still.' },
+      crowd: { name: 'a current', line: 'Electrons that push through. Some turn back.' },
+      counted: { name: 'those that got out', line: 'One row for each moment. No two need be alike.' }
     }
   }
 };

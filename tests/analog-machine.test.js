@@ -53,5 +53,28 @@ test('its plates: as many pegs stand as sums hold, one that stood stays, and bot
   const group = new THREE.Group(), p = plates.mind({ THREE }, group, make()), m4 = new THREE.Matrix4(), pegs = group.children.filter(c => c.isInstancedMesh && c.count === 100).find(c => c.geometry.type === 'LatheGeometry');
   const up = again => { for (let k = 0; k < 240; k++) p.update(k / 30, { set: { again, answers: 1 }, dt: 1 / 30, real: 1 / 30, still: false }); const y = Array.from({ length: 100 }, (_, i) => { pegs.getMatrixAt(i, m4); return m4.elements[13]; }), low = Math.min(...y, deep ??= Math.min(...y)); return y.flatMap((v, i) => (v > low + 1 ? [i] : [])); }; let deep;
   const all = [1, 2, 3, 6].map(up); assert.deepEqual(all.map(l => l.length), [1, 2, 3, 6].map(again => Math.round(rightAt(again)))); all.reduce((a, c) => { assert.ok(a.every(i => c.includes(i))); return c; });
-  for (const [layer, build] of Object.entries(plates)) { const q = build({ THREE }, new THREE.Group(), make()); for (const still of [false, true]) for (const answers of [1, 95]) for (const again of [1, 3]) q.update(3.3, { set: { again, answers }, dt: 0.05, real: 0.05, still }); for (const s of q.spots) { assert.ok((s.boxes ?? s.balls).flat().every(Number.isFinite), `${layer}.${s.id}`); if (s.name) assert.ok(ENGLISH.analog.labels[layer][s.name], `${layer}.${s.name}`); } assert.ok(q.door.wide > 3); }
+  for (const [layer, build] of Object.entries(plates)) { const q = build({ THREE }, new THREE.Group(), make()); for (const still of [false, true]) for (const answers of [1, 95]) for (const again of [1, 3]) q.update(3.3, { set: { again, answers }, dt: 0.05, real: 0.05, still }); for (const s of q.spots) { assert.ok((s.boxes ?? s.balls).flat().every(Number.isFinite), `${layer}.${s.id}`); if (s.name) assert.ok(ENGLISH.analog.labels[layer][s.name], `${layer}.${s.name}`); } assert.ok(layer === 'atom' ? q.door === null : q.door.wide > 3, `${layer}: nothing lies below the Atom, and into all others a way leads`); }
+});
+
+test('at its Atom as many electrons come in every moment, and what gets out lies in rows that are not alike: about half, too many as often as too few', async () => {
+  const THREE = await import('../kit/vendor/three.min.js'), { COME, SHARE, atom, through } = await import('../places/plates/analog-atom.js'), counts = Array.from({ length: 400 }, (_, m) => through(m).filter(n => n >= 0).length), mean = counts.reduce((a, b) => a + b) / 400, due = COME * SHARE;
+  assert.ok(through(5).length === COME && Math.abs(mean - due) < 0.3, `${mean}`); assert.ok(Math.abs(counts.reduce((a, n) => a + (n - mean) ** 2, 0) / 400 / (due * (1 - SHARE)) - 1) < 0.25, 'as uneven as lots are, and no more');
+  assert.ok(Math.abs(counts.filter(n => n > due).length - counts.filter(n => n < due).length) < 60); assert.ok(counts.filter((n, i) => i && n === counts[i - 1]).length < 80, 'seldom twice the same'); assert.ok(Math.max(...counts) <= 21, 'every row has room');
+  /* what lies in the rows is what got through, however long one looks */
+  const group = new THREE.Group(), p = atom({ THREE }, group, { add: () => 0, done() {} }), run = group.children.find(c => c.isInstancedMesh && c.count === 5 * COME), m4 = new THREE.Matrix4();
+  const rows = t => { p.update(t); const at = {}; for (let i = 0; i < run.count; i++) { run.getMatrixAt(i, m4); const [x, y, z, r] = [12, 13, 14, 0].map(k => m4.elements[k]); assert.ok([x, y, z, r].every(Number.isFinite) && Math.abs(x) < 50 && Math.abs(z) < 23); if (r > 1.34 && y < 2.1 && x < 38) (at[z.toFixed(1)] ??= []).push(x); } return Object.values(at).map(l => l.length).sort((a, b) => a - b); };
+  for (const t of [0.02, 10.02, 70.02]) { const now = Math.round((t + 480) / 10); assert.deepEqual(rows(t), [1, 2, 3, 4].map(j => counts[now - j] ?? through(now - j).filter(n => n >= 0).length).sort((a, b) => a - b)); }
+  for (let t = 0; t < 40; t += 0.13) rows(t);
+});
+
+test('on a phone the whole sum can be read at its Mind: every step in both rows, whose each row is, and no line to the layer below runs through them', async () => {
+  const { default: plates } = await import('../places/stack/analog.js'), THREE = await import('../kit/vendor/three.min.js'), { small } = ENGLISH.analog.sum, was = globalThis.innerWidth;
+  try {
+    globalThis.innerWidth = 390;
+    const boxes = [], p = plates.mind({ THREE }, new THREE.Group(), { add: (tone, ...x) => boxes.push([tone, x]) - 1, done() {}, set(i, x) { boxes[i][1] = x; }, tint() {}, send() {} }); for (let k = 0; k < 9; k++) p.update(k, { set: { again: 1 }, dt: 1, real: 1, still: true });
+    const tiles = z => boxes.filter(([tone, x]) => tone === 'memory' && x && x[4] === z).map(([, x]) => x), front = tiles(12.2), back = tiles(-4.6); assert.equal(front.length, 4); assert.deepEqual(front.map(x => [x[0], x[1]]), back.map(x => [x[0], x[1]])); front.forEach((x, i) => assert.ok(x[1] <= 48.6 && (!i || x[0] > front[i - 1][1])));
+    const way = p.spots.find(s => s.door); assert.ok(way.at[2] < back[0][4] && !way.down, 'it lies behind the words, and its name goes up'); assert.deepEqual([p.door.at[0], p.door.at[2]], [way.at[0], way.at[2]]);
+    for (const k of ['whose', 'each', 'all', 'bad', 'left']) assert.ok(small.says[k] && small.holds[k]); assert.equal(Object.keys(small.says).filter(k => k !== 'whose' && small.says[k] !== small.holds[k]).join(), 'all,left');
+    const sum = t => t.match(/\d+/g).map(Number), [a, c] = sum(small.holds.each); assert.equal(a * c, sum(small.holds.all)[0]); for (const row of [small.says, small.holds]) assert.equal(sum(row.all)[0] - sum(row.bad)[0], sum(row.left)[0], 'one step is wrong, and all after it lean on it');
+  } finally { if (was === undefined) delete globalThis.innerWidth; else globalThis.innerWidth = was; }
 });

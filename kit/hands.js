@@ -108,12 +108,11 @@ export function hands(id, first, dial) {
       if (t.press) t.press(s, t.at); else t.to?.([t.at[0] + d[0] * t.by[0], t.at[1] + d[1] * t.by[1]], s);
     }, true);
     c.addEventListener('keydown', () => { mine = false; });
-    /* the words round the picture take their room a moment after it is drawn first, and one more line when something is met:
-       it takes the height that is left once they stand, with a line to spare on a narrow page, and keeps it until the window
-       changes, so that nothing moves away from the hand */
+    /* the words round the picture take their room a moment after it is drawn first: it takes the height that is left once they
+       stand (the line under it always has room for two, kit/style.css), and keeps it until the window changes, so that nothing
+       moves away from the hand */
     let size = '';
-    const said = c.parentElement?.querySelector('.ask-verdict');
-    const fit = () => { if (!c.isConnected) { removeEventListener('resize', fit); return; } const now = `${innerWidth} ${innerHeight}`; if (now === size || !c.clientHeight) return; size = now; if (said) said.style.minHeight = innerWidth <= 900 ? '2.8em' : ''; c.style.flex = c.style.height = ''; const h = c.clientHeight; c.style.flex = 'none'; c.style.height = `${h}px`; dispatchEvent(new Event('resize')); };
+    const fit = () => { if (!c.isConnected) { removeEventListener('resize', fit); return; } const now = `${innerWidth} ${innerHeight}`; if (now === size || !c.clientHeight) return; size = now; c.style.flex = c.style.height = ''; const h = c.clientHeight; c.style.flex = 'none'; c.style.height = `${h}px`; dispatchEvent(new Event('resize')); };
     addEventListener('resize', fit); requestAnimationFrame(fit); document.fonts?.ready.then(() => { size = ''; fit(); });
   }
 

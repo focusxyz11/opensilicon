@@ -32,7 +32,7 @@ Heat can be followed through every place marked in the last column: 13 findings 
 | Adders beneath | Package: Its big chip's other work takes longest.<br>Package: The memory is full.<br>Package: It is too warm to go any faster.<br>Block: Reading takes longest.<br>Block: There is too little room for adders. | built | built | **new**, worked out | **new**, built | **new**, worked out | built | built | built |
 | Numbers that flow | Machine: Most chips wait: a word is in one place.<br>Machine: No room for the others: each chip holds so little.<br>Chip: Too much other work. | built | **new**, worked out | **new**, built | **new**, built | **new**, built | built | built | built |
 | Mind in metal | Mind: It gets old, for nothing can change.<br>Machine: No room for the others: what they said has to lie on the chips. | **new**, built | **new**, worked out | **new**, built | **new**, built | **new**, ours | built | built | built |
-| Physics that adds | Mind: It is quietly wrong, and sounds sure.<br>Machine: Its big chip’s other work takes longest.<br>Machine: What the answers have said arrives too slowly.<br>Block: Making every sum again and again takes longest. | **new**, worked out | **new**, worked out | **new**, built | **new**, built | **new**, built | gone, into the Switch | **new**, built | built |
+| Physics that adds | Mind: It is quietly wrong, and sounds sure.<br>Machine: Its big chip’s other work takes longest.<br>Machine: What the answers have said arrives too slowly.<br>Block: Making every sum again and again takes longest. | **new**, worked out | **new**, worked out | **new**, built | **new**, built | **new**, built | gone, into the Switch | **new**, built | **new**, built |
 | A net that teaches itself | Mind: It knows one thing only: which lamp is brighter.<br>Block: It cannot stop learning, so it forgets. | **new**, built | gone, into the Block | gone, into the Block | gone, into the Block | **new**, built | gone, into the Switch | **new**, built | built |
 
 A layer in bold is another than today's. *Built*: somebody made it and measured. *Worked out*: only calculated, by those who study it. *Ours*: a guess.
@@ -164,7 +164,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 24 sour
 | `blocks/idea~analog` | That no number takes away, so that the row only ever goes forward. That the marks reach to the largest sum there could be. And how much each piece trembles: carried over from another kind of memory, a month after it was written. |
 | `gate/stack~analog` | That an empty place is the best picture for that. |
 | `switch/stack~analog` | How many electrons there are: a few dozen stand for them. And the shape: a real one goes all round a thin tube. |
-| `atom/stack~analog` | That this shaking is what counts most. In a real wire there are more things that tremble, and some of them fade. |
+| `atom/stack~analog` | How many come, and that about half of them turn round: it is drawn far more uneven than it is, so that you see it. That this shaking is what counts most. In a real wire there are more things that tremble, and some of them fade. |
 | `whole/stack~taught` | Where the lamps are joined to the net, and how unfair each of the 32 pieces is. We chose both so that it does what was measured. |
 | `mind/stack~taught` | That the readings are lamps. In the laboratory they were two voltages. |
 | `machine/stack~taught` | How large it is. The one that was built fills a board, for it was made by hand from parts that can be bought. We draw it as small as its switches could be. |

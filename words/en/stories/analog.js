@@ -45,5 +45,10 @@ export default {
     stream: { is: 'The current that gets past. It is the number, multiplied by what comes in.', now: 'It never stops completely, and it is never quite even. [[The locked-in ones|held]] leave it only so much room.', without: 'The number would be there, and nobody could use it.', guess: 'How many electrons are drawn: a few for very many.' },
     pull: { is: 'One of the metal sheets of a floor. A voltage on it draws electrons into the way.', now: 'It pulls on every switch of its row alike. What lies between, [[the locked-in ones|held]], makes the difference.', without: 'No current would flow at all.' },
     atoms: { is: 'The tube that the current runs through: silicon, as in every switch.', now: 'Heat shakes [[the electrons|stream]] in it all the time.', without: 'There would be no way.', guess: 'That it is a smooth bar. A real one is made of many small crystals.' }
+  },
+  atom: {
+    silicon: { is: 'A crystal: every atom holds four others. Warm things shake, and at room temperature a crystal is warm.', now: 'Each atom trembles about its place, and [[electrons|crowd]] that come by are knocked off their way.', without: 'There would be nothing to go through, and nothing to go wrong.', guess: 'How far they shake: drawn larger and very much slower.' },
+    crowd: { is: 'A current is no smooth thing. It is one electron, and one more, and each finds its own way.', now: 'In every moment the same number comes. Which of them turn back, nobody can say beforehand.', without: 'No current, and [[nothing to count|counted]].', guess: 'How many are drawn: a few for very many.' },
+    counted: { is: 'All of [[the electrons|crowd]] that got out in one moment, laid in a row. The next moment has the next row.', now: 'The bar over them is where each would end if nothing shook. In a real current the rows differ by far less, and a sum of many numbers still feels it.', without: 'You would think that a current always says the same.', guess: 'How uneven they are, and that a moment has an end.' }
   }
 };
