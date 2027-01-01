@@ -8,11 +8,12 @@ const chance = n => { const s = Math.sin(n * 127.1 + 3.3) * 43758.5453; return s
 export const HALF = [6.6, 5.2], TOP = 5.4;
 
 /* where boxes are handed in: the same on all, for the track serves all alike */
-function front(pen, busy) {
-  pen.box('shell', -5.6, 5.6, 0, 3.5, 2.7, 4.5);
-  pen.box('window', -4.9, 4.9, 2.2, 3, 4.5, 4.62);
-  for (const x of [-3.3, 0, 3.3]) pen.box('grey', x - 0.95, x + 0.95, 0.8, 1.1, 4.5, 6);
-  pen.round('dark', 5, 3.6, 0.12, 3.5, 4.2); pen.round(busy ? 'blue' : 'grey', 5, 3.6, 0.26, 4.2, 4.75);
+function front(pen, busy, low = 0) {
+  if (low > 0.98) return;
+  pen.box('shell', -5.6, 5.6, 0, mix(3.5, 0.1, low), 2.7, 4.5);
+  pen.box('window', -4.9, 4.9, 2.2, 3, 4.5, 4.62, 1 - low);
+  for (const x of [-3.3, 0, 3.3]) pen.box('grey', x - 0.95, x + 0.95, 0.8, 1.1, 4.5, 6, 1 - low);
+  pen.round('dark', 5, 3.6, 0.12 * (1 - low), mix(3.5, 0.1, low), mix(4.2, 0.1, low) + 0.01); pen.round(busy ? 'blue' : 'grey', 5, 3.6, 0.26 * (1 - low), mix(4.2, 0.1, low), mix(4.75, 0.2, low));
 }
 const back = (pen, open, high) => pen.box('grey', -5.9, 5.9, 0, mix(high, 0.8, open), -5.2, -4.2);
 
@@ -31,21 +32,11 @@ export const DRAW = {
       for (let i = 0; i < 16; i++) { const f = (t * 0.55 + chance(i + n * 40)) % 1, a = chance(i + 9) * 6.283, r = 1.7 * Math.sqrt(chance(i + 77)); pen.round('film', x + Math.cos(a) * r, -1.3 + Math.sin(a) * r, 0.1 * open, mix(5.9, 2.7 + thick, f), mix(5.9, 2.7 + thick, f) + 0.2); }
     }
   },
-  /* light passes the drawing and a lens, and prints one chip after another while the wafer steps along */
-  print(pen, { open, t, busy }) {
-    front(pen, busy);
-    pen.box('shell', -6.5, 3, 0, mix(4.9, 0.9, open), -5.2, 2.2);
-    pen.box('dark', 3.2, 6.5, 0, mix(3.6, 0.9, open), -5.2, 2.2);
+  /* shut, it is a long house with a yellow lamp on its roof; open, its shell sinks, and what stands in it is drawn by places/fab/inside/print.js */
+  print(pen, { open, busy }) {
+    front(pen, busy, open);
+    pen.box('shell', -6.5, 3, 0, mix(4.9, 0.28, open), -5.2, 2.2); pen.box(open > 0.5 ? 'shell' : 'dark', open > 0.5 ? 2.95 : 3.2, 6.5, 0, mix(3.6, 0.28, open), -5.2, 2.2);
     pen.box('light', -5.4, 1.9, 4.9, 5, -4.2, 1.2, 1 - open);
-    if (open <= 0.02) return;
-    const N = 5, step = t * 0.9 % (N * N + 2), at = Math.min(N * N - 1, Math.floor(step)), f = smooth(0.62, 1, step % 1), cell = i => { const r = Math.floor(i / N), c = r % 2 ? N - 1 - i % N : i % N; return [(c - 2) * 0.78, (r - 2) * 0.78]; };
-    const a = cell(at), b = cell(Math.min(N * N - 1, at + 1)), wx = -1.7 - mix(a[0], b[0], f), wz = -1.5 - mix(a[1], b[1], f), lit = step < N * N && f < 0.05;
-    pen.box('grey', wx - 2.6, wx + 2.6, 0.9, 1.15, wz - 2.6, wz + 2.6); pen.round('wafer', wx, wz, 2.35 * open, 1.15, 1.3);
-    for (let i = 0; i < N * N; i++) { const [x, z] = cell(i); if (Math.hypot(x, z) > 1.95) continue; pen.box(i === at && lit ? 'light' : i < at || (i === at && !lit) ? 'film' : 'grey', wx + x - 0.34, wx + x + 0.34, 1.3, 1.42, wz + z - 0.34, wz + z + 0.34); }
-    pen.round('dark', -1.7, -1.5, 1.15 * open, 3.6, 4.1); pen.round('grey', -1.7, -1.5, 1.5 * open, 4.1, 5.5); pen.round('dark', -1.7, -1.5, 1.15 * open, 5.5, 5.9);
-    const m = Math.sin(t * 2.8) * 0.35;
-    for (const [x0, x1, z0, z1] of [[-1.7, 1.7, -1.7, -0.75], [-1.7, 1.7, 0.75, 1.7], [-1.7, -0.75, -0.75, 0.75], [0.75, 1.7, -0.75, 0.75]]) pen.box('mask', -1.7 + m + x0, -1.7 + m + x1, 7.4, 7.65, -1.5 + z0, -1.5 + z1, open);
-    if (lit) { pen.box('light', -2.15, -1.25, 5.9, 8.8, -1.95, -1.05, open); pen.box('light', -1.95, -1.45, 1.42, 3.6, -1.75, -1.25, open); }
   },
   /* charged atoms fall straight down and dig wherever nothing covers the glass */
   carve(pen, { open, t, busy }) {

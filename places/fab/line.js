@@ -7,10 +7,9 @@
    for a hundred, is drawn. */
 
 import { DRAW, HALF, TOP } from './machines.js';
-import { lookOf, OWN } from './look.js';
-import { TONES } from '../stack/parts.js';
+import { lookOf, PAINT } from './look.js';
+import { createInside, isCut } from './inside/index.js';
 import { lapOf, linksOf, holdsOf, FILMS, BOX, TODAY, LAYERS, NAMES, ROW, PLACES, trackAt } from '../../engines/lap.js';
-import { INK } from '../../kit/styles.js';
 import { first } from '../../kit/touch.js';
 
 const FAB = [47, 31], HOUSE = [12, 13], BACK = -16, FRONT = 16, AWAY = 17, GAP = 3, AISLE = 15, SIDE = 43.5, HIGH = 9.2, BELOW = -8;   // drawn
@@ -20,13 +19,13 @@ export const houseAt = far => FAB[0] + HOUSE[0] + mix(0, AWAY, far) + (far > 0 ?
 /* where a machine stands, and which way it looks; the track, from 0 to 1 round */
 export const standAt = i => { const r = Math.floor(i / ROW); return { x: (i % ROW - 2) * 17.6, z: [-23.6, -6.4, 6.4, 23.6][r], to: r % 2 ? -1 : 1, aisle: r < 2 ? -AISLE : AISLE }; };
 const onTrack = s => { s = ((s % 1) + 1) % 1; if (s < 0.4) return [mix(-SIDE, SIDE, s / 0.4), -AISLE]; if (s < 0.5) return [SIDE, mix(-AISLE, AISLE, (s - 0.4) / 0.1)]; if (s < 0.9) return [mix(SIDE, -SIDE, (s - 0.5) / 0.4), AISLE]; return [-SIDE, mix(AISLE, -AISLE, (s - 0.9) / 0.1)]; };
-const PAINT = { shell: '#fbfaf6', grey: TONES.wait, dark: TONES.dark, window: '#39404e', blue: TONES.work, wafer: '#aeb6c2', film: '#dcebf2', light: OWN.light, plasma: '#8f7ad6', copper: '#d98f58', pad: '#7d9184', mask: INK, warm: TONES.moves, box: '#c3bcad', floor: '#e6e2d7', yellow: '#f3dd98', road: '#dcd6c8', wall: '#dedacf', cream: TONES.memory, suit: '#ffffff', face: '#e8c9ae' };
 
 export function createLine(stage, kit) {
   const { THREE, scene } = stage, group = new THREE.Group(), tones = Object.fromEntries(Object.entries(PAINT).map(([k, c]) => [k, new THREE.Color(c)]));
   scene.add(group);
   const boxes = kit.mesh(group, BOXES, lookOf(kit, 'glass')), rounds = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 30), new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0 }), ROUND_), m4 = new THREE.Matrix4();
   rounds.castShadow = rounds.receiveShadow = true; rounds.frustumCulled = false; group.add(rounds);
+  const inside = createInside(stage, group);
   boxes.setColorAt(0, tones.shell); rounds.setColorAt(0, tones.shell);
   group.visible = false;
   let nb = 0, nr = 0, usedB = 0, usedR = 0, clock = 0;
@@ -166,12 +165,11 @@ export function createLine(stage, kit) {
   /* the parts of a machine that stands open, in its own measure (places/fab/machines.js) */
   const PARTS = {
     cover: { shower: [-3, 3].map(x => [x - 2, x + 2, 5.95, 7.7, -3.3, 0.7]), film: [-3, 3].map(x => [x - 2.05, x + 2.05, 2.45, 3.2, -3.35, 0.75]) },
-    print: { drawing: [[-3.8, 0.4, 7.35, 7.7, -3.25, 0.25]], lens: [[-3.25, -0.15, 3.55, 5.95, -3.05, 0.05]], stage: [[-6.2, 2.9, 0.9, 1.45, -5.2, 2.2]] },
     carve: { glow: [-3.1, 3.1].map(x => [x - 1.95, x + 1.95, 3.5, 6.55, -3.25, 0.65]), trench: [-3.1, 3.1].map(x => [x - 2.15, x + 2.15, 2.45, 3.4, -3.45, 0.85]) },
     fill: { bath: [0, 1, 2, 3].map(n => [-4.35 + n * 2.9 - 1.4, -4.35 + n * 2.9 + 1.4, 0, 2.3, -2.3, 0.5]) },
     polish: { pad: [0, 1, 2].map(n => [-3.9 + n * 3.9 - 1.87, -3.9 + n * 3.9 + 1.87, 0, 1.95, -2.7, 1.1]), head: [0, 1, 2].map(n => [-3.9 + n * 3.9 - 1.8, -3.9 + n * 3.9 + 1.1, 1.96, 4.6, -1.8, 0.2]) }
   };
-  const partsOf = (i, kind) => { const p = standAt(i); return Object.entries(PARTS[kind]).map(([id, list]) => ({ id, boxes: list.map(([a, b, y0, y1, c, d]) => (p.to > 0 ? [p.x + a, p.x + b, y0, y1, p.z + c, p.z + d] : [p.x - b, p.x - a, y0, y1, p.z - d, p.z - c])) })); };
+  const partsOf = (i, kind) => { const p = standAt(i); if (isCut(kind)) return inside.partsOf(kind, p.x, p.z); return Object.entries(PARTS[kind]).map(([id, list]) => ({ id, boxes: list.map(([a, b, y0, y1, c, d]) => (p.to > 0 ? [p.x + a, p.x + b, y0, y1, p.z + c, p.z + d] : [p.x - b, p.x - a, y0, y1, p.z - d, p.z - c])) })); };
   /* the part of the floor that matters now: the machine at work, the one before it, and what stands around them */
   function part(g) {
     if (!g || g.slot === null || g.slot === undefined) return { x: 0, z: 0, broad: 98, deep: 64, high: 14, mid: 2 };
@@ -185,12 +183,12 @@ export function createLine(stage, kit) {
     pick: (o, d) => first(o, d, hits)?.i ?? null, nameAt: i => { const p = standAt(i); return [p.x, 9.5, p.z]; },
     /* the machines a row of kinds goes to, one after another, always the next one on the track */
     route: stopsOf,
-    boxOf: i => hits[i], wholeOf, things, partsOf,
+    boxOf: i => hits[i], wholeOf, things, partsOf, inside, isCut,
     /* carry the machine at place i, over x, z of the floor; null: set it down. trade: two machines change places */
     carry(i, x, z) { carried = i; hand = i === null ? null : [x, z]; }, trade,
     /* opened: the machine that stands open, or null; near: how far, 0 to 1. guide: when it stands beside a picture of the chip:
        where that is being made, { slot, was, from, long, ride } or { house }; all else steps back */
-    update(state, { dt = 0, still = false, day = 0, opened = null, near = 0, guide = null } = {}) {
+    update(state, { dt = 0, still = false, day = 0, opened = null, near = 0, guide = null, part: looked = null } = {}) {
       clock += still ? 0 : dt;
       const l = lapOf(state), xM = -houseAt(state.masks), xP = houseAt(state.pack), xFar = houseAt(1), t = clock;
       nb = nr = 0;
@@ -224,22 +222,26 @@ export function createLine(stage, kit) {
 
       const me = guide ? guided(guide, xP, xFar) : follow(l, state, day, xM, xP), tall = 0.5 + 1.2 * state.together / BOX;
       /* the machines. Where they print the light is yellow, for the wafers would see any other */
+      /* a machine that is cut open is looked into from the front: what stands between it and the visitor sinks away */
+      const cutAt = opened !== null && isCut(state.floor[opened]) ? standAt(opened) : null; let cutOpen = null;
       for (let i = 0; i < PLACES; i++) {
         const s = stands[i], p = standAt(i), want = state.floor[i];
         s.k += ((s.kind === want ? 1 : 0) - s.k) * (still ? 1 : 1 - Math.exp(-dt / 0.13));
         if (s.kind !== want && s.k < 0.03) s.kind = want;
-        if (s.kind === 'print') { at(0, 0, 0); pen.box('yellow', p.x - 8.6, p.x + 8.6, 0, 0.06, p.z - 6.2, p.z + 6.2 + (p.to > 0 ? 2.4 : 0), s.k); }
+        if (s.kind === 'print') { at(0, 0, 0); pen.fade = i === opened ? 0.72 * smooth(0.2, 0.9, near) : quiet; pen.box('yellow', p.x - 8.6, p.x + 8.6, 0, 0.06, p.z - 6.2, p.z + 6.2 + (p.to > 0 ? 2.4 : 0), s.k); }
         const soft = still ? 1 : 1 - Math.exp(-dt / (carried === i ? 0.05 : 0.16)), goes = carried === i ? [hand[0] - p.x, hand[1] - p.z, 3.4] : [0, 0, 0];
         s.x += (goes[0] - s.x) * soft; s.z += (goes[1] - s.z) * soft; s.up += (goes[2] - s.up) * soft;
         if (carried === i) { at(0, 0, 0); pen.box('blue', p.x - 7.6, p.x + 7.6, 0, 0.1, p.z - 6, p.z + 6); }
-        at(p.x + s.x, s.up, p.z + s.z, p.to, s.k);
+        const before = cutAt && p.z > cutAt.z && Math.abs(p.x - cutAt.x) < 19 ? 1 - smooth(0.1, 0.7, near) : 1;
+        at(p.x + s.x, s.up, p.z + s.z, p.to, s.k * before);
         s.o += ((guide && guide.slot === i && guide.ride >= 1 ? 1 : 0) - s.o) * (still ? 1 : 1 - Math.exp(-dt / 0.2));
         const open = Math.max(i === opened ? smooth(0.35, 1, near) : 0, s.o), on = (t / 3.1 + i * 0.37) % 1 < l.busy[s.kind] * (l.missing.length ? 0 : 1);
         pen.fade = i === opened || guide?.slot === i ? 0 : quiet;
+        if (isCut(s.kind) && open > 0.02 && s.k > 0.03 && (!cutOpen || open > cutOpen.open)) cutOpen = { kind: s.kind, x: p.x + s.x, z: p.z + s.z, open, k: s.k };
         DRAW[s.kind](pen, { open, t, busy: on || (me?.at === i && me.inside) });
         pen.fade = quiet;
         /* what is being worked on stands at its front */
-        if (on && open < 0.5 && !guide) { at(p.x, 0, p.z, p.to); pen.box('box', -0.8, 0.8, 1.1, 1.1 + tall, 4.6, 6); }
+        if (on && open < 0.5 && before > 0.5 && !guide) { at(p.x, 0, p.z, p.to); pen.box('box', -0.8, 0.8, 1.1, 1.1 + tall, 4.6, 6); }
         /* and what waits hangs beside the track, and when that is full stands in the aisle: as many wafers as the law of queues says */
         const many = l.missing.length ? 0 : Math.min(HOLDS, 9 * (l.waits[s.kind] * l.wafers / l.count[s.kind]) / ref * BOX / state.together) * gone, side = p.z > p.aisle ? 1 : -1, high = tall + 0.22, levels = Math.max(1, Math.floor(4.4 / high)), shelf = COLS * levels;
         at(0, 0, 0);
@@ -251,6 +253,7 @@ export function createLine(stage, kit) {
           if (up && lev === 0) pen.box('dark', x - 0.1, x + 0.1, HIGH - 1, HIGH, z - 0.1, z + 0.1, q);
         }
       }
+      if (cutOpen) inside.show(cutOpen.kind, { ...cutOpen, dt, still, part: looked }); else inside.hide();
       /* the belts between machines that are joined, and the wafers on them, one by one */
       at(0, 0, 0);
       for (const [i, j] of l.links) if (!belts.has(i * PLACES + j)) belts.set(i * PLACES + j, 0);

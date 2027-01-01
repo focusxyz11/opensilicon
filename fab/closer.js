@@ -26,6 +26,14 @@ export function tellStory(t, say, head) {
   const live = [], nodes = [el(head, '', t.name)], button = (cls, text, on) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', on); return b; };
   const line = (cls, head, text) => { const p = el('p', cls), body = el('span'); if (head) p.append(el('b', '', head), ' '); p.append(body); let was = null; const tell = () => { const s = text(); if (s === was) return; was = s; body.replaceChildren(tied(s)); p.hidden = !s; }; tell(); live.push(tell); return p; };
   nodes.push(line('is', '', () => t.story.is));
+  /* the one thing that a hand changes here, and what comes of it */
+  if (t.hand) {
+    const h = t.hand, row = el('label', 'hand'), input = el('input'), out = el('output');
+    Object.assign(input, { type: 'range', min: h.min, max: h.max, step: h.step }); input.value = h.value(); input.addEventListener('input', () => { h.set(Number(input.value)); for (const f of live) f(); });
+    row.append(el('b', '', h.name), input, out); nodes.push(row);
+    live.push(() => { const s = h.says(); if (out.textContent !== s) out.textContent = s; if (document.activeElement !== input) input.value = h.value(); });
+    nodes.push(line('reason', '', () => h.why));
+  }
   if (t.acts.length) { const row = el('p', 'does'); for (const a of t.acts) { const b = button(a.pressed ? 'swap-to' : 'do', a.says(), a.on); live.push(() => { const s = a.says(); if (b.textContent !== s) b.textContent = s; if (a.pressed) b.setAttribute('aria-pressed', String(a.pressed())); }); row.append(b); } if (t.acts[0].pressed) row.prepend(el('span', '', say('line.exchange'))); nodes.push(row); }
   nodes.push(line('', word('lab.closer.now'), () => (t.there() ? t.now() : say('closer.absent'))));
   if (t.story.without) nodes.push(line('', word('lab.closer.without'), () => t.story.without));

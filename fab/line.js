@@ -8,6 +8,7 @@ import { runEngine } from '../engines/contract.js';
 import { ACCENT, FLOWS, INK } from '../kit/styles.js';
 import { first } from '../kit/touch.js';
 import { THINGS, meet } from './things.js';
+import { LIGHT, GIVEN, PLACES as SPOTS, SMALLER, DROPS, BOUNCES, BACK, ARRIVES, TAKEN, SPOT, speedAt, straysAt, grains } from '../engines/tools/print.js';
 
 const FEWER = 0.75, PACE = 6, SPAN = GOAL.years * YEAR;   // days that go by in a second; and those of the strip
 const KIND = { work: ACCENT, box: '#e0dbcd', queue: '#bbb5a6', road: FLOWS.heat };
@@ -29,12 +30,15 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
     head.append(name, value); row.append(head, input); panel.append(row);
     return { input, value };
   };
-  const full = knob('start', 0.3, 1.2, 0.01), together = knob('together', 1, BOX, 1), films = knob('films', 0, FILMS, 1), told = el('p');
-  panel.append(told);
+  /* one slider to begin with; the other two come when they are asked for, or when something has set them */
+  const full = knob('start', 0.3, 1.2, 0.01), others = el('button', 'others', say('line.others')), together = knob('together', 1, BOX, 1), films = knob('films', 0, FILMS, 1), told = el('p');
+  others.type = 'button'; others.addEventListener('click', () => { panel.classList.remove('few'); together.input.focus(); }); panel.classList.add('few');
+  panel.append(others, told);
   const parts = Object.fromEntries(Object.keys(KIND).map(id => { const s = el('span'), i = el('i'), b = el('b'); i.style.background = KIND[id]; s.append(i, el('span', '', say(`line.parts.${id}`)), b); legend.append(s); return [id, b]; }));
   strip.append(canvas, legend);
   strip.setAttribute('role', 'img');
-  frame.append(panel, strip);
+  const clock = el('p', 'slowed');
+  frame.append(panel, strip, clock);
 
   /* the houses, by their names: dragged along the road, or moved with the arrow keys */
   let drag = null, held = null, moved = false;
@@ -52,6 +56,14 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
   for (const id of ['crystal', 'hall', 'chip']) { const b = houses[id] = el('button', 'house kind', say(`line.houses.${id}`)); b.type = 'button'; b.addEventListener('click', () => look(id)); names.append(b); }
   /* the kinds, by their names: the one with the longest wait says how long. A name leads to its machine */
   const kinds = Object.fromEntries(NAMES.map(k => { const b = el('button', 'house kind', ''), n = el('span', '', say(`line.kinds.${k}.name`)), s = el('small'); b.type = 'button'; b.append(n, s); b.small = s; b.addEventListener('click', () => { const i = state.floor.indexOf(k); if (i >= 0) go(i); }); names.append(b); return [k, b]; }));
+  /* the parts of a machine that is cut open, by name */
+  const parts_ = new Map(), nameParts = small => {
+    const list = near > 0.5 && focus?.i !== undefined && scene.isCut(state.floor[focus.i]) ? scene.inside.names() : [], show = list.length && !focus.part ? Math.min(1, near * 4 - 3) : 0;
+    for (const { id, at, left } of list) { let b = parts_.get(id); if (!b) { b = el('button', `part${['drop', 'mirrors', 'drawing'].includes(id) ? ' light' : ''}`, say(`things.line.${id}.short`)); b.type = 'button'; b.addEventListener('click', () => look(id)); names.append(b); parts_.set(id, b); } const p = stage.project(...at); /* on a small page only what nobody could guess is named: the sentence below names the rest */
+      const on = show > 0.05 && p && (!small || id === 'spot'); if (p && small) p[0] = Math.max(p[0], b.offsetWidth / 2 + 6);
+      b.style.opacity = show; b.style.visibility = on ? '' : 'hidden'; if (p) b.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(${left ? 0 : -50}%, 0)`; }
+    if (!list.length) for (const b of parts_.values()) b.style.visibility = 'hidden';
+  };
   const go = i => { focus = { id: state.floor[i], i, part: null }; want = 1; };
   /* any other thing: by its key, and the point that was meant, if one was */
   function look(id, at = null, n = null) {
@@ -66,6 +78,7 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
   /* what it is made of just now */
   function boxesNow() {
     if (!focus) return [];
+    if (focus.i !== undefined && scene.isCut(state.floor[focus.i])) return [scene.wholeOf(focus.i)];   // in a machine that is cut open the light shines on, whichever part one is near
     if (focus.part) return scene.partsOf(focus.i, state.floor[focus.i]).find(p => p.id === focus.part)?.boxes ?? [];
     if (focus.i !== undefined) return [scene.wholeOf(focus.i)];
     const all = scene.things().filter(s => s.id === focus.id);
@@ -74,6 +87,7 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
   /* how it is looked at: a machine from its front, a part of it from nearer, what runs over the whole floor at the point that was meant */
   function looksAt() {
     const q = boxesNow(), box = q.length ? q.reduce((a, b) => a.map((v, k) => (k % 2 ? Math.max(v, b[k]) : Math.min(v, b[k])))) : null;
+    if (focus.i !== undefined && scene.isCut(state.floor[focus.i])) { const p = standAt(focus.i), q = scene.inside.looksOf(state.floor[focus.i], focus.part); return { ...q, x: p.x + q.x, z: p.z + q.z }; }
     if (focus.i !== undefined) { const p = standAt(focus.i); if (!focus.part || !box) return { x: p.x, y: 2.9, z: p.z + p.to * 0.5, wide: 18, high: 15, tilt: 0.68, turn: 0.42 * p.to }; return { x: (box[0] + box[1]) / 2, y: (box[2] + box[3]) / 2, z: (box[4] + box[5]) / 2, wide: Math.max(10, (box[1] - box[0]) * 1.5), high: 11, tilt: 0.5, turn: 0.42 * p.to }; }
     if (!box) return looks ?? { x: 0, y: 0, z: 0, wide: 40, high: 20, tilt: 0.6, turn: 0.2 };
     const most = 40, mid = k => { const a = box[2 * k], b = box[2 * k + 1]; if (b - a <= most) return (a + b) / 2; const v = focus.at?.[k] ?? (a + b) / 2; return Math.max(a + most / 2, Math.min(b - most / 2, v)); }, size = k => Math.min(most, box[2 * k + 1] - box[2 * k]);
@@ -123,6 +137,15 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
   return {
     scene, panel, strip, state,
     go, look, leave() { want = 0; }, inside: () => want > 0, near: () => near, thing: idNow, boxes: boxesNow, open: () => focus?.i !== undefined && near > 0.9,
+    /* whether the machine that is open is one that is cut open (places/fab/inside/) */
+    cut: () => focus?.i !== undefined && scene.isCut(state.floor[focus.i]),
+    /* the one thing a hand changes in it */
+    hand(id) {
+      const h = scene.inside.hands.print;
+      if (id !== 'print' && id !== 'spot') return null;
+      let was = null, strays = 0;
+      return { name: say('line.light.name'), min: LIGHT.least, max: LIGHT.most, step: 1, value: () => h.light, set: v => { h.light = v; }, says: () => { if (was !== h.light) { was = h.light; strays = straysAt(was); } return say('line.light.says', { hour: `${h.light < GIVEN[0] || h.light > GIVEN[1] ? '≈ ' : ''}${round(speedAt(h.light).hour)}`, strays: strays.toFixed(1) }); }, why: say('line.light.why') };
+    },
     at(id) { look(id); near = 1; looks = null; },
     /* where these things lie, all of a kind of them; what is small takes the floor round it along */
     allOf: ids => ids.flatMap(id => (NAMES.includes(id) ? state.floor.flatMap((k, i) => (k === id ? [scene.wholeOf(i)] : [])) : scene.things().filter(s => s.id === id).flatMap(s => s.grip ?? s.boxes))),
@@ -142,7 +165,8 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
     },
     /* the numbers of its story, as the factory stands */
     fill(id) {
-      const l = lapOf(state), k = NAMES.includes(id) ? id : null, f = { lap: round(l.days), days: round(l.parts[id]?.days ?? 0), many: k ? round(l.count[k]) : round(state.together), box: round(l.box), queue: round(l.queue), longest: say(`line.kinds.${longestOf(l)}.name`), held: round(holdsOf(state.films)), mind: round(holdsOf(FILMS)) };
+      const q = scene.inside.hands.print.light, v = speedAt(q), few = { each: DROPS.toLocaleString('en-US'), back: in100(BACK), bounces: round(BOUNCES), arrives: in100(ARRIVES), smaller: round(SMALLER), places: round(SPOTS), lit: v.lit.toFixed(2), drops: (Math.round(v.drops / 100) * 100).toLocaleString('en-US'), wide: round(SPOT.wide), taken: round(grains(q) * TAKEN) };
+      const l = lapOf(state), k = NAMES.includes(id) ? id : null, f = { ...few, lap: round(l.days), days: round(l.parts[id]?.days ?? 0), many: k ? round(l.count[k]) : round(state.together), box: round(l.box), queue: round(l.queue), longest: say(`line.kinds.${longestOf(l)}.name`), held: round(holdsOf(state.films)), mind: round(holdsOf(FILMS)) };
       return k ? { ...f, busy: in100(l.busy[k]), here: round(l.waits[k]) } : f;
     },
     tipOf(i, taken = false) { const l = lapOf(state), k = state.floor[i], next = say(`line.kinds.${NAMES[(NAMES.indexOf(k) + 1) % NAMES.length]}.name`); if (taken) return { name: say(`line.kinds.${k}.name`), line: say(l.links.some(q => q.includes(i)) ? 'line.joined' : 'line.beside', { next }) }; return { name: say(`line.kinds.${k}.name`), line: say('line.machine', { busy: in100(l.busy[k]), here: round(l.waits[k]), next }) }; },
@@ -162,7 +186,7 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
     /* a chip with memory on it has come from the floors of the Package: it is made here */
     films() { if (!state.films) { state.films = 5; films.input.value = 5; } },
     held: () => !!drag || !!held,
-    away() { near = want = 0; focus = null; for (const b of [...Object.values(houses), ...Object.values(kinds)]) { b.style.opacity = 0; b.style.visibility = 'hidden'; } },
+    away() { near = want = 0; focus = null; for (const b of [...Object.values(houses), ...Object.values(kinds), ...parts_.values()]) { b.style.opacity = 0; b.style.visibility = 'hidden'; } },
     /* the same factory beside a picture of the chip: guide says where the wafer is */
     beside(dt, guide) { shown.floor = state.floor; for (const k of ['start', 'together', 'masks', 'pack', 'films']) shown[k] = state[k]; const l = lapOf(shown); return { l, ...scene.update(shown, { dt, still: still(), guide }), looks: null }; },
     /* the picture, for so many seconds more; it says how it wants to be looked at */
@@ -175,23 +199,25 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
       if (!near && !want) focus = looks = null;
       if (focus) { const to = looksAt(), u = looks && near > 0.02 && !still() ? 1 - Math.exp(-dt / 0.3) : 1; looks = looks ? Object.fromEntries(Object.entries(to).map(([k, v]) => [k, looks[k] + (v - looks[k]) * u])) : to; }
       day = still() ? 0 : (day + dt * PACE) % SPAN;
-      return { l, ...scene.update(shown, { dt, still: still(), day, opened: focus?.i ?? null, near }), looks };
+      return { l, ...scene.update(shown, { dt, still: still(), day, opened: focus?.i ?? null, near, part: near > 0.5 ? focus?.part ?? null : null }), looks };
     },
     /* names and strip, once the camera stands. true: the words have to be said again */
-    after(f, small, tight) {
+    after(f, small) {
+      nameParts(small);
+      if (panel.classList.contains('few') && (state.films || state.together !== TODAY.together)) panel.classList.remove('few');
       const { l } = f;
       for (const [id, b] of Object.entries(houses)) {
         const at = stage.project(...f.at[id]);
+        if (!l.parts[id]) { b.style.visibility = 'hidden'; continue; }   // its name comes when one points at it
         b.style.opacity = 1 - near; b.style.visibility = near > 0.5 || !at ? 'hidden' : '';
         if (!at) continue;
-        b.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px) translate(-50%, ${l.parts[id] ? -100 : 0}%)`;
-        if (!l.parts[id]) { if (small) b.style.visibility = 'hidden'; continue; }
+        b.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px) translate(-50%, -100%)`;
         if (id === 'pack') put(b.firstChild, 'textContent', say(small ? 'line.houses.packShort' : 'line.houses.pack'));
         put(b.small, 'textContent', say(!small && state[id] ? 'line.far' : 'line.takes', { days: round(l.parts[id].days) }));
       }
       const longest = NAMES.reduce((a, k) => (l.waits[k] > l.waits[a] ? k : a));
       for (const [k, b] of Object.entries(kinds)) {
-        const s = f.spots[k], at = s && stage.project(...s), show = at && (!tight || k === longest) ? 1 - Math.min(1, near * 3) : 0;
+        const s = f.spots[k], at = s && stage.project(...s), show = at && k === longest ? 1 - Math.min(1, near * 3) : 0;
         b.style.opacity = show; b.style.visibility = show > 0.05 ? '' : 'hidden';
         if (!at) continue;
         b.classList.toggle('long', k === longest);
@@ -203,6 +229,8 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
       for (const k of Object.keys(KIND)) put(parts[k], 'textContent', round(l[k]));
       draw2({ ...l, films: shown.films }, day);
     },
+    /* how much the open machine is slowed, under its picture */
+    tick(on) { const c = on ? scene.inside.clock() : null; clock.style.opacity = c ? Math.max(0, near * 3 - 2) : 0; clock.hidden = !c; if (c) { const p = 10 ** Math.floor(Math.log10(c.slower)); put(clock, 'textContent', say(focus?.part === 'drop' ? 'line.clockDrop' : 'line.clock', { slower: (c.steady ? c.slower : Math.round(c.slower / p) * p).toLocaleString('en-US'), place: round(c.place), places: round(SPOTS) })); } },
     /* what the engine says of the line as it is set, in words */
     judge() {
       const r = runEngine(run, { ...state, floor: codeOf(state.floor) }), key = JSON.stringify(state);
