@@ -14,7 +14,7 @@ import scribe, { COPIES, FIRST, LESSONS, NEAR, armsOf, asInput, lineOf, strays }
 import words from '../words/en/questions.js';
 import { BEGIN, STEP, hidesAt } from '../questions/humans.js';
 import copy from '../questions/copy.js';
-import { feels } from '../questions/body.js';
+import { feels, forgets } from '../questions/body.js';
 
 test('every way out of these pictures leads to a thing that is there', () => {
   for (const q of ['copy', 'humans', 'body']) {
@@ -207,6 +207,7 @@ test('what was felt stays felt when the hand goes back or over the start, and on
   assert.deepEqual(go(0.13), [0.13, 0.13, 0]); assert.deepEqual(go(-0.13), [0, 0.13, 0]); assert.deepEqual(go(-0.1), [-0.1, 0.13, 0.1], 'over the start');
   assert.deepEqual(go(-0.2), [-0.3, 0.13, 0.3], 'more than a third'); assert.deepEqual(go(0.2), [-0.1, 0.13, 0.203], 'back to a third, and no further'); go(0.1);
   assert.deepEqual(go(0.9), [0.797, 0.797, 0.203], 'all of it, and no more');
+  go(-0.5); forgets(s); assert.deepEqual(go(0.1), [0.1, 0.1, 0], 'whoever felt too much, from wherever the hand is, can begin again');
   for (const kind of [0, 1, 2]) for (const [a, b] of [[0.1, 0.1], [0.05, 0.25], [0.2, 0.13]]) {
     const at = { soft: 0.05, squeeze: 0.15 }, one = hand(kind, { ...at, knows: a }), two = hand(kind, { ...at, knows: a, also: b });
     assert.ok(two.values.carried >= one.values.carried - 1e-9 && two.values.hard <= one.values.hard && Math.abs(two.felt - a - b) < 1e-12);

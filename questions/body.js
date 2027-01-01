@@ -2,7 +2,7 @@
    its thumb is bent, and as far as it lets itself be bent, so soft are all ten fingers; and a blue line is drawn along the
    edge as far as the hands have felt it: for the rest they take the stone to be round, which is the dashed line, with its name.
    Where that line begins, at the back, its name stands too, as at the thumb what it does, and it shows to both sides where it goes, until it is pulled or the thing rises.
-   The first time the thumb can be taken only once the hands have felt something and were let go: so whoever lifts it with soft fingers
+   Where more was felt than counts, one can forget it all there and feel anew. The first time the thumb can be taken only once the hands have felt something and were let go: so whoever lifts it with soft fingers
    and no feeling has met both, and can tell what the one did in place of the other.
    A finger that does not touch leaves a gap and is pale, the more it carries the deeper is its tip, and one that presses too
    hard is hot. As soon as its weight is carried and nothing is pressed too hard, it
@@ -26,6 +26,8 @@ export function feels(s, d) {
     s.at = next;
   }
 }
+/* all that was felt is forgotten, whichever way round; how the hands press and how soft they are stays */
+export const forgets = s => { s.at = s.one = s.other = 0; s.felt = false; };
 const FLESH = ['#8b9c9b', '#e6eeeb'], PALE = ['#c3cac6', '#f4f5f1'], CARRIES = ['#2c5a66', '#8fc3c9'], HOT = ['#8f2f0c', '#ef8a5a'], THINGS = [['#57524d', '#a8a198'], ['#6d3f5c', '#b97c9c'], ['#33424f', '#7b91a1']], THICK = 22;   // from below, from above; and in how many layers what is soft is drawn
 const rgb = c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)), blend = (a, b, t) => a.map((x, k) => mix(x, b[k], t)), css = c => `rgb(${c.map(Math.round)})`;
 const tone = (pair, t) => blend(rgb(pair[0]), rgb(pair[1]), t);
@@ -102,6 +104,12 @@ export default {
     /* where two dots lie close together, the nearer one is taken */
     const dots = [], far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), dot = (name, t) => { dots.push(t.at); h.hold(name, { ...t, near: p => far(p, t.at) < 24 && dots.every(q => far(p, q) >= far(p, t.at)) }); };
     dot('knows', { at: tip, by: [s / 6, s / 6], to: (p, z) => { let d = (angle(p) - FROM - z.at * TURN) / TURN; d -= Math.round(d); feels(z, clamp(d, -0.2, 0.2)); if (z.one + z.other > 0.01) z.felt = true; } });
+    /* too much was felt: where the line began one press forgets all of it, so that nobody is left with a hand that knows too much */
+    const much = h.ease('much', o.felt > LITTLE + 1e-9 ? 1 : 0);
+    if (much > 0.01) {
+      const [x0, y0] = at(FROM, edge(FROM)), text = say('labels.anew'); c.save(); c.globalAlpha = much; c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(text).width + 24, x = x0 - w / 2, y = y0 - Math.max(74, 0.8 * s), on = o.felt > LITTLE + 1e-9 && h.hold('anew', { on: [x - 4, y - 6, w + 8, 42], at: [x0, y + 15], press: forgets });
+      g.line([[x0, y + 30], [x0, y0 - 13]], P.accent, 1.4, null, much); c.beginPath(); c.roundRect(x, y, w, 30, 15); c.fillStyle = on ? P.accent : '#fffefa'; c.fill(); c.strokeStyle = P.accent; c.lineWidth = 1.5; c.stroke(); c.fillStyle = on ? '#fff' : P.accent; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x0, y + 15.5); c.restore();
+    }
     g.dot(...tip, 10, '#f5f2eb'); g.ring(...tip, 7, P.accent, 3.4);   // it feels, and bends nothing: another mark than the thumb's
     /* the hands, pulled in, either of them by its palm or its arm; and the thumb in front, bent */
     const first = shapes[0], knee = on(first.knee);
