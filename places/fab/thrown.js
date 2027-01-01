@@ -1,7 +1,7 @@
 /* Light that comes from one side and strikes a mask from below, all of it: the mask throws only its drawing on. Used where a chip is
    printed (spot.js, wafer.js). The light is drawn as one slanted piece that is thinnest where it comes from, so that it covers nothing. */
 
-export const BRIGHT = '#bccdec';   // what a mask throws light back with: a mirror, and no hole
+export const BRIGHT = '#8fa6d6';   // what a mask throws light back with: a mirror, and no hole
 
 export function createThrown(THREE, colour) {
   const g = new THREE.BufferGeometry(), at = new Float32Array(24), c = new THREE.Color(colour), tone = new Float32Array(32);
