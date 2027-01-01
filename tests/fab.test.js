@@ -239,6 +239,20 @@ test('one wafer meets its lap in order: all of the days are in it, each wait as 
   for (const q of lapOf(TODAY).course) assert.ok(W.line.follow[q.at][q.does], `${q.at} ${q.does}`);
 });
 
+test('less light: a quicker printer, a shorter wait before it, rougher edges; and with too little no chip works', () => {
+  const at = (light, more = {}) => lapOf({ ...TODAY, ...more, light }), says = (light, more = {}) => runEngine(lap, { ...TODAY, ...more, light, floor: floorCode(TODAY.floor) }).why, { LIGHT, speedAt, straysAt, breaksAt } = printer;
+  assert.equal(TODAY.light, LIGHT.usual); assert.deepEqual(at(LIGHT.usual).waits, lapOf({ ...TODAY, light: undefined }).waits, 'today stays today');
+  for (let q = LIGHT.least + 1; q <= LIGHT.most; q++) assert.ok(at(q).waits.print > at(q - 1).waits.print - 1e-9 && at(q).wafers < at(q - 1).wafers + 1e-9, `${q}`);
+  /* the printers are as much less busy as they are quicker; nobody else notices */
+  assert.ok(Math.abs(at(20).busy.print / at(30).busy.print - speedAt(30).hour / speedAt(20).hour) < 1e-9);
+  for (const k of NAMES.filter(k => k !== 'print')) assert.ok(Math.abs(at(20).waits[k] - at(30).waits[k]) < 1e-9);
+  assert.ok(at(20).waits.print < at(30).waits.print / 3 && straysAt(20) > straysAt(30) && at(45).held, 'much is won at first, and with more light the line is stopped up');
+  assert.ok(at(30).days - at(20).days > 4 * (at(20).days - at(10).days), 'and after that almost nothing');
+  /* light alone is not enough, and too little is too little */
+  for (const q of [10, 20, 30]) { assert.equal(breaksAt(q), 0); assert.equal(says(q), 'slow'); }
+  assert.ok(breaksAt(LIGHT.least) > 0); assert.equal(says(LIGHT.least, { start: 0.7, masks: 0, pack: 0 }), 'ragged');
+});
+
 test('the same machines, standing another way, are another factory: joined ones need no box, and stop together', () => {
   const rows = [...NAMES, ...NAMES, ...NAMES, ...NAMES], more = (o = {}) => lapOf({ ...TODAY, floor: rows, ...o });
   assert.equal(linksOf(TODAY.floor).length, 0, 'today no wafer goes straight on');
