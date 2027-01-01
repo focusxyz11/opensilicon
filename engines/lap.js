@@ -73,11 +73,27 @@ export function lapOf({ start, together, masks, pack, floor, films = 0 }) {
   const mean = NAMES.reduce((a, k) => a + busy[k], 0) / NAMES.length, alone = 1 - NAMES.reduce((a, k) => a + joined[k], 0) / NAMES.length, road = layers * alone * (rides(floor) * ROUND + NAMES.length * LOAD);
   /* a house beside the line is part of it, and as busy as it is; far away it works for everyone, and there is a road each way */
   const house = (h, far) => ({ work: h.work, queue: h.work * (slow(mean) + (slow(h.busy) - slow(mean)) * far - 1), box: 0, road: 2 * ROAD * far });
-  const parts = { masks: house(HOUSES.masks, masks), line: { work, box, queue, road }, pack: house({ ...HOUSES.pack, work: HOUSES.pack.work - JOINING * holdsOf(films) / MIND }, pack) }, sum = p => p.work + p.box + p.queue + p.road, all = k => Object.values(parts).reduce((m, p) => m + p[k], 0);
+  const sum = p => p.work + p.box + p.queue + p.road, all = k => Object.values(parts).reduce((m, p) => m + p[k], 0), parts = { masks: house(HOUSES.masks, masks), line: { work, box, queue, road }, pack: house({ ...HOUSES.pack, work: HOUSES.pack.work - JOINING * holdsOf(films) / MIND }, pack) };
+  /* the same lap in the order in which one wafer meets it: on the road, waiting before a kind, waiting there for the others in its box, worked on.
+     It comes to every kind once for each layer; here all those times stand together as one, so that the wait before a kind is as long as it is said to be */
+  const away = NAMES.reduce((a, k) => a + 1 - joined[k], 0), legs = (at, p) => [{ at, does: 'road', days: p.road / 2 }, { at, does: 'queue', days: p.queue }, { at, does: 'work', days: p.work }, { at, does: 'road', days: p.road / 2, out: true }];
+  const course = [...legs('masks', parts.masks), ...NAMES.flatMap(k => [{ at: 'line', kind: k, does: 'road', days: away ? road * (1 - joined[k]) / away : 0 }, { at: 'line', kind: k, does: 'queue', days: waits[k] }, { at: 'line', kind: k, does: 'box', days: boxOf(k) }, { at: 'line', kind: k, does: 'work', days: KINDS[k].share * work }]), ...legs('pack', parts.pack)].filter(q => q.days > 1e-9);
   return {
+    course,
     parts: Object.fromEntries(Object.entries(parts).map(([k, p]) => [k, { ...p, days: sum(p) }])), days: Object.values(parts).reduce((m, p) => m + sum(p), 0),
     work: all('work'), box: all('box'), queue: all('queue'), road: all('road'), wafers: missing.length ? 0 : wafers, missing, held: start > most, worst, busy, waits, count: n, links, joined, layers
   };
+}
+/* where the wafer is on a day, lap after lap: { ...that part of its course, i: which one, into: days it has been there } */
+export function whereAt({ course, days }, day) {
+  let t = ((day % days) + days) % days, i = 0;
+  while (i < course.length - 1 && t >= course[i].days) t -= course[i++].days;
+  return { ...course[i], i, into: Math.min(t, course[i].days) };
+}
+/* when a lap has become another one: the day on which the wafer is as far there as it was on this day here, in the same lap and at the same place */
+export function sameIn(was, now, day) {
+  const q = whereAt(was, day), same = now.course.findIndex(c => c.at === q.at && c.kind === q.kind && c.does === q.does && !!c.out === !!q.out), share = (day % was.days) / was.days;
+  return (Math.floor(day / was.days) + (same < 0 ? share : (now.course.slice(0, same).reduce((a, c) => a + c.days, 0) + q.into / q.days * now.course[same].days) / now.days)) * now.days;
 }
 /* how many of a hundred chips are good after so many laps */
 export const goodAfter = (laps, films = 0) => FIRST ** (KEEPS ** laps * layersOf(films) / LAYERS);
