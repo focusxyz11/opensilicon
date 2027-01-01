@@ -207,3 +207,20 @@ test('what is late can be seen at the Gate, and what is worn at the Switch, by t
   const lasts = set => { const all = Array.from({ length: 200 }, (_, i) => { s.p.update(i / 30, { dt: 1 / 30, set }); return at(); }); return { still: all[0].filter((q, i) => q[0] > 0.1 && Math.abs(q[1]) < 8 && all.every(l => l[i].every((v, k) => Math.abs(v - q[k]) < 1e-6))).length, crossing: all.filter(l => l.some((q, i) => i < 30 && q[0] > 0.3 && Math.abs(q[1]) < 6.5)).length }; };
   const well = lasts({}), worn = lasts(late); assert.equal(well.still, 0); assert.ok(worn.still >= 12); assert.ok(worn.crossing < well.crossing * 0.8, `${worn.crossing} of ${well.crossing}`); assert.equal(lasts({}).still, 0);
 });
+
+test('at the Block the adder that was found wrong is told apart at every moment of the beat, so also for whoever comes back to it; before that it works and waits as the others do, and once others have its work it rests', async () => {
+  const THREE = await import('../kit/vendor/three.min.js'), { block } = await import('../places/plates/block.js');
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage'), kept = new Map(); Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value: { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) } });
+  try {
+    for (const { id, who } of CASES.filter(c => c.at.blocks === 'one')) for (const still of [false, true]) {
+      const list = [], p = block({ THREE }, new THREE.Group(), { add: (tone, ...x) => list.push({ tone, x, t: 0 }) - 1, done() {}, set(i, x) { list[i].x = x; }, tint(i, tone, to, t = 0) { Object.assign(list[i], { tone, to, t }); }, send() {} }), part = CASES.find(c => c.id === id).pairs ? 'touch' : 'worn';
+      const set = idle => ({ serves: 8, answers: NEEDS.find(n => n.id === who).n, idle }), blue = idle => { const [[x0, x1]] = p.one(), of = list.filter(q => q.to === 'work' && q.x[1] - q.x[0] > 0.3), its = of.filter(q => q.x[0] > x0 - 0.01 && q.x[1] < x1 + 0.01); assert.equal(its.length, 32); return [Math.min(...its.map(q => q.t)), Math.max(...of.filter(q => !its.includes(q)).map(q => q.t))]; };
+      /* two beats, for the second reading is for fewer answers; then away for a while, and back at any moment */
+      let t = 0; const run = idle => { for (let i = 0; i < 90; i++) p.update(t, { dt: 1 / 30, set: set(idle), still }); return Array.from({ length: 64 }, () => { t += 0.1; p.update(t, { dt: 0.1, set: set(idle), still }); return blue(idle); }); };
+      keepCase({ id, taken: true, seen: [], tried: [] }); const before = run(false); assert.ok(before.some(([b]) => b === 0), `${id}: nothing gives it away`); if (set().answers > 1) assert.ok(before.some(([b]) => b > 0.9));   // with a single answer only the first adder has work
+      keepCase({ id, taken: true, seen: ['blocks'], tried: ['bits'] }); for (const from of [0, 47.3, 101.9]) { t += from; const found = run(false); assert.ok(found.every(([b]) => b > 0.99), `${id}: it is never as grey as one that waits`); assert.ok(found.some(([, others]) => others < 0.01), 'and the others go on with their beat'); }
+      keepCase({ id, taken: true, seen: ['blocks'], tried: [part] }); assert.ok(run(true).every(([b]) => b < 0.01), `${id}: it has no work any more`);
+    }
+    assert.equal(wornAt('coarse', ['blocks']).found, false, 'where no adder is wrong none is told apart');
+  } finally { if (had) Object.defineProperty(globalThis, 'sessionStorage', had); else delete globalThis.sessionStorage; }
+});

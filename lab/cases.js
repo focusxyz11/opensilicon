@@ -32,10 +32,10 @@ const judge = (c, parts) => { const key = `${c.id} ${parts}`; if (!kept.has(key)
 /* what of it can be seen on the plates before anything is measured (places/plates/mind.js), once these parts were put right: how long the numbers of its mind are */
 export const drawnAt = (id, parts = []) => ({ bits: judge(caseOf(id), parts).down.find(d => d.id === 'bits').now });
 /* and what is worn, which stays so where it is (places/plates/gate.js, switch.js): by how many % the gates of its worst adder are late, where that is odd, and by how many mV its switches are behind. seen: the layers where that was measured: there
-   the story of the thing says it too (tells). timed: it is known, and the next gate still has to go on with what comes too late: once others do its work, nothing waits for it */
+   the story of the thing says it too (tells). timed: it is known, and the next gate still has to go on with what comes too late: once others do its work, nothing waits for it. found: it is known which of the adders is wrong, and it still has work (places/plates/block.js) */
 export function wornAt(id, seen = [], parts = []) {
   const c = caseOf(id), of = k => judge(c, []).down.find(d => d.id === k), { now, odd } = of('later'), later = `${Math.round(now)}%`;
-  return { late: odd ? now : 0, timed: odd && seen.includes('gate') && !well(c, parts), worn: of('behind').now, tells: Object.fromEntries(['gate', 'switch'].filter(p => odd && seen.includes(p)).map(p => [p, word(`lab.cases.${id}.${p}.takes`, { later })])) };
+  return { late: odd ? now : 0, timed: odd && seen.includes('gate') && !well(c, parts), found: 'blocks' in c.at && seen.includes('blocks') && !well(c, parts), worn: of('behind').now, tells: Object.fromEntries(['gate', 'switch'].filter(p => odd && seen.includes(p)).map(p => [p, word(`lab.cases.${id}.${p}.takes`, { later })])) };
 }
 /* the same of the machine that is looked into on this visit (kit/visit.js), for its plates: they are given `idle` as long as it is this one that is seen (kit/app.js) */
 export function wornNow(set) { const c = 'idle' in set ? caseKept() : null; return c && caseOf(c.id) ? wornAt(c.id, c.seen, c.tried) : {}; }
