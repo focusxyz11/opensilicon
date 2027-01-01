@@ -26,7 +26,7 @@ body.brain.whole .caption { left: var(--mid); bottom: 24px; width: min(38vw, 600
 .seam:hover b { scale: 1.1; } 
 /* what each side is, close to the line */
 .side { position: absolute; top: 62px; pointer-events: none; white-space: nowrap; }
-.side.left { text-align: right; }
+.side.left { text-align: right; } .side.right { white-space: normal; padding-right: 8px; }   /* a machine's name grows with its parts: it ends where the picture does, and goes on below */
 .side strong { display: block; font: 400 26px/1.15 'Instrument Serif', Georgia, serif; }
 .side span { display: block; font-size: 13.5px; color: var(--quiet); }
 /* moving beside calculating: one line for each part */
@@ -38,13 +38,14 @@ body.brain.whole .caption { left: var(--mid); bottom: 24px; width: min(38vw, 600
 .brain .foot { bottom: 26px; }
 .brain .control input::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -8px; } .brain .control input::-moz-range-thumb { width: 18px; height: 18px; }
 .brain #far::-webkit-slider-thumb { background: #f0642f; } .brain #far::-moz-range-thumb { background: #f0642f; }
-body.brain.stack .control .race { min-height: 0; opacity: 1; } body.brain .control .alive { opacity: 1; } .brain .race[hidden] { display: none; } .brain .run { cursor: default; pointer-events: none; }
+body.brain.stack .control .race { min-height: 0; opacity: 1; } body.brain .control .alive { opacity: 1; } .brain .race[hidden] { display: none; } .brain .run { height: auto; min-height: var(--run); cursor: default; pointer-events: none; } .brain .run b { white-space: normal; }
 /* the gate in the hand, and the machine that waits for it */
 #world.pulls { cursor: grab; } #world .held { z-index: 4; filter: drop-shadow(0 6px 10px rgb(31 35 43 / 0.3)); }
 body.carries .side.right strong { color: var(--accent-ink); }
 .spine { transition: filter 0.3s; } body.lifts .spine { filter: opacity(0.12); }   /* a layer that is carried lies over the names beside the pile */
 .brain .control[hidden], .brain .hand[hidden] { display: none; } .brain .hand + .hand { margin-top: 10px; }
 
+@media (min-width: 901px) and (max-width: 1200px) { body.brain.whole .controls { width: min(344px, 38vw - 70px); } }   /* the table takes what the caption leaves, or a long name would push it up into the column */
 @media (max-width: 1200px) { body.brain.whole .caption { width: min(47vw, 520px); } body.brain.whole.building.stack .caption .lead { display: none; } }   /* where there is little room, how it does for whoever it is built for stands there instead */
 @media (max-width: 900px) {
   body.brain.stack.stack .caption { left: 50%; bottom: 20px; width: calc(100% - 28px); }
@@ -52,7 +53,7 @@ body.carries .side.right strong { color: var(--accent-ink); }
   body.brain.whole.stack .caption .lead { display: block; } .brain .lead { min-height: 4.2em; }
   .brain .acts { gap: 0 18px; flex-wrap: wrap; } .brain .acts > .big { padding: 8px 13px 9px; }
   .brain .foot { bottom: 14px; } .brain .foot .controls { grid-area: auto; width: 100%; }
-  .side { top: 92px; max-width: 46vw; white-space: normal; } .whole .side.right { max-width: calc(50vw - 34px); } .side strong { font-size: 21px; } .seam b { top: 88px; }
+  .side { top: 92px; max-width: 46vw; white-space: normal; } .side.right { max-width: none; } .side strong { font-size: 19px; } .seam b { top: 88px; }
   .brain:not(.whole) .spine:not(.listing) .spine-name:not([aria-current="true"]) b, .brain.told .spine .spine-name b { opacity: 0; pointer-events: none; }   /* the neighbours' names would lie on the picture; their plates beside it can be pressed */
   .spends b { width: 1px; } .brain .link { bottom: 190px; }
 }

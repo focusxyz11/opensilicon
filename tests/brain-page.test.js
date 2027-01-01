@@ -79,3 +79,32 @@ test('every step beside a brain is in the history when it is taken: Back in the 
     assert.deepEqual(errors, []);
   } finally { await page.close(); server.close(); }
 });
+
+/* Until 1 January one machine had three names on one screen: `With parts of a brain` in the bar, `Today's machine` beside the line, `Your own machine` under the picture */
+test('a machine with borrowed parts has one name, what it is made of: the bar, the line and the last row of the table say it, nothing else calls it anything, and the longest stays on the screen', { skip: browser ? false : 'no browser here' }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1240, height: 560 }, reducedMotion: 'reduce' }), errors = [], LONGEST = 'gate+contact+fold+veins+web';
+  page.on('pageerror', e => errors.push(e.message));
+  const stands = async hash => {
+    await page.evaluate(h => { const b = window.__brain; b.be(h); for (const n of b.dials.names) b.dials.jump(n, b.dials.target(n)); }, hash);
+    const f = await page.evaluate(() => window.__brain.frames); await page.waitForFunction(k => window.__brain.frames >= k, f + 3, LONG); await page.waitForTimeout(250);
+    return page.evaluate(() => {
+      const q = s => document.querySelector(s), seen = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden', head = q('.side.right strong');
+      /* whatever could be read as a name of a machine, but for what a sentence says and the rows where machines stand beside each other */
+      const names = [...document.querySelectorAll('#frame *')].filter(e => !e.children.length && seen(e) && !e.closest('.lead, .keeps, .tried, .race') && /^(With |Today's machine|Your own|One part|Two parts)/.test(e.textContent)).map(e => e.textContent);
+      return { bar: q('.which').textContent, head: head.textContent, sub: q('.side.right > span').textContent, title: q('.caption h1').textContent, names, rows: [...document.querySelectorAll('.tried tr')].slice(1).filter(seen).map(r => r.cells[0].textContent), runs: [...document.querySelectorAll('.race .run b')].filter(seen).map(b => b.textContent), over: Math.round(head.getBoundingClientRect().right - innerWidth) };
+    });
+  };
+  try {
+    await page.goto(`${server.url.split('#')[0]}brain/?batch=1`); await page.waitForFunction(() => window.__brain?.ready && window.__brain.stacks[4], null, LONG);
+    const bare = await stands(''); assert.equal(bare.bar, 'With parts of a brain'); assert.equal(bare.head, 'Today\'s machine'); assert.equal(bare.title, 'What could a machine borrow?');
+    for (const [parts, name] of [['gate', 'With a borrowed gate'], ['gate+fold', 'With gate and fold'], ['both', 'With gate and contacts'], ['folded', 'With fold and vessels'], [LONGEST, 'With gate, contacts, fold, vessels and web']]) {
+      const t = await stands(`#~${parts}`); assert.deepEqual(t.names, [name, name], `${parts}: ${t.names}`); assert.equal(t.bar, name); assert.equal(t.head, name); assert.equal(t.rows.at(-1), name); assert.equal(t.rows[0], 'Today\'s machine'); assert.equal(t.sub, ''); assert.equal(t.title, 'What came of it?'); assert.ok(t.over < 0, `${parts} ends ${t.over} beside the screen`);
+    }
+    /* at a layer the line under it says what lies there; nothing where the part itself lies, and no road where a fold took it away */
+    await page.evaluate(() => window.__brain.pile(4));
+    for (const [at, sub] of [['package', 'Piles, 4 pieces high'], ['mind', 'Layers of sums'], ['switch', ''], ['blocks', '']]) { const t = await stands(`#${at}~gate+fold`); assert.deepEqual([t.bar, t.head, t.sub], ['With gate and fold', 'With gate and fold', sub], at); assert.ok(t.names.every(n => n === t.bar), `${at}: ${t.names}`); if (at === 'switch') assert.equal(t.runs.at(-1), t.bar); }
+    await page.setViewportSize({ width: 390, height: 844 }); for (const at of ['', 'mind', 'package']) { const t = await stands(`#${at}~${at === 'mind' ? LONGEST.replace('+web', '') : LONGEST}`); assert.ok(t.over < 0, `a phone's ${at || 'whole'}: ${t.over}`); }
+    const none = await stands(''); assert.equal(none.bar, bare.bar); assert.equal(none.head, bare.head);
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); server.close(); }
+});
