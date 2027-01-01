@@ -40,7 +40,7 @@ export default {
           'Why two? Because one of them is there only to be taken away. Each film of silicon will become a sheet, {thick} thick, that hangs free. You cannot carve a gap underneath something. But you can grow a film there, and dissolve it later.'
         ] },
         rows: { name: 'Light draws, and the rest is eaten away', body: [
-          'The wafer gets a film that changes under light. A [[mask]] lets the light through only where its drawing is open, and [[where it fell|lit]] the film is washed off. What remains covers what lies under it.',
+          'The wafer gets a film that changes under light. The light comes from a [[mask]]: where its drawing is bright it throws the light on, where it is dark it swallows it. [[Where it lands|lit]] the film stays, the rest is washed off. What remains covers what lies under it.',
           'Then charged atoms dig straight down wherever nothing covers the wafer. Print and carve: almost every shape on a chip comes from this pair. Light makes the drawing, and digging makes it deep.'
         ] },
         standin: { name: 'A gate that is not meant to stay', body: [
