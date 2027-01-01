@@ -3,13 +3,14 @@ import { runEngine } from '../engines/contract.js';
 import sums, { STREAMS, asInput } from '../engines/sums.js';
 import signal from '../engines/signal.js';
 import analog from '../engines/analog.js';
-import { TAU, clamp, mix, ss, rnd, S, C, PALE, WHITE, AMBER, BLUE, HOT, CU, slab, rods, balls, boxes } from './tools.js';
+import { word } from '../words/index.js';
+import { TAU, clamp, mix, ss, rnd, S, C, PALE, WHITE, AMBER, BLUE, HOT, CU, slab, rods, balls, boxes, sign, hang } from './tools.js';
 
 /* the hand shakes all of them, up to three times as hard as at first. Under the cord each wave brings its own shake. In the chip a 0 and a 1 are kept so far apart that no more bits are misread than before. In AI every sum
-   a mind lives on is off by so many thousandths, and it keeps so much of what it could do */
-const shake = u => 1 + 2 * u, LEAST = 0.08, off = u => runEngine(sums, { noise: LEAST * shake(u), ...asInput(Array(STREAMS).fill(1)) }).values.matter, kept = u => runEngine(analog, { noise: shake(u) }).values.left;
+   a mind lives on is off by so many thousandths, and of a hundred answers it gives so many rightly */
+const shake = u => 1 + 2 * u, LEAST = 0.08, off = u => runEngine(sums, { noise: LEAST * shake(u), ...asInput(Array(STREAMS).fill(1)) }).values.matter, right = u => Math.round(runEngine(analog, { noise: shake(u) }).values.left);
 const APART = 0.5, energy = u => runEngine(signal, { swing: APART * shake(u) }).values.energy;
-const works = { hand: u => ({ off: off(u) / off(0) }), chip: u => ({ apart: shake(u), energy: energy(u) / energy(0) }), ai: u => ({ shaking: shake(u), fewer: kept(0) / kept(u) }) };
+const works = { hand: u => ({ off: off(u) / off(0) }), chip: u => ({ apart: shake(u), energy: energy(u) / energy(0) }), ai: u => ({ shaking: shake(u) }) };
 /* six waves whose sum never goes far, and how a pen shakes: smooth, and off by one on average. Both begin again after one length of the paper */
 const WAVES = [[1, 5.82], [2, 4.5], [3, 3.72], [4, 4.86], [5, 1], [7, 1.35]], POINTS = 132, wave = (k, t) => S(WAVES[k][0] * t * TAU + WAVES[k][1]), all = t => WAVES.reduce((s, _, k) => s + wave(k, t), 0);
 const SHAKES = (() => { const r = rnd(8), w = [...Array(16)].map((_, k) => [6 + k, r() * TAU]), a = [...Array(POINTS)].map((_, i) => w.reduce((s, [f, at]) => s + S(f * i / POINTS * TAU + at), 0)), m = a.reduce((s, v) => s + Math.abs(v), 0) / POINTS; return a.map(v => v / m); })();
@@ -43,13 +44,15 @@ export default {
       P.forEach(([one, a, q, c], i) => { const hop = Math.abs(S(q * 9 + t * (3 + q * 3))); b.put(i, [(one ? 1 : -1) * (d / 2 + 1.6 + 0.6 * k) + a * way * d, 2.4 + hop * 4.2 * k, (c / 4.4) * d], [2.4, 2.4, 2.4], null, one ? WHITE : h.ink); }); b.done();
     };
   },
-  /* eight currents come together in one wire, which is as thick as all of them; and a hundred answers of a mind that lives on such sums, ticked, or crossed out in red */
+  /* eight currents come together in one wire, which is as thick as all of them; and a hundred answers of a mind that lives on such sums, ticked, or crossed out in red. Beside the wire, over the board, stands how many are ticked; each such sign is made when the hand first comes to it */
   ai: h => {
     const g = h.group(), r = rnd(3), I = [...Array(8)].map(() => 0.35 + 0.65 * r()), FINE = 30, x0 = -19, x1 = 6, y = k => 35 - k * 2.5, feed = I.map(a => rods(h, g, FINE, CU, { rough: 0.35, metal: 0.5 })), main = rods(h, g, 9, CU, { rough: 0.35, metal: 0.5 }), dots = balls(h, g, 8), W = I.map((_, k) => [r() * TAU, r() * TAU, k]);
     const board = h.group(g), one = boxes(h, board, 100), two = boxes(h, board, 100), order = [...Array(100)].map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]); board.position.set(0, 7, 0); board.rotation.x = 0.95; slab(h, board, 0, 0, 0, 40, 0.8, 12, WHITE);
+    const signs = new Map(), ink = h.ink; let shown = null;
     return (u, t) => {
       const k = shake(u); let sum = 0; I.forEach((a, i) => { const w = v => 0.17 * k * (S(W[i][0] + v * 13 + t * 7) + S(W[i][1] + v * 22 - t * 9)) * ss(0, 0.2, v), p = j => [mix(x0, x1, j / FINE), y(i) + w(j / FINE), -4.4]; for (let j = 0; j < FINE; j++) feed[i].rod(j, p(j), p(j + 1), 1.5 * Math.sqrt(a)); feed[i].done(); dots.put(i, [x0, y(i), -4.4], Array(3).fill(3 * Math.sqrt(a)), null, AMBER); sum += a; main.rod(i, [x1, y(i), -4.4], [x1, i < 7 ? y(i + 1) : 8, -4.4], 1.5 * Math.sqrt(sum)); }); main.done(8); dots.done();
-      const wrong = 100 - Math.round(kept(u)); order.forEach((at, i) => { const x = (at % 20 - 9.5) * 1.92, z = (Math.floor(at / 20) - 2) * 2.2, no = i < wrong, line = (m, [p, q], [v, w]) => m.put(at, [x + (p + v) / 2, 0.75, z + (q + w) / 2], [Math.hypot(v - p, w - q) + 0.3, 0.7, 0.38], [0, Math.atan2(q - w, v - p), 0], no ? HOT : h.ink); if (no) { line(one, [-0.55, -0.6], [0.55, 0.6]); line(two, [-0.55, 0.6], [0.55, -0.6]); } else { line(one, [-0.65, 0.05], [-0.2, 0.6]); line(two, [-0.2, 0.6], [0.65, -0.65]); } }); one.done(); two.done();
+      const n = right(u), wrong = 100 - n; if (n !== shown) { if (!signs.has(n)) signs.set(n, sign(h, g, word('cards.physics.right', { n }), [0, 0, 0], 2.7, ink)); for (const [k, s] of signs) hang(s, [18.5, 20, 0], Number(k === n)); shown = n; }
+      order.forEach((at, i) => { const x = (at % 20 - 9.5) * 1.92, z = (Math.floor(at / 20) - 2) * 2.2, no = i < wrong, line = (m, [p, q], [v, w]) => m.put(at, [x + (p + v) / 2, 0.75, z + (q + w) / 2], [Math.hypot(v - p, w - q) + 0.3, 0.7, 0.38], [0, Math.atan2(q - w, v - p), 0], no ? HOT : h.ink); if (no) { line(one, [-0.55, -0.6], [0.55, 0.6]); line(two, [-0.55, 0.6], [0.55, -0.6]); } else { line(one, [-0.65, 0.05], [-0.2, 0.6]); line(two, [-0.2, 0.6], [0.65, -0.65]); } }); one.done(); two.done();
     };
   },
   /* a ladder of letters opens, and each half gets a new other half out of the crowd on the table: only the letter that fits goes in. One that does not is set all the same, red and too long; it is taken

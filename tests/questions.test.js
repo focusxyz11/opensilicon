@@ -83,6 +83,7 @@ test('a join is proved where both that can cross it arrive; the one that hides t
   assert.deepEqual([0, 2, 3, 5].map(t => hidesIn(t, cuts, ASKED)), [null, null, null, null]);
   for (const t of [1, 4, 7, 10]) assert.ok(cuts.includes(hidesIn(t, cuts, ASKED)));
   assert.equal(new Set([1, 4, 7].map(t => hidesIn(t, cuts, ASKED))).size, 3, 'another one each time'); assert.equal(hidesIn(1, [], ASKED), null);
+  for (const t of [1, 4, 7]) { for (const first of cuts) assert.notEqual(hidesIn(t, cuts, ASKED, first), first, 'never in the join that is tried first, while there are others'); assert.equal(hidesIn(t, [32], ASKED, 32), 32); }
   const at = tested => runEngine(exhaust, { bits: ASKED, first: 16, second: 32, third: 48, tested });
   assert.deepEqual([0, 1, 3].map(n => at(n).values.joins), [3, 2, 0]); assert.ok(!at(0).passes && !at(2).passes && at(3).passes); assert.equal(at(3).values.cases, at(0).values.cases, 'two more tries are nothing');
 });
@@ -100,9 +101,9 @@ test('no click on the adder is lost: three cut it, and with a fourth the nearest
   assert.deepEqual(at(16), { cut: 16, from: 24 }); assert.deepEqual([s.cuts, s.moved, s.last], [[32, 16, 48], { to: 16, from: 24, nth: 1 }, 16]); assert.ok(runEngine(exhaust, { bits: ASKED, first: 16, second: 32, third: 48, tested: 3 }).passes, 'and so it can be won from any three cuts');
   s.sent = [16, 48]; assert.deepEqual(at(12), { cut: 12, from: 32 }, 'a proof stays where it is while another cut can move'); assert.deepEqual(s.sent, [16, 48]);
   s.sent = [12, 16, 48]; assert.equal(at(44).from, 48); assert.deepEqual([s.cuts.length, s.sent], [CUTS, [12, 16]], 'a proved one is open again where it goes');
-  assert.deepEqual([at(43), at(17)], [{ over: 44 }, { away: 16 }]); assert.deepEqual([s.cuts, s.sent], [[12, 44], [12]]);
+  assert.deepEqual([at(43), at(17)], [{ over: 44 }, { over: 16 }]); assert.deepEqual([s.cuts, s.sent], [[12, 16, 44], [12, 16]], 'a hand that looks again at a join that was tried loses nothing');
   /* wherever one clicks, whatever was cut and proved before, something comes of it */
-  for (let bits = 0; bits < 8; bits++) for (let k = 1; k < ASKED; k++) { const was = { cuts: [16, 32, 48], sent: [16, 32, 48].filter((_, j) => bits >> j & 1), last: 48, moved: null }, now = structuredClone(was), does = clickAt(now, k, 2); click(now, does); if (does.over !== undefined) assert.ok(was.cuts.includes(does.over) && !was.sent.includes(does.over)); else assert.notDeepEqual(now.cuts, was.cuts, `${k}`); assert.equal(new Set(now.cuts).size, now.cuts.length); }
+  for (let bits = 0; bits < 8; bits++) for (let k = 1; k < ASKED; k++) { const was = { cuts: [16, 32, 48], sent: [16, 32, 48].filter((_, j) => bits >> j & 1), last: 48, moved: null }, now = structuredClone(was), does = clickAt(now, k, 2); click(now, does); if (does.over !== undefined) { assert.ok(was.cuts.includes(does.over)); assert.deepEqual(now, was); } else assert.notDeepEqual(now.cuts, was.cuts, `${k}`); assert.equal(new Set(now.cuts).size, now.cuts.length); }
 });
 
 test('a cell turned over makes two worlds: what differs is only below it, and grows by one cell a side at most', () => {
