@@ -24,7 +24,7 @@ export default {
     do: 'Add longer numbers', day: 'sums tried in a day', dark: 'not tried', low: 'Even short numbers are too much for a day.', mid: 'Far more machines try now. The dark grew faster.', high: 'Nearly all is still dark. And people lean on it.',
     chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft: lit is what you checked', checked: 'checked', who: 'and this one?',
     does: { chip: 'Test more of it', ai: 'Add one more checker', beyond: 'Check more of it' },
-    reads: { long: 'as long to try them all', tries: 'the tries' }, against: { hand: 'Compared with the smallest', chip: 'Compared with a day of 10,000 machines' }, guess: 'In the first picture, each step makes the numbers one bit longer, and we chose how many machines are added. The share that is lit is true, if you count the pieces inside the block too. How much the block grows is not true: it would have to grow far more. In the chip there is one adder, for numbers of 35 bits.'
+    reads: { long: 'as long to try them all', tries: 'the tries' }, against: { hand: 'Even with more machines', chip: 'Compared with a day of 10,000 machines' }, guess: 'In the first picture, each step makes the numbers one bit longer, and we chose how many machines are added. The share that is lit is true, if you count the pieces inside the block too. How much the block grows is not true: it would have to grow far more. In the chip there is one adder, for numbers of 35 bits.'
   },
   nature: {
     do: 'Push the first', low: 'Eleven and five, in ones and noughts. One push.', mid: 'Each stone pushes the next, and a one is carried on.', high: 'Sixteen. No stone knows what it did.',
