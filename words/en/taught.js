@@ -26,7 +26,7 @@ export default {
     chip: { much: 'no fields', of: 'only one net' },
     blocks: { much: '{tnPieces} pieces', of: 'learn, and also answer' },
     gate: { much: 'no gate', of: 'is needed to learn' },
-    switch: { much: 'more or less open', of: 'and that is what it knows' },
+    switch: { much: 'how far open', of: 'is what it knows' },
     atom: { much: 'a charge', of: 'holds it open, and fades' }
   },
   down: {
