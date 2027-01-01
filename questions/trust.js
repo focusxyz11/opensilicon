@@ -22,20 +22,18 @@ const saying = text => queueMicrotask(() => { const e = document.querySelector('
    for at a join; from then on it is at that place, and when the cut there is gone it lies in a piece, where trying finds it. last:
    the join that was touched last */
 const cutsOf = s => s.cuts.filter(k => k < s.bits), sentOf = s => cutsOf(s).filter(k => s.sent.includes(k)), brokenAt = (s, k) => s.home === k, lostOf = s => sentOf(s).find(k => !proves(brokenAt(s, k))) ?? null;
-const send = (s, k) => { s.home ??= hidesIn(s.turn, cutsOf(s), s.bits); s.sent = [...s.sent.filter(q => q !== k), k]; s.last = k; s.times++; if (brokenAt(s, k)) s.known = true; };
-/* what a press on the row does, at the cut that is nearest to the hand: near one, it goes over that join, or takes a closed one away; elsewhere it cuts, and once there are
+const send = (s, k) => { s.home ??= hidesIn(s.turn, cutsOf(s), s.bits, k); s.sent = [...s.sent.filter(q => q !== k), k]; s.last = k; s.times++; if (brokenAt(s, k)) s.known = true; };
+/* what a press on the row does, at the cut that is nearest to the hand: near one, it goes over that join, and over a tried one once more, so that nothing is lost by looking again; elsewhere it cuts, and once there are
    CUTS of them the nearest that is not proved yet moves there, or a proved one, which is open again then. grip: how many bits off still is that cut */
 export function clickAt(s, k, grip) {
   const far = q => Math.abs(q - k), least = all => all.reduce((a, q) => (a === null || far(q) < far(a) ? q : a), null), near = least(s.cuts.filter(q => far(q) < grip));
-  if (near !== null) return s.sent.includes(near) ? { away: near } : { over: near };
+  if (near !== null) return { over: near };
   if (s.cuts.length < CUTS) return { cut: k };
   return { cut: k, from: least(s.cuts.filter(q => !s.sent.includes(q))) ?? least(s.cuts) };
 }
-export function click(s, { cut, from, away, over }) {
+export function click(s, { cut, from, over }) {
   if (over !== undefined) return;
-  const old = away ?? from; s.sent = s.sent.filter(q => q !== old);
-  if (away !== undefined) { s.cuts = s.cuts.filter(q => q !== away); s.last = s.sent.at(-1) ?? null; return; }
-  s.last = cut; if (from === undefined) s.cuts = [...s.cuts, cut]; else { s.cuts = s.cuts.map(q => (q === from ? cut : q)); s.moved = { to: cut, from, nth: (s.moved?.nth ?? 0) + 1 }; }
+  s.sent = s.sent.filter(q => q !== from); s.last = cut; if (from === undefined) s.cuts = [...s.cuts, cut]; else { s.cuts = s.cuts.map(q => (q === from ? cut : q)); s.moved = { to: cut, from, nth: (s.moved?.nth ?? 0) + 1 }; }
 }
 const YEAR = 3.15576e7, gave = (o, i, say) => say(lostOf(H.s) !== null ? 'labels.found' : H.s.known ? 'labels.inside' : 'labels.right', { years: big(runEngine(engine, { bits: i.bits, machines: i.machines }).values.seconds / YEAR).replaceAll(' ', '\u00a0') });
 /* each visit begins elsewhere: at a small patch, on the trace of a fault, or with all of it tried */
@@ -99,8 +97,8 @@ export default {
         lab(a, m - 7, String(carry), 'c', true, on);
         if (at >= (wrong ? 1 : 0.9)) lab(z, m - 7, String(to), 'c', true, on);
       });
-      if (!sent) g.frame(X, top, 2 * half, 2 * high1 + 2, P.accent, near ? 2.4 : 1.4);
-      if (went > 0.97 || !sent) h.hold(`join${cut}`, { at: [X + half, top + high1], on: [X - 4, Math.min(top - 8, sy + S - 60), gap, sy + S + 8 - Math.min(top - 8, sy + S - 60)], press: st => cross(st, cut) });   // once more, for whoever wants to see it again
+      if (!sent) { g.frame(X, top, 2 * half, 2 * high1 + 2, P.accent, near ? 2.4 : 1.4); lab(X + half, sy + S + 6, say('labels.join'), 'c', true, near ? P.ink : gone ? P.hot : P.accent); }   // every one that waits says so itself
+      if (went > 0.97 || !sent) h.hold(`join${cut}`, { at: [X + half, top + high1], on: [X - 4, Math.min(top - 8, sy + S - 60), gap, sy + S + 24 - Math.min(top - 8, sy + S - 60)], press: st => cross(st, cut) });   // once more, for whoever wants to see it again
     });
     /* what the hand holds: the row, to cut it; its end; the patch; and its corner */
     const cutAt = x => clamp(Math.round((x - rx) / cell), 1, i.bits - 1), grip = 9 / cell, widest = o.pieces.reduce((a, p) => (p.wide > a.wide ? p : a)), full = cuts.length >= CUTS;
@@ -111,7 +109,7 @@ export default {
     /* what a press will do there, before it: a pale cut, and from which it comes */
     if (row && hover !== null && h.held !== 'row') {
       h.ease('hover', performance.now());   // drawn anew for as long as the hand is on the row, for the hand goes on
-      const does = clickAt(h.s, clamp(hover, 1, i.bits - 1), grip), at = does.over ?? does.away ?? does.cut, x = rx + at * cell;
+      const does = clickAt(h.s, clamp(hover, 1, i.bits - 1), grip), at = does.over ?? does.cut, x = rx + at * cell;
       if (does.from !== undefined) g.line([[xOf(does.from), ry - 9], [x, ry - 9]], P.warm, 2, [2, 5]);
       g.line([[x, ry - 9], [x, ry + tall + 9]], does.over !== undefined ? P.accent : P.warm, does.cut === undefined ? 5 : 3, null, 0.75);
     }
@@ -148,11 +146,9 @@ export default {
     const wide = text => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(text).width; c.restore(); return w; }, went = moved && h.s.last === moved.to && cuts.includes(moved.to) && !h.s.sent.includes(moved.to), joins = n > 1, bitsAre = say(short ? 'labels.bits' : 'labels.short', { n: whole(i.bits), all: ASKED });
     lab(rx, ry + tall + 16, bitsAre, 'l', true, short ? P.hot : P.ink);
     if (joins) {
-      /* at the join: what a hand can do there, and then what came of it; or why a cut went where the hand was */
-      const left_ = cuts.filter(k => !h.s.sent.includes(k)), cut = here[h.s.last] > 0 && here[h.s.last] <= 0.97 || left_.includes(h.s.last) ? h.s.last : left_[0] ?? lost ?? (cuts.includes(h.s.last) ? h.s.last : cuts.at(-1)), sent = h.s.sent.includes(cut), came = sent && here[cut] > 0.97, low = ry + tall + 16;
-      const text = say(cut === lost && came ? 'labels.lost' : came ? 'labels.arrive' : went ? 'labels.moved' : gone ? 'labels.gone' : 'labels.join'), w = wide(text) / 2, at = clamp(rx + cut * cell, rx + wide(bitsAre) + 20 + w, Math.max(rx + long - w, rx + wide(bitsAre) + 20 + w));
-      if (came) lab(at, low, text, 'c', true, cut === lost ? P.hot : P.accent);   // no way out here: the hand has just pressed on this very place
-      else { if (!sent && (tried || !went)) h.hold('send', { at: [at, low + 8], on: [at - w - 8, low - 7, 2 * w + 16, 30], press: st => cross(st, cut) }); lab(at, low, text, 'c', true, sent || (went && !tried) ? P.quiet : h.over === 'send' ? P.ink : gone ? P.hot : P.accent); }
+      /* under the cut that the hand touched last: what came of it, or why it went there; or that the fault is in none of the pieces any more */
+      const cut = cuts.includes(h.s.last) ? h.s.last : lost ?? cuts.at(-1), came = here[cut] > 0.97, key = came ? (cut === lost ? 'lost' : 'arrive') : here[cut] ? null : went ? 'moved' : gone ? 'gone' : null;
+      if (key) { const text = say(`labels.${key}`), w = wide(text) / 2, least = rx + wide(bitsAre) + 20 + w; lab(clamp(rx + cut * cell, least, Math.max(rx + long - w, least)), ry + tall + 16, text, 'c', true, { lost: P.hot, gone: P.hot, moved: P.quiet, arrive: P.accent }[key]); }
     }
     h.way(B.x + B.w / 2, Math.max(B.y - 26, sy - 46), say('labels.all'), 'blocks/larger.digit', 'c');
     /* a name lies beside its thing, wherever it is free there: never across the knob, nor out of the square; over a square that is too small for it */
