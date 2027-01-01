@@ -170,8 +170,8 @@ export function createMeet(stage, kit) {
     const give = (id, boxes, act = null, more = {}) => ({ ...part('blocks', id, { ...v, ...fillOf(), k: String(NUMBERS[mine()]), ...more }, 'analog'), boxes, proud: 0.02 * K, act });
     const all = things(), hit = first(o, d, list(n, pieceBox)); if (hit) return give('piece', [pieceBox(hit.i)], { do: () => flip(hit.i) }, { k: String(NUMBERS[hit.i]) });
     for (const id of ['one', 'meant', 'reads', 'scale', 'wire', 'price', 'adder']) if (all[id] && first(o, d, all[id])) return give(id, all[id]);
-    /* a finger beside a number means the nearest one */
-    const g = grid(), p = small && !idea() && onLevel(o, d, UP), [x, z] = p ? [p[0] / K, p[2] / K / stretch] : [99, 99], near = list(n, i => { const q = b.box(pieces[i]); return q ? Math.hypot(Math.max(q[0] / K - x, 0, x - q[1] / K) / g.cw, Math.max(q[4] / K - z, 0, z - q[5] / K) / g.deep) : 9; }), i = near.indexOf(Math.min(...near));
+    /* a finger beside a number, and a mouse where they are many and small, mean the nearest one */
+    const g = grid(), p = (small || n > 100) && !idea() && onLevel(o, d, UP), [x, z] = p ? [p[0] / K, p[2] / K / stretch] : [99, 99], near = list(n, i => { const q = b.box(pieces[i]); return q ? Math.hypot(Math.max(q[0] / K - x, 0, x - q[1] / K) / g.cw, Math.max(q[4] / K - z, 0, z - q[5] / K) / g.deep) : 9; }), i = near.indexOf(Math.min(...near));
     return near[i] < 0.6 ? give('piece', [pieceBox(i)], { do: () => flip(i) }, { k: String(NUMBERS[i]) }) : null;
   }
   /* the line's name, or both lines': each on its own side, for they may stand close */
