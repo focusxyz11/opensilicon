@@ -4,13 +4,34 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runEngine } from '../engines/contract.js';
-import rule from '../engines/rule.js';
+import rule, { CELLS, HOW, NEVER, awayOf } from '../engines/rule.js';
 import sums, { COMMON, STREAMS, asInput } from '../engines/sums.js';
 import wafer, { WAFERS } from '../engines/wafer.js';
-import { AT, GOOD, LIES, START, THROWS, heapOf } from '../questions/physics.js';
+import { AT, GOOD, LIES, START, THROWS, heapOf, whyFar } from '../questions/physics.js';
 import signal from '../engines/signal.js';
 import { FIRST as WIRE, WIDEST, lineAt } from '../questions/digital.js';
 import { FIRST, HOME, madeOf, midOf, oneAt } from '../questions/nature.js';
+
+test('warmer or colder: how many results the nearest rule that never comes back is away is counted from all 256, each of them run', () => {
+  const all = [...Array(256).keys()], bits = [...Array(8).keys()];
+  for (const one of [0, 1]) {
+    assert.deepEqual(NEVER[one ? 'one' : 'chance'], all.filter(r => runEngine(rule, { rule: r, one }).passes));
+    for (const r of all) { const away = awayOf(r, one), next = bits.map(b => awayOf(r ^ (1 << b), one)); assert.equal(away === 0, runEngine(rule, { rule: r, one }).passes); assert.ok(away === 0 || next.includes(away - 1), `rule ${r}: some press is warmer`); assert.ok(next.every(n => Math.abs(n - away) <= 1)); }
+  }
+  assert.deepEqual([awayOf(FIRST[0], oneAt(0)), awayOf(FIRST[1], oneAt(1))], [2, 2]);
+});
+
+test('a row that comes back is the one it is said to be again, and what is said of the rows from there on is what they do', () => {
+  const met = new Set(), full = row => row.reduce((a, b) => a + b, 0) % CELLS === 0, same = (a, b, by = 0) => a.every((x, k) => x === b[(k + by + CELLS) % CELLS]);
+  for (const one of [0, 1]) for (let r = 0; r < 256; r += 1) {
+    const { back, passes, values } = runEngine(rule, { rule: r, one }); assert.equal(!back, passes, `rule ${r}`); if (!back) continue;
+    const { was, again, how, row } = back, now = runEngine(rule, { rule: r, one, from: was }).picture, next = now[1], turns = again - was; met.add(how);
+    assert.equal(values.rows, again); assert.ok(same(now[0], row) && same(runEngine(rule, { rule: r, one, from: again }).picture[0], row), `rule ${r}: row ${again} is row ${was}`);
+    if (how === 'alike') assert.ok(turns === 1 && full(row)); if (how === 'still') assert.ok(turns === 1 && same(next, row) && !full(row)); if (how === 'turns') assert.ok(turns > 1 && turns <= 60);
+    if (how === 'slides') assert.ok(now.slice(1, 21).some(b => Array.from({ length: 41 }, (_, k) => k - 20).some(by => by && same(row, b, by))), `rule ${r} slides`);
+  }
+  assert.deepEqual([...met].sort(), [...HOW].sort());
+});
 
 test('a rule that settles: no single result turned over changes that, and two do, in more than one way', () => {
   for (const turn of [0, 1]) {
@@ -35,6 +56,17 @@ test('a river of currents: neither a calmer world nor more current is enough alo
     assert.ok(!wins(AT, Array(STREAMS).fill(1)), 'all of the current alone');
     assert.ok(wins(0.1, [1, 1, 1, 1, 0, 0]) && wins(0.1, Array(STREAMS).fill(0.94)) && wins(0.11, Array(STREAMS).fill(1)), 'four strong ones, six weaker ones, or more shaking');
   }
+});
+
+test('what is said of a sum that is too far off is so: a thin current that is widened helps, and so does one more', () => {
+  const mild = 0.12, i = (streams, noise = mild) => ({ noise, common: 0, ...asInput(streams) }), off = (streams, noise) => runEngine(sums, i(streams, noise)).values.matter, wide = Array(STREAMS).fill(1);
+  assert.equal(whyFar(i(START, AT)), 'lost'); assert.ok(off(wide, AT) > GOOD, 'at first no gate helps enough: it is shaken too hard');
+  assert.equal(whyFar(i(START)), 'labels.thin'); START.forEach((a, k) => { if (a) assert.ok(off(START.with(k, 1)) < off(START), `gate ${k}`); });
+  for (let n = 1; n < STREAMS; n++) { const some = wide.map((a, k) => (k < n ? a : 0)); assert.equal(whyFar(i(some)), 'labels.few'); assert.ok(off(some.with(n, 1)) < off(some), `${n} streams`); }
+  assert.equal(whyFar(i(wide, 0.05)), 'labels.calm'); assert.equal(whyFar(i(Array(STREAMS).fill(0))), 'labels.few');
+  /* shaken harder once it was near enough: the currents go first, by and by, and the bits later and all at once */
+  const says = [0.2, 0.25, 0.3, 0.4, 0.5].map(noise => whyFar(i(wide, noise), true)); assert.equal(says[0], 'labels.exact'); assert.equal(says.at(-1), 'labels.neither'); assert.deepEqual(says, [...says].sort());
+  for (const noise of [0.2, 0.5]) assert.equal(runEngine(sums, i(wide, noise)).values.bits > GOOD, whyFar(i(wide, noise), true) === 'labels.neither');
 });
 
 test('the two heaps of tries say what the number says: as far off, black only within 5%, and no try is lost or lies on another', () => {
