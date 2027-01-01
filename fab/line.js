@@ -278,7 +278,11 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
     /* how much the open machine is slowed, under its picture */
     tick(on) { const c = on ? scene.inside.clock() : null; clock.style.opacity = c ? Math.max(0, near * 3 - 2) : 0; clock.hidden = !c; if (c) put(clock, 'textContent', TOOLS[state.floor[focus.i]].clock(c, focus.part, say)); },
     /* what the engine says of the wafer that is followed: where it is, and for how long */
-    followed: () => tellFollowed(lapOf(state)),
+    followed() {
+      const f = tellFollowed(lapOf(state)), at = [['aria-valuenow', round(day)], ['aria-valuetext', `${f.name}. ${say('line.follow.days', { into: Math.max(1, Math.ceil(me.into)), long: Math.max(1, round(me.days)) })}`]];
+      for (const [k, v] of at) if (strip.getAttribute(k) !== v) strip.setAttribute(k, v);
+      return f;
+    },
     /* what the open machine does just now, for the story beside it */
     nowOf: (id, fill) => say(ownIn() && id === me.kind ? state.together > 1 ? 'line.mine' : 'line.mineAlone' : 'line.kind', fill),
     /* what the engine says of the line as it is set, in words */
@@ -294,7 +298,6 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
       const f = { days: round(l.days), work: round(l.work), good: round(r.values.good), share: in100(l.wafers), years: years < 10 ? years.toFixed(1) : round(years), longest: named(longest), wait: round(l.waits[longest]), missing: l.missing.map(named).join(', '), layers: round(l.layers), faster: fasterBy(state.films).toFixed(1), films: round(state.films), hour: round(speedAt(state.light).hour), usual: round(speedAt(TODAY.light).hour), here: round(l.waits.print), before: round(lapOf({ ...state, light: TODAY.light }).waits.print) };
       const said = { why: r.why, name: say('line.name', f), lead: say(state.films ? 'line.leadOn' : 'line.lead', f), note: say(r.why === 'ragged' ? 'line.ragged' : last === 'light' && state.light !== TODAY.light && !l.missing.length ? state.light < TODAY.light ? 'line.lit' : 'line.litMore' : state.films && r.why !== 'missing' ? `line.${r.why}On` : `line.${r.why}`, f), dare: say(!r.passes ? 'line.dare' : ways.size > 1 ? 'line.moreToo' : 'line.more', { first: in100(FIRST), good: in100(GOOD) }), changed: JSON.stringify(state) !== JSON.stringify(TODAY) };
       if (drag || held) was = '';
-      strip.setAttribute('aria-valuenow', Math.round(day));
       strip.setAttribute('aria-label', `${say('line.follow.hand')}. ${said.name}. ${said.note}`);
       return (judged = said);
     }
