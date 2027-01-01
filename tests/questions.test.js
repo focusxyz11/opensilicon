@@ -18,6 +18,7 @@ import rebound from '../engines/rebound.js';
 import foresee, { LAST } from '../engines/foresee.js';
 import moore from '../questions/moore.js';
 import trust, { click, clickAt } from '../questions/trust.js';
+import { word } from '../words/index.js';
 
 const run = (e, i) => runEngine(e, i), ok = (e, i) => assert.ok(run(e, i).passes, `${e.id} ${JSON.stringify(i)}`), no = (e, i) => assert.ok(!run(e, i).passes, `${e.id} ${JSON.stringify(i)}`);
 
@@ -93,6 +94,11 @@ test('what comes of trying says what it found, and a join that was tried is no l
   assert.equal(faultOf(0).kind, 'block'); assert.equal(said(3).said, 'labels.right', 'no join has lost anything');
   assert.deepEqual([0, 2, 3].map(n => said(n).reads[2].slice(0, 2)), [['3', 'joins'], ['1', 'join'], ['0', 'joins']]);
   assert.deepEqual([0, 2, 3].map(n => !!said(n).reads[2][2]), [true, true, false]); assert.equal(trust.read(runEngine(exhaust, whole), k => k, whole).reads.length, 2, 'uncut, there is no join to speak of');
+});
+
+test('Trust: the task speaks of no join, for there is none before one has cut; then a cut is named one, and the line says what to press, in the word that stands there', () => {
+  const W = k => word(`questions.trust.${k}`); for (const k of ['dare', 'labels.long', 'labels.both', 'labels.narrow']) assert.ok(!/join/.test(W(k)), k);
+  assert.match(W('labels.holds'), /join/); assert.ok(/join/.test(W('labels.open')) && W('labels.open').includes(`“${W('labels.join')}”`));
 });
 
 test('no click on the adder is lost: three cut it, and with a fourth the nearest cut moves there, one that is not proved if there is one', () => {
