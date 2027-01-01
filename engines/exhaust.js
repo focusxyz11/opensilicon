@@ -18,11 +18,12 @@ export function faultOf(turn) {
 
 /* what arrives beyond a join when a carry leaves the piece before it, and whether the join is proved by that */
 export const CARRIES = [0, 1], arrives = (carry, broken) => (broken ? 0 : carry), proves = broken => CARRIES.every(c => arrives(c, broken) === c);
-/* the one join of these that hides the fault on such a visit: the nearest to a place that is another each time */
-export function hidesIn(turn, cuts, bits) {
+/* the one join of these that hides the fault on such a visit: the nearest to a place that is another each time, and never the one that is tried first while there are others, so that one join that
+   holds is not enough to trust the rest */
+export function hidesIn(turn, cuts, bits, first = null) {
   if (faultOf(turn).kind !== 'carry' || !cuts.length) return null;
-  const at = bits * [0.7, 0.4, 0.2][Math.floor(turn / 3) % 3];
-  return cuts.reduce((a, b) => (Math.abs(b - at) < Math.abs(a - at) ? b : a));
+  const at = bits * [0.7, 0.4, 0.2][Math.floor(turn / 3) % 3], others = cuts.filter(c => c !== first);
+  return (others.length ? others : cuts).reduce((a, b) => (Math.abs(b - at) < Math.abs(a - at) ? b : a));
 }
 
 export default {
