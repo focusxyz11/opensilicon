@@ -26,7 +26,7 @@ export default {
   inputs: { clock: { unit: 'times the clock it was drawn for', range: [0.75, 1.45], default: 1 }, volts: { unit: 'times the voltage', range: [0.8, 1.35], default: 1 }, cut: { unit: "the longest time that is kept, at today's voltage", range: CUT, default: CUT[1] }, wafer: { unit: 'which wafer', range: [0, WAFERS - 1], default: 0 } },
   outputs: { late: { unit: 'copies', kind: 'modeled' }, all: { unit: 'copies', kind: 'modeled' }, thrown: { unit: 'copies', kind: 'modeled' }, energy: { unit: "times today's for one sum", kind: 'modeled' } },
   run({ clock, volts, cut, wafer }) {
-    const tick = 1 / clock, copies = copiesOf(Math.round(wafer)).map(k => ({ ...k, time: k.drawn / volts ** HELPS, out: k.drawn > cut })), of = copies.filter(k => !k.out), late = of.filter(k => k.time > tick).length, thrown = copies.length - of.length, energy = volts ** 2, passes = clock >= FASTER - 1e-9 && !late && thrown <= THROWN && energy <= HOT + 1e-9;
+    const tick = 1 / clock, copies = copiesOf(Math.round(wafer)).map(k => ({ ...k, time: k.drawn / volts ** HELPS, out: k.drawn > cut })), of = copies.filter(k => !k.out), late = of.filter(k => k.time > tick).length, thrown = copies.length - of.length, energy = volts ** 2, passes = clock >= FASTER - 1e-9 && !late && thrown <= THROWN && Math.round(100 * energy) <= 100 * HOT;   // in whole hundredths, as it is said
     return { values: { late, all: of.length, thrown, energy }, verdict: `${late} of ${of.length} are late.`, tradeoffs: ['A faster clock leaves more copies behind.', 'More voltage brings them along, and takes more energy.', 'What is thrown away was paid for.'], passes, tick, copies, across: N, middle: MEAN / volts ** HELPS };
   }
 };

@@ -112,6 +112,7 @@ test('every wafer: with the tick where it is asked for, neither voltage nor the 
     assert.ok(ways[0] > 0 && ways[0] <= ways[1] && ways[0] < ways[2] && ways[2] <= THROWN, `wafer ${w}: ${ways}`);
     assert.ok(span('cut', ...CUT, { ...at, volts: most }) > 0.015, `wafer ${w}: no room for the hand on the cut`);   // 9 pixels at a desk, 6 on a phone
   }
+  assert.ok([1.303, 1.306].map(e => runEngine(wafer, { clock: FASTER, volts: Math.sqrt(e), cut: 0.94 })).map(o => o.passes).join() === 'true,false', 'what is said as 130% is allowed as 130%');
   const o = runEngine(wafer, { cut: 0.9 }); for (const k of o.copies) assert.equal(k.out, k.drawn > 0.9, 'the slowest go, wherever they lie'); assert.equal(o.values.thrown + o.values.all, o.copies.length);
 });
 

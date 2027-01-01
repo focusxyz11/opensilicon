@@ -39,7 +39,7 @@ const follow = c => { canvas = c; c.addEventListener('pointermove', e => {
 const page = typeof document !== 'undefined';
 /* why nothing new comes any more: what the rows do from there on (engines/rule.js) */
 const WHY = { alike: 'labels.still', still: 'labels.still', turns: 'labels.turns', slides: 'labels.slides', round: 'labels.round' };
-const cameBack = ({ was, again, how, rounds }, say) => say('labels.back', { n: whole(was + 1), m: whole(again + 1), why: say(rounds > 1 ? 'labels.rounds' : WHY[how], { n: rounds }) });
+const cameBack = ({ was, again, how, rounds }, say) => say('labels.back', { n: whole(was + 1), m: whole(again + 1), why: say(rounds > 1 ? 'labels.rounds' : WHY[how]) });
 /* what can be done next, and what came of it */
 const tells = (o, say, s) => (o.ended ? (o.again && o.values.rows > LEAST ? say('labels.met') : `${o.back ? cameBack(o.back, say) : say('labels.none')} ${say(o.values.rows <= LEAST ? 'labels.soon' : 'labels.other')}`) : say(s.ran ? (s.said ? 'labels.yet' : 'labels.first') : s.said ? 'labels.run' : 'lost'));
 /* what is missing, in the place of the line that says it is not there yet */
@@ -103,7 +103,7 @@ const drawn = H.draw((g, o, say, i, h) => {
   g.box(bar - 2.5, top, 5, Y(ran) - top, P.ink, 0.7);
   /* the flag: what one says. It can be pulled as long as nothing was run */
   const ys = never ? end : Y(S.said || 1400), x1 = bar + 13, yf = clamp(ys, top + 19, end - 19), two = (a, b, tone) => { lab(x1 + grip / 2, yf - 16, a, 'c', true, tone); lab(x1 + grip / 2, yf + 1, b, 'c', true, tone); };
-  for (const n of wide || end - top > 250 ? [100, 500, 1000, 2000, 3000] : [100, 1000, 3000]) { const y = Y(n); g.line([[bar + 3, y], [bar + 8, y]], P.quiet, 1); if (Math.abs(y - yf) > 27 || !(S.said || open)) lab(bar + 12, y - 8, n === 100 ? say('labels.which', { n: 100 }) : whole(n)); }
+  for (const n of wide || end - top > 250 ? [100, 500, 1000, 2000, 3000] : [100, 1000, 3000]) { const y = Y(n); g.line([[bar + 3, y], [bar + 8, y]], P.quiet, 1); if (Math.abs(y - yf) > 27 || !(S.said || open)) lab(bar + 12, y - 8, n === 100 ? say('labels.which', { n: 100 }) : n === LIMIT && open ? say('labels.never') : whole(n)); }
   if (S.said || open) {
     if (open) h.hold('said', { at: [x1 + grip / 2, ys], on: [x1 - 4, yf - 25, grip + 12, 50], by: [0, (end - top) / 80], to: ([, y], st) => { const n = rowAt(y); st.said = y >= end - 4 ? NEVER : Math.max(30, Math.round(n / (n < 600 ? 1 : 10)) * (n < 600 ? 1 : 10)); } });
     if (!open) g.line([[bar + 4, ys], [x1 + 3, clamp(ys, yf - 14, yf + 14)]], flag, 2);   // once the rows run it stands as it was said, and is no more to be pulled

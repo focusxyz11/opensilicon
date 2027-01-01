@@ -14,7 +14,7 @@ export default {
   engine, two: true, better: null,
   get start() { return H.begin([5 / 14, 4 / 11]); },
   input: (u, v) => { const s = H.state(u, v); return { clock: s.clock, volts: s.volts, cut: s.cut, wafer: s.turn % WAFERS }; },
-  read: (o, say) => { const { late, thrown, energy } = o.values; return { reads: [[whole(late), 'late', late > 0], [whole(thrown), 'thrown', thrown > THROWN], [pct(energy, 0), 'energy', energy > HOT + 1e-9]], score: null, said: '' }; },
+  read: (o, say) => { const { late, thrown, energy } = o.values; return { reads: [[whole(late), 'late', late > 0], [whole(thrown), 'thrown', thrown > THROWN], [pct(energy, 0), 'energy', Math.round(100 * energy) > 100 * HOT]], score: null, said: '' }; },
   draw: H.draw((g, o, say, i, h) => {
     const { P, B, lab } = g, wide = B.w > 560, d = wide ? Math.min(B.h - 30, B.w * 0.36) : Math.min(B.h * 0.46, B.h - 150, B.w * 0.6), wx = wide ? B.x + 6 : B.x + (B.w - d) / 2, wy = wide ? B.y + 24 + (B.h - 30 - d) / 2 : B.y + 20, s = d / o.across, cx = wx + d / 2, cy = wy + d / 2, R = d / 2 + 3;
     const at = k => [wx + k.i * s, wy + k.j * s], volts = h.ease('volts', i.volts, 0.08), shade = k => (k.time > o.tick ? 1 : 0.14 + 0.62 * clamp((k.time / o.tick - 0.62) / 0.38, 0, 1));
@@ -35,7 +35,7 @@ export default {
     const mid = X(o.middle * later);
     h.hold('crowd', { at: [mid, base + 19], on: [mid - w * 0.17, top + (base - top) * 0.3, w * 0.34, (base - top) * 0.7 + 34], to: ([x], st) => { const t = LO + (x - x0) / w * (HI - LO); st.volts = clamp((o.middle * i.volts ** HELPS / t) ** (1 / HELPS), 0.8, MOST); }, by: [w / 90, 0] });
     /* how far it was pulled from where the drawing had it, which is what it burns more */
-    const low = base + 19, home = X(MIDDLE), over = o.values.energy > HOT + 1e-9, many = o.values.thrown > THROWN;
+    const low = base + 19, home = X(MIDDLE), over = Math.round(100 * o.values.energy) > 100 * HOT, many = o.values.thrown > THROWN;
     if (mid < home) g.line([[home, low], [mid, low]], over ? P.hot : P.warm, 4);
     g.knob(mid, base + 19);   // under the line, where it covers none of them
     const tick = X(o.tick);
@@ -47,9 +47,9 @@ export default {
     if (!wide) g.box(tick - 44, top - 30, 88, 20, '#f5f2eb', 0.9);   // here the line to the chip that is followed would run through its name
     lab(tick, top - 26, say('labels.tick', { n: times(i.clock) }), 'c', true);
     saying(say(i.clock < FASTER ? 'labels.slow' : over ? 'labels.burns' : many ? 'labels.many' : 'labels.still', { n: whole(o.values.late) }));
-    /* the cut: what is slower is thrown away. It keeps its place among the chips, and goes with them; its knob is over the tick's, where the two meet */
+    /* the cut: what is slower is thrown away. It keeps its place among the chips, and goes with them; close to the tick it is at the tick, so that nobody who is late hides under the two; its knob is over the tick's there */
     const cut = X(i.cut / volts ** HELPS), hang = top + 12;
-    h.hold('cut', { at: [cut, hang], to: ([x], st) => { st.cut = clamp((LO + (x - x0) / w * (HI - LO)) * i.volts ** HELPS, CUT[0], CUT[1]); }, by: [w / 90, 0] });
+    h.hold('cut', { at: [cut, hang], to: ([x], st) => { const t = LO + (x - x0) / w * (HI - LO); st.cut = clamp((Math.abs(t - o.tick) < 0.009 ? o.tick - 1e-9 : t) * i.volts ** HELPS, CUT[0], CUT[1]); }, by: [w / 90, 0] });
     g.line([[cut, hang], [cut, base + 1]], many ? P.hot : P.accent, 1.8); g.knob(cut, hang); if (cut < tick - 3) lab(cut - 14, hang - 8, say('labels.cut'), 'r'); else lab(Math.min(cut + 14, B.x + B.w - 46), hang - 8, say('labels.cut'));
     lab(x0, base + 12, say('labels.early')); lab(x0 + w, base + 12, say('labels.late'), 'r'); lab(Math.max(mid, home) + 13, base + 12, say('labels.same'));
     h.way(cx, wide ? wy - 26 : B.y - 8, say('labels.wafer'), 'gate/stack.switch', 'c');
