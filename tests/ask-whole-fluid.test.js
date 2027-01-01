@@ -1,14 +1,19 @@
 /* The laws behind two questions: a crowd that votes (engines/vote.js), and a line between fixed and fluid that has to last
-   twelve years (engines/fluid.js). */
+   twelve years (engines/fluid.js); and that the pictures of the second say so themselves. */
 
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import { runEngine } from '../engines/contract.js';
 import fluid, { asInput as built, BUILD, GAIN, idleOf, WORLDS, YEARS } from '../engines/fluid.js';
+import loosen from '../engines/loosen.js';
 import question from '../questions/fluid.js';
+import card from '../cards/fluid.js';
+import { word } from '../words/index.js';
+import { serve } from './serve.mjs';
+import { open } from './screen.mjs';
 import vote, { asInput, atLeast, FAILS, TRIES, tryOf } from '../engines/vote.js';
 
 const crowd = (n, supplies = 1) => Array.from({ length: n }, (_, j) => Math.floor(j * supplies / n)), tryOfAll = (i, visit) => Array.from({ length: TRIES }, (_, t) => tryOf(t, i, visit)), says = (n, i = {}, supplies = 1, broken = [1]) => runEngine(vote, { ...asInput(crowd(n, supplies), broken), ...i });
@@ -96,4 +101,50 @@ test('every way out of the two pictures leads to a thing that is there', () => {
     assert.equal(ways.length, q === 'whole' ? 3 : 2);
     for (const [, at, thing] of ways) assert.ok(has(at) && thingsAt(find(at).address).includes(thing), `${q}: ${at}.${thing}`);
   }
+});
+
+test('In the age of AI: as many lamps shine as it takes times the power, the last one by the part that is there of it; and no pile goes aside while the hand pulls', () => {
+  const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any }), set = card.ai({ T: any, blend: (a, b, t) => t, group: () => any, mat: () => any, mesh: () => any, many: () => { const m = []; made.push(m); return { put: (i, p, size, r, col) => { m[i] = { p, size, col }; }, done: (n = m.length) => { m.length = n; } }; } });
+  const places = new Set(); set(0); const first = made[0].length; made[0].forEach(b => places.add(b.p[0].toFixed(4))); assert.ok(first > 100);
+  let was = null; for (let k = 0; k <= 100; k++) {
+    set(k / 100); const [blocks, lamps] = made, { power } = runEngine(loosen, { open: k / 100 }).values, on = lamps.map(l => l.col); assert.equal(lamps.length, 14);
+    assert.ok(Math.abs(on.reduce((s, x) => s + x, 0) - power) < 1e-9 && on.filter(x => x === 1).length === Math.floor(power + 1e-9) && on.every((x, i) => !i || x <= on[i - 1]), `${k}`);
+    assert.ok(blocks.every(b => places.has(b.p[0].toFixed(4))), 'every block in a column that was there'); const at = JSON.stringify(lamps.map(l => l.p)); assert.ok(was === null || was === at); was = at;
+  }
+});
+
+/* in a real browser; where there is none it is skipped */
+const browser = await open().catch(() => null), LONG = { timeout: 60000 }; after(() => browser?.close());
+test('what one tries says what it is made of: the machine, the work and where it is built again are in the picture, under the same words as in the hint; the ring builds by a click, slides by a pull and answers the keys', { skip: browser ? false : 'no browser here' }, async () => {
+  const L = k => word(`questions.fluid.${k}`), server = await serve();
+  try {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const page = await browser.newPage({ viewport: { width, height } }), builds = () => page.evaluate(() => +document.querySelector('.ask-reads p:nth-child(3) b').textContent), reads = () => page.evaluate(() => document.querySelector('.ask-reads').textContent);
+      await page.addInitScript(() => { window.__said = []; const was = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, x, y) { if (this.canvas.classList.contains('ask-picture')) window.__said.push([t, x, y, this.textAlign, this.measureText(t).width]); return was.apply(this, arguments); };
+        const C = CanvasRenderingContext2D.prototype, { arc, fillRect, clearRect } = C, mine = c => c.canvas.classList.contains('ask-picture'); window.__held = []; C.arc = function (x, y, r) { if (mine(this) && r === 7) window.__held.push([x - 7, y - 7, 14, 14]); return arc.apply(this, arguments); }; C.fillRect = function (x, y, w, h) { if (mine(this) && w === 12 && h > 20) window.__held.push([x, y, w, h]); return fillRect.apply(this, arguments); }; C.clearRect = function () { if (mine(this)) { window.__held = []; window.__now = window.__said.length; } return clearRect.apply(this, arguments); }; });
+      await page.goto(`${server.url.split('#')[0]}#ask-fluid-read`); const here = id => page.waitForFunction(q => window.__lab?.ready && window.__lab.question.now() === q && window.__lab.question.whole(), id, LONG); await here('fluid'); await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+      for (const visit of [1, 2, 3]) {
+        if (visit > 1) for (const q of ['physics', 'fluid']) { await page.evaluate(id => { window.__said = []; window.__lab.question.show(id); }, q); await here(q); }
+        await page.evaluate(() => { const P = document.querySelector('.ask-pane'), e = P.querySelector('section[data-scene=try]'); P.scrollTop += e.getBoundingClientRect().top - P.getBoundingClientRect().top - P.clientHeight * (innerWidth <= 900 ? 0.62 : 0.3); });
+        await page.waitForFunction(() => window.__lab.question.worlds.now().scene === 'try' && document.querySelector('.ask-reads b'), null, LONG); await page.waitForTimeout(900);
+        const first = await builds(), at = `visit ${visit}, ${width}`, { said, box, hint, rows, won } = await page.evaluate(() => { const r = document.querySelector('.ask-picture').getBoundingClientRect(), v = document.querySelector('.ask-verdict'), range = document.createRange(); range.selectNodeContents(v); return { said: window.__said, box: [r.x, r.y, r.width, r.height], hint: document.querySelector('.ask-drag').textContent, rows: range.getClientRects().length, won: v.classList.contains('won') }; });
+        assert.equal(first, visit === 2 ? 2 : 1, at); const of = k => said.findLast(([t]) => t === L(`labels.${k}`)); for (const k of ['fixed', 'fluid', 'again']) assert.ok(of(k), `${at}: ${L(`labels.${k}`)}`);
+        assert.ok(hint.includes(L('labels.fixed')) && L('labels.again').split(' ').every(w => w === 'it' || hint.includes(w)), at); assert.equal(rows, 1, `${at}: what is missing takes one row`); assert.ok(!won);
+        /* wherever it jumps, no name lies on a name or on what is held, and no handle on a handle */
+        if (visit === 2) for (const year of [0.3, 1.5, 3, 4.6, 6, 7.5, 9, 10.4, 11.7]) {
+          await page.evaluate(y => { const c = document.querySelector('.ask-picture'), g = window.__held.find(h => h[2] === 12), r = c.getBoundingClientRect(), side = 22, to = r.x + side + (r.width - 2 * side) * y / 12, at = { clientX: r.x + g[0] + 6, clientY: r.y + g[1] + g[3] / 2, pointerId: 1, pointerType: 'mouse', bubbles: true }; c.setPointerCapture = () => {}; for (const [k, x] of [['pointerdown', at.clientX], ['pointermove', to], ['pointerup', to]]) c.dispatchEvent(new PointerEvent(k, { ...at, clientX: x })); }, year);
+          await page.waitForTimeout(700); const { names, held } = await page.evaluate(() => { const r = document.querySelector('.ask-picture').getBoundingClientRect(); return { held: window.__held, names: [...window.__said.slice(window.__now).map(([t, x, y, a, w]) => [t, a === 'right' ? x - w : a === 'center' ? x - w / 2 : x, y, w, 13]), ...[...document.querySelectorAll('.ask-field a')].map(e => { const b = e.getBoundingClientRect(); return [e.textContent, b.x - r.x, b.y - r.y + 4, b.width, b.height - 8]; })] }; });
+          const on = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3], grip = held.find(b => b[2] === 12), X = 22 + (box[2] - 44) * year / 12; assert.ok(Math.abs(grip[0] + 6 - X) < 2, `${at}: it jumps in the year ${year}`); assert.ok(names.length > 6 && held.length > 4);
+          names.forEach(([t, ...a], i) => { assert.ok(a[0] >= 0 && a[0] + a[2] <= box[2], `${at}, ${year}: ${t} is whole`); names.slice(i + 1).forEach(([q, ...b]) => assert.ok(!on(a, b), `${at}, ${year}: ${t} on ${q}`)); held.forEach(b => assert.ok(!on(a, b), `${at}, ${year}: ${t} on a handle`)); }); held.filter(b => b !== grip).forEach(b => assert.ok(!on(grip, b), `${at}, ${year}: a handle on a handle`));
+        }
+        const [, x, y] = visit === 2 ? await page.evaluate(t => window.__said.findLast(s => s[0] === t), L('labels.again')) : of('again'), ring = [box[0] + x, box[1] + y - 20]; await page.mouse.move(...ring); await page.mouse.down();
+        if (width < 900) { await page.mouse.up(); await page.waitForTimeout(200); assert.equal(await builds(), first + 1, `${at}: a click on the ring builds it`); continue; }
+        await page.mouse.move(ring[0] + 40, ring[1], { steps: 4 }); const there = await reads(); assert.equal(await builds(), first + 1, `${at}: a pull on the ring builds it`);
+        await page.mouse.move(ring[0] + 60, ring[1], { steps: 4 }); assert.equal(await builds(), first + 1, 'once'); if (visit !== 2) assert.notEqual(await reads(), there, 'and it slides'); await page.mouse.up();
+        await page.evaluate(() => document.querySelector('.ask-picture').focus({ focusVisible: true })); await page.keyboard.press('ArrowRight'); assert.equal(await builds(), first + 2, `${at}: and by the keys`);
+        const then = await reads(); for (let k = 0; k < 3; k++) await page.keyboard.press('ArrowRight'); assert.equal(await builds(), first + 2, `${at}: the next press slides it`); if (visit !== 2) assert.notEqual(await reads(), then);
+      }
+      await page.close();
+    }
+  } finally { server.close(); }
 });
