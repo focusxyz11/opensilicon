@@ -70,13 +70,13 @@ export default {
   },
   /* what the pictures say just now, and what a hand can do */
   chain: {
-    on: 'this chip works: layer {at} of {groups}',
+    on: 'this chip works: the mind’s layer {at} of {groups}',
     waits: 'this chip waits for its turn',
     all: '{chipsWork} of {chips} at work',
     full: 'no room for more: {n} of {asked} answers are written',
     used: '{k} of {strips} strips have used them',
     let: 'let go: the next chip has them',
-    came: 'this chip has them: layer {at} of {groups}',
+    came: 'this chip has them: the mind’s layer {at} of {groups}',
     more: 'Take {k} chips'
   },
   field: {
