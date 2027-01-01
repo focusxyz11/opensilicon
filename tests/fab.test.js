@@ -18,9 +18,11 @@ import { WAY as adds, ALONE } from '../places/fab/adds.js';
 import made, { madeAs, START, MOST as WAYS_MOST, FEWEST } from '../engines/made.js';
 import { WAY as mind, readAt } from '../places/fab/mind.js';
 import { TEXT, WORDS, LAST, BEST, rightAt, saysFrom } from '../engines/learn.js';
-import lap, { lapOf, linksOf, fasterBy, holdsOf, layersOf, FILMS, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
+import lap, { lapOf, whereAt, sameIn, linksOf, fasterBy, holdsOf, layersOf, FILMS, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
 import { making } from '../engines/data/making.js';
 import * as printer from '../engines/tools/print.js';
+import * as carver from '../engines/tools/carve.js';
+import { TOOLS } from '../fab/tools.js';
 import * as drawn from '../places/fab/inside/print.js';
 import { waitAt } from '../lab/numbers.js';
 import { DIE } from '../places/chip/size.js';
@@ -103,7 +105,7 @@ test('every step, matter and floor has its words, no number is typed into them, 
   for (const s of STEPS) assert.ok((s.layer === undefined ? W.steps[s.id] : W.loops[s.kind])?.lead, s.id);
   for (const m of MATTER.filter(m => m !== 'light')) assert.ok(TOLD.spot[m]?.is, m);
   for (const k of KINDS) assert.ok(W.floors[k]?.tells, k);
-  const app = ['../fab/app.js', '../fab/line.js', '../fab/adds.js', '../lab/made.js'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
+  const app = ['../fab/app.js', '../fab/line.js', '../fab/tools.js', '../fab/adds.js', '../lab/made.js'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
   const walk = (o, at = '') => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'object') { walk(v, `${at}${k}.`); continue; } assert.doesNotMatch(v.replace('2 nm test chip', '').replace("Intel 4's", '').replace('2022', ''), /\d/, `${at}${k} types a number`); for (const [, b] of v.matchAll(/\{(\w+)\}/g)) assert.ok(known.has(b), `${at}${k}: {${b}}`); if (/\.lead$/.test(at + k)) assert.ok(plain(v).split(/\s+/).length <= 18, `${at}${k} is long`); } };
   walk(W); walk(TOLD); walk(PAGE);
   for (const f of MAKING) { assert.ok(W.sources[f.id], f.id); assert.match(f.url, /^https:/); assert.ok(f.source && f.verified && f.kind); }
@@ -164,6 +166,7 @@ test('the page tells of every step, in short paragraphs, and what it names is in
       for (const b of body) { assert.ok(plain(b).split(/\s+/).length <= 75, `${at}: a paragraph is long`); assert.doesNotMatch(b, /—|!/, at); for (const [, w, to] of b.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok(MADE[p.room ?? room[id]][(to ?? w).toLowerCase()], `${at} leads to ${to ?? w}`); }
       for (const c of p.cite) assert.ok(sourceOf(c), `${at}: ${c}`);
       if (p.thing) assert.ok(MADE.line[p.thing], at);
+      if (p.opens) assert.ok(TOOLS[p.opens] && p.thing === p.opens && TOLD.line[p.opens].is, `${at}: the sentence beside the machine opens it here too`);
       if (p.picks) {
         const told = said.parts[k].picks;
         assert.deepEqual(Object.keys(told), Object.keys(p.picks), at);
@@ -233,6 +236,37 @@ test('a lap of the factory: near what is published, one kind sets the pace, and 
   const says = more => { const s = { ...TODAY, ...more }; return runEngine(lap, { ...s, floor: floorCode(s.floor) }).why; };
   for (const o of [{}, { masks: 0, pack: 0 }, { together: 1 }, { together: 8 }, { start: 0.6 }, { floor: put([4, 'print']) }]) assert.notEqual(says(o), 'works', JSON.stringify(o));
   for (const o of [{ start: 0.7, masks: 0, pack: 0 }, { start: 0.55, together: 8, pack: 0 }, { start: 0.55, together: 8, masks: 0 }, { start: 0.8, together: 12, masks: 0, pack: 0, floor: put([4, 'print']) }]) assert.equal(says(o), 'works', JSON.stringify(o));
+});
+
+test('one wafer meets its lap in order: all of the days are in it, each wait as long as it is said to be, and it goes on without a gap', () => {
+  const rows = [...NAMES, ...NAMES, ...NAMES, ...NAMES];
+  for (const s of [TODAY, { ...TODAY, floor: rows, together: 4, masks: 0 }, { ...TODAY, together: 1, start: 1.2, pack: 0 }]) {
+    const l = lapOf(s), days = (does, kind) => l.course.filter(q => q.does === does && (!kind || q.kind === kind)).reduce((a, q) => a + q.days, 0);
+    for (const k of ['work', 'box', 'queue', 'road']) assert.ok(Math.abs(days(k) - l[k]) < 1e-6, k);
+    for (const k of NAMES) assert.ok(Math.abs(days('queue', k) - l.waits[k]) < 1e-9);
+    /* a hand that goes through time goes through all of it, once, and the next lap is as this one */
+    let was = -1; for (let d = 0; d < l.days; d += 0.05) { const q = whereAt(l, d); assert.ok(q.i === was || q.i === was + 1, `${d}: from ${was} to ${q.i}`); was = q.i; assert.ok(q.into >= 0 && q.into <= q.days); }
+    assert.equal(was, l.course.length - 1); assert.equal(whereAt(l, l.days * 2 + 20).i, whereAt(l, 20).i);
+  }
+  /* when the lap changes the wafer stays where it is, in the same lap, and as far through */
+  const was = lapOf(TODAY), now = lapOf({ ...TODAY, start: 0.6, masks: 0 });
+  for (const d of [30, 54, 75.2, 150, was.days * 2 + 60]) { const a = whereAt(was, d), b = whereAt(now, sameIn(was, now, d)); assert.deepEqual([a.at, a.kind, a.does], [b.at, b.kind, b.does]); assert.ok(Math.abs(a.into / a.days - b.into / b.days) < 1e-6); assert.equal(Math.floor(d / was.days), Math.floor(sameIn(was, now, d) / now.days)); }
+  /* each part of the way has its words */
+  for (const q of lapOf(TODAY).course) assert.ok(W.line.follow[q.at][q.does], `${q.at} ${q.does}`);
+});
+
+test('less light: a quicker printer, a shorter wait before it, rougher edges; and with too little no chip works', () => {
+  const at = (light, more = {}) => lapOf({ ...TODAY, ...more, light }), says = (light, more = {}) => runEngine(lap, { ...TODAY, ...more, light, floor: floorCode(TODAY.floor) }).why, { LIGHT, speedAt, straysAt, breaksAt } = printer;
+  assert.equal(TODAY.light, LIGHT.usual); assert.deepEqual(at(LIGHT.usual).waits, lapOf({ ...TODAY, light: undefined }).waits, 'today stays today');
+  for (let q = LIGHT.least + 1; q <= LIGHT.most; q++) assert.ok(at(q).waits.print > at(q - 1).waits.print - 1e-9 && at(q).wafers < at(q - 1).wafers + 1e-9, `${q}`);
+  /* the printers are as much less busy as they are quicker; nobody else notices */
+  assert.ok(Math.abs(at(20).busy.print / at(30).busy.print - speedAt(30).hour / speedAt(20).hour) < 1e-9);
+  for (const k of NAMES.filter(k => k !== 'print')) assert.ok(Math.abs(at(20).waits[k] - at(30).waits[k]) < 1e-9);
+  assert.ok(at(20).waits.print < at(30).waits.print / 3 && straysAt(20) > straysAt(30) && at(45).held, 'much is won at first, and with more light the line is stopped up');
+  assert.ok(at(30).days - at(20).days > 4 * (at(20).days - at(10).days), 'and after that almost nothing');
+  /* light alone is not enough, and too little is too little */
+  for (const q of [10, 20, 30]) { assert.equal(breaksAt(q), 0); assert.equal(says(q), 'slow'); }
+  assert.ok(breaksAt(LIGHT.least) > 0); assert.equal(says(LIGHT.least, { start: 0.7, masks: 0, pack: 0 }), 'ragged');
 });
 
 test('the same machines, standing another way, are another factory: joined ones need no box, and stop together', () => {
@@ -309,4 +343,26 @@ test('inside it: as many mirrors as the light is thrown by, every place on the w
     const [a, b, c] = [WAY[n], WAY[n + 1], WAY[m]], d = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((c[0] - a[0]) * d[0] + (c[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2))), far = Math.hypot(a[0] + d[0] * t - c[0], a[1] + d[1] * t - c[1]);
     assert.ok(far > 0.45, `the light from ${n} to ${n + 1} passes mirror ${m} at ${far.toFixed(2)}`);
   }
+});
+
+test('the machine that carves: more volts, straighter and quicker; too few, and the walls are hollowed out', () => {
+  const { leanAt, rateAt, digAt, filmLasts, VOLTS, CUT, startsAs, GLASSY, FILMED } = carver, near = (a, b, by) => assert.ok(Math.abs(a - b) < by, `${a} is not ${b}`);
+  near(leanAt(100), 4, 0.1); near(rateAt(making('glass-a-minute', 'volts')), making('glass-a-minute', 'rate'), 1e-6); near(filmLasts(making('glass-a-minute', 'volts')), making('film-lasts', 'times'), 1e-6);
+  const way = [VOLTS.least, 20, 50, 100, 250, VOLTS.usual, 1000, VOLTS.most].map(digAt);
+  way.slice(1).forEach((d, i) => { assert.ok(d.seconds < way[i].seconds, 'quicker with every volt more'); assert.ok(d.film <= way[i].film, 'and the film wears more'); });
+  assert.ok(way.every(d => d.done && d.shots.length === d.when.length && d.when.every((t, i) => !i || t >= d.when[i - 1]) && d.film > 0));
+  assert.ok(way[0].widest > 1.4 * CUT.open && Math.abs(way[5].widest - CUT.open) < 1, 'a weak pull hollows the walls, a usual one leaves them');
+  /* what is taken is gone for good; the wire below stays */
+  const d = way[0]; d.shots.slice(1).forEach((s, i) => assert.ok(s.every((v, k) => v <= d.shots[i][k])));
+  const kinds = new Set(), wire = CUT.sky + CUT.film + CUT.deep; for (let y = 0; y < CUT.high; y++) for (let x = 0; x < CUT.wide; x++) { kinds.add(startsAs(x, y)); if (y >= wire) assert.equal(d.shots.at(-1)[y * CUT.wide + x], 1); }
+  assert.ok(kinds.has(GLASSY) && kinds.has(FILMED)); assert.equal(CUT.pitch, printer.SPOT.pitch, 'the lines are those that Print has left');
+});
+
+test('whoever reads meets every machine that is cut open, by the sentence that stands beside it', () => {
+  assert.deepEqual(Object.values(CHAPTERS.at(-1).parts).map(p => p.opens).filter(Boolean), Object.keys(TOOLS));
+});
+
+test('every machine that is cut open has its hand, its numbers and its words', () => {
+  for (const [k, t] of Object.entries(TOOLS)) { assert.ok(t.on.includes(k)); for (const id of t.on) assert.ok(id === k || MADE.line[id].of === k, id); }
+  for (const [id, { of }] of Object.entries(MADE.line)) if (TOOLS[of]) assert.ok(TOLD.line[id].short, `${id} has a name on the picture`);
 });

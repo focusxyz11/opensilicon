@@ -196,6 +196,12 @@ export default {
         five: { name: 'Five kinds of machine', body: [
           '[[Cover]], [[print]], [[carve]], [[fill]] and [[polish]]. Each does one thing to a wafer and hands it on. A real factory has hundreds of machines, of many more kinds, but nearly all of them do one of these.'
         ] },
+        print: { name: 'Print, cut open', body: [
+          'How much light a place gets is for you to choose. With less of it the machine is quicker, and fewer wafers wait before it. But light comes in grains, and with few of them the [[lines|spot]] get ragged.'
+        ] },
+        carve: { name: 'Carve, cut open', body: [
+          'How hard the wafer pulls is for you to choose. A weak pull lets the atoms come askew, and they hollow out the walls. A hard one is quick and straight, and wears the film on top.'
+        ] },
         waiting: { name: 'Most of the time is waiting', body: [
           'From new drawings to a tried chip it takes {lapDays} days in this model, and only {lapWork} of them are work. The rest is waiting: in a box for the other wafers, and [[on a shelf|waits]] before a machine that is busy.',
           'There is a reason. A machine that costs so much should never stand still. But the nearer it comes to that, the longer the queue before it gets, and faster and faster. A line can be busy, or it can be quick.'

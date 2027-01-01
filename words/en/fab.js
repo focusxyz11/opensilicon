@@ -18,8 +18,20 @@ export default {
     lead: 'Only {work} are work. The longest wait is before {longest}: {wait} days.',
     missing: 'Without {missing} no wafer comes out.',
     light: { name: 'Light for each place', says: '{hour} wafers an hour. Edges stray by ≈ {strays} nm.', why: 'Less light is quicker. But light comes in grains: too few, and the [[lines|spot]] get ragged.' },
+    volts: { name: 'How hard the wafer pulls', says: '{volts} volts. Dug in {time}, {widest} nm wide where {open} were drawn.', why: 'A weak pull is slow, and the atoms come askew and hollow out the walls.' },
+    clockCarve: 'Atoms {slower} million times slower, digging {quicker} times quicker.', seconds: '{n} seconds', minutes: '{n} minutes',
     clockDrop: 'Shown {slower} times slower.', clock: 'Shown {slower} times slower. Place {place} of {places}.',
     kind: 'Each of the {many} is busy {busy}% of the time. In one lap a wafer waits {here} days before them.',
+    mine: 'Your wafer is in it, and the other {others} wait in their box. In one lap it waits {here} days before this kind, and is worked on for {work}.', mineAlone: 'Your wafer is in it. In one lap it waits {here} days before this kind, and is worked on for {work}.',
+    /* one wafer is followed through the floor, by a hand on the two years */
+    follow: {
+      hand: 'Move time, and follow one wafer', days: 'day {into} of {long}', into: 'Look into {kind}',
+      masks: { mine: 'Your masks', road: 'On the road', queue: 'They wait to be drawn', work: 'They are drawn' },
+      line: { mine: 'Your wafer', road: 'On its way to {kind}', queue: 'It waits before {kind}', box: 'In {kind}, it waits for the other {others}', work: '{kind} works on it' },
+      pack: { mine: 'Your chip', road: 'On the road', queue: 'It waits to be packed', work: 'It is packed and tried' },
+      one: 'One day', many: '{n} days',
+      lead: '{long}, of {days} in a lap. Its {layers} rounds are drawn as one.', leadHouse: '{long}, of {days} in a lap.'
+    },
     beside: 'Beside {next}, a wafer goes straight on, without its box.', joined: 'Joined. The wafer goes straight on, without its box. When one stops, both stop.',
     longest: '{wait} days of waiting', machine: 'Busy {busy}% of the time. {here} days of waiting before them. After it comes {next}: drag it beside one.', held: '{kind} can take no more. Whatever you add only waits.',
     exchange: 'Make it', back: 'The machine that does it',
@@ -33,6 +45,9 @@ export default {
     slow: 'After two years {good} in a hundred are good. Good enough takes {years} years.',
     few: 'After two years {good} in a hundred are good, but with only {share}% of the wafers.',
     works: 'After two years {good} in a hundred are good, with {share}% of the wafers.',
+    lit: 'With less light Print takes {hour} wafers an hour, not {usual}, and the wait before it falls from {before} days to {here}. What its rougher edges spoil is not counted.',
+    litMore: 'With more light Print takes {hour} wafers an hour, not {usual}, and the wait before it grows from {before} days to {here}.',
+    ragged: 'With so little light some lines break, and no chip works.',
     leadOn: 'A chip now takes {layers} layers, not {drawings}, and one fault in any of them spoils it.',
     slowOn: 'A word comes {faster} times as fast. But after two years only {good} in a hundred are good.',
     fewOn: 'A word comes {faster} times as fast, and {good} in a hundred are good after two years. But there are too few wafers.',
@@ -48,7 +63,7 @@ export default {
     takes: '{days} days', far: '{days} days. Drag it closer',
     reset: 'The factory of today',
     keeps: 'The law of queues, and how much is learned in each lap. The strip shows two years, every lap as long as it takes.',
-    guess: 'How long masks, packages and roads take, how uneven a line runs, what handling a box costs, how often a machine stops, how many layers a film of memory takes, that it could be read as fast as other memory on top, and how busy each kind is today. A real floor has hundreds of machines of many more kinds. One box stands for many, and two rounds for a hundred.'
+    guess: 'How long masks, packages and roads take, how uneven a line runs, what handling a box costs, how often a machine stops, how many layers a film of memory takes, that it could be read as fast as other memory on top, and how busy each kind is today. A real floor has hundreds of machines of many more kinds. One box stands for many, and one round for a hundred.'
   },
   /* each layer as it is made: how much, and of what, in the column; and the same told in the caption */
   layers: {
@@ -289,6 +304,10 @@ export default {
     pile: 'What a floor looks like, and what heat does to it. The floors are not to scale, and joining a new crystal on top is left out. Memory in pits really lies in the same crystal as the switches.'
   },
   sources: {
+    'straighter-with-volts': 'How straight charged atoms fall: McVittie, Stanford.',
+    'glass-by-volts': 'How much glass each takes away: TU Wien.',
+    'glass-a-minute': 'How quickly glass goes: Materials, 2022.',
+    'film-lasts': 'How long the film lasts: Journal of Vacuum Science and Technology.',
     'print-speed': 'How fast one machine prints at two amounts of light: ASML.',
     'places-tried': 'How many places a wafer has: ASML.',
     'eleven-mirrors': 'How often the light is thrown: a book of the Institute of Physics.',
