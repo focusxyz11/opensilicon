@@ -40,11 +40,11 @@ test('every layer has its page: the same parts in the same order, all of them to
     /* the other machines are one line each until somebody wants one: then its picture comes, and it is open at the next layer too */
     const words_ = () => page.evaluate(() => document.querySelector('.page').innerText.split(/\s+/).length), wide = () => page.evaluate(() => [...document.querySelectorAll('.unfold')].map(b => b.getAttribute('aria-expanded')));
     await page.evaluate(() => { location.hash = '#read-blocks-else'; }); await until(() => window.__lab.words.reads().leaf === 'blocks' && window.__lab.words.reads().part === 'else');
-    const few = await words_(); assert.ok(few < 3200, `the longest page has ${few} words`); assert.deepEqual(await wide(), ['false', 'false', 'false', 'false', 'false']); assert.equal(await page.evaluate(() => window.__lab.words.place().made), 0, 'the picture stays with today’s');
+    const few = await words_(); assert.ok(few < 3200, `the longest page has ${few} words`); assert.deepEqual(await wide(), ['false', 'false', 'false', 'false', 'false', 'false']); assert.equal(await page.evaluate(() => window.__lab.words.place().made), 0, 'the picture stays with today’s');
     await page.click('.unfold >> nth=2'); await until(() => window.__lab.words.place().made === 3); assert.ok(await words_() > few + 300);
-    await page.evaluate(() => window.__lab.words.turnTo('gate/stack')); assert.deepEqual(await wide(), ['false', 'false', 'true', 'false', 'false']);
-    await press('.unfold[aria-expanded=true]'); assert.deepEqual(await wide(), ['false', 'false', 'false', 'false', 'false']);
-    await page.evaluate(() => window.__lab.go('chip/stack~beneath')); await until(() => window.__lab.words.place().made === 2); assert.deepEqual(await wide(), ['false', 'true', 'false', 'false', 'false'], 'whoever is led to a machine finds it open');
+    await page.evaluate(() => window.__lab.words.turnTo('gate/stack')); assert.deepEqual(await wide(), ['false', 'false', 'true', 'false', 'false', 'false']);
+    await press('.unfold[aria-expanded=true]'); assert.deepEqual(await wide(), ['false', 'false', 'false', 'false', 'false', 'false']);
+    await page.evaluate(() => window.__lab.go('chip/stack~beneath')); await until(() => window.__lab.words.place().made === 2); assert.deepEqual(await wide(), ['false', 'true', 'false', 'false', 'false', 'false'], 'whoever is led to a machine finds it open');
     /* the bar's three ways are the parts of the page, and Back goes through them */
     await page.evaluate(() => window.__lab.go('gate/stack')); await until(() => location.hash === '#read-gate');
     for (const [way, part] of [['made', 'made'], ['asks', 'open']]) { await until(w => !document.querySelector(`.ways [data-way=${w}]`).hasAttribute('aria-current') && /#read-gate/.test(document.querySelector(`.ways [data-way=${w}]`).href), way); await press(`.ways [data-way=${way}]`); await until(([w, p]) => location.hash === `#read-gate-${p}` && document.querySelector(`.ways [data-way=${w}]`).hasAttribute('aria-current'), [way, part]); }

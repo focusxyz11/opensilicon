@@ -7,7 +7,7 @@
    place; let go there, it settles onto the value that is set, and only then does it move without a hand.
 
    A plate says what of it can be held (places/plates/): grip = { k: the slider; at(): where the knob is; on(v): where it is with the slider at v, also between
-   two of its few values; hold(v): the hand has it there, null: it has let go } */
+   two of its few values; hold(v): the hand has it there, null: it has let go }. One whose slider `springs` goes back by itself. */
 
 import { PULL, between, placeOf, valueAt } from '../lab/sliders.js';
 
@@ -41,7 +41,7 @@ export function createGrip(host, { project, onPull }) {
     el.classList.add('held'); document.body.classList.add('holding'); says.textContent = PULL[held.g.k].show(now.v);
   });
   el.addEventListener('pointermove', e => { if (held) go(e); });
-  const drop = () => { if (!held) return; if (PULL[held.g.k].among && !matchMedia('(prefers-reduced-motion: reduce)').matches) free = { g: held.g, u: held.u, s: 0 }; else held.g.hold(null); held = null; el.classList.remove('held'); document.body.classList.remove('holding'); };
+  const drop = () => { if (!held) return; if (PULL[held.g.k].springs) { held.g.hold(null); onPull(held.g.k, PULL[held.g.k].start); } else if (PULL[held.g.k].among && !matchMedia('(prefers-reduced-motion: reduce)').matches) free = { g: held.g, u: held.u, s: 0 }; else held.g.hold(null); held = null; el.classList.remove('held'); document.body.classList.remove('holding'); };
   for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(e, drop);
   return {
     held: () => !!held,

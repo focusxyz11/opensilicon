@@ -4,7 +4,7 @@ export default {
   rail: 'Mind in metal',
   line: 'what a mind has learned, laid as wire in a chip',
   whatIf: 'And if the mind were the chip?',
-  old: 'It gets old: nothing it knows can change.',
+  old: 'It gets old, for nothing can change.',
   full: 'No room for the others: what they said has to lie on the chips.',
   sums: 'Even with everything in place, going through takes longest.',
   talk: 'Going from chip to chip takes longest.',
@@ -55,7 +55,7 @@ export default {
         'Is an old mind a bad one? For some work it does not matter: a word it could spell, it can still spell. But it will not hear of anything that happened since, and it will make the same mistakes on its last day as on its first.'
       ],
       turn: 'Move the frame until you would no longer want to ask this mind. How many months is that, and what does a word cost there?',
-      asks: ['What does it lie in?', 'How is a number made of wire?', 'How does the same mind look from inside?'],
+      asks: ['What does it lie in?', 'How is a number made of wire?', 'And a mind that never stops learning?'],
       keeps: 'On which day each of the first {castKnown} came, and that each did better than all before it.',
       guess: 'Those in grey. And how high they stand: better means more points in a row of tests, and how much that is worth, no test says. The green is drawn: it is not the metal that gets old.'
     },

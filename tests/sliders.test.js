@@ -41,7 +41,7 @@ test('a slider that changes a machine: one for a layer, judged by the race, and 
       if (!m) { assert.ok(word(`lab.sliders.${k}.with`)); assert.ok(takesOf(layer, 'today', {}, 'changed').of, `${layer} says what one word takes once it is changed`); }
       /* it moves something, on the way at least: what does nothing has no slider */
       const all = [0, 0.25, 0.5, 0.75, 1].map(t => valueAt(k, t)).map(v => waitAt(8, m, { [k]: v }));
-      assert.ok(MEASURES.some(of => new Set(all.map(w => judged(of, w).said)).size > 1), `${k} changes nothing that is judged`);
+      assert.ok(MEASURES.some(of => new Set(all.map(w => judged(of, w).said)).size > 1) || (x.job && new Set(all.map(w => w.limit)).size > 1), `${k} changes nothing that is judged`);
       const set = { ...asItIs(), [k]: ends.find(v => v !== s.start) };
       assert.deepEqual(changedIn(x.id, set), [k]); assert.deepEqual(Object.keys(changeOf(x.id, set)), [k]);
     }

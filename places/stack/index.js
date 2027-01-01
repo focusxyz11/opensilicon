@@ -1,12 +1,8 @@
-/* The stack: a computer pulled apart, eight plates. Every plate is what one
-   small piece of the plate above looks like when it is opened, and the pile shows it: a frame round that piece, its door,
-   grows until it is the edge of the plate below (links). Go to a plate and the others make room; go on down, and the
-   door opens. Each has a scale of its own.
+/* The stack: a computer pulled apart, eight plates. Every plate is what a small piece of the plate above looks like opened, and the pile shows it: a frame round
+   that piece, its door, grows until it is the edge of the plate below (links). Go to a plate and the others make room; go on down, and the door opens.
 
-   Another machine is the same pile with some of its plates exchanged, layer by layer (which).
-
-   Every layer has a clock of its own, so that one can move while the others wait (tick).
-   The plates: upper.js, lower.js, a file for each other machine; of parts.js. */
+   Another machine is the same pile with some of its plates exchanged (which). Every layer has a clock of its own, so that one can move while the others wait.
+   Plates: upper.js, lower.js, a file for each other machine. */
 
 import { WIDE, DEEP, X, Z, createBuilder, mix, smooth } from './parts.js';
 import { mind, machine, pack, chip } from './upper.js';
@@ -16,25 +12,26 @@ import beneath from './beneath.js';
 import flows from './flows.js';
 import cast from './cast.js';
 import analog from './analog.js';
+import taught from './taught.js';
 import { LAYERS, MACHINES } from '../../lab/atlas.js';
 import { INK, HEATS } from '../../kit/styles.js';
 import { first, meets, near, topsOf } from '../../kit/touch.js';
 
-const OTHER = { adds, beneath, flows, cast, analog };
+const OTHER = { adds, beneath, flows, cast, analog, taught };
 export const TODAY = [mind, machine, pack, chip, block, gate, switch_, atom];
 export const COUNT = TODAY.length, PITCH = 18.5, THICK = 2;
 export const heightOf = i => (COUNT - 1 - i) * PITCH;
-/* how the pile is looked at, and each plate when it stands alone: tilt, turn, and the middle of it. wide, high: how much room it takes (kit/app.js) */
+/* how the pile is looked at, and each plate alone: tilt, turn, its middle; wide, high: the room it takes (kit/app.js) */
 export const PILE = { tilt: 0.36, turn: 0.4, wide: 118, high: 172, center: [0, (heightOf(0) + 5) / 2, 0] };
 const VIEWS = [[0.42, 0.3, 5.5, 53], [0.62, 0.42, 1.5, 60], [0.6, 0.4, 1.5, 58], [0.86, 0.36, -0.5, 70], [0.66, 0.38, 0.5, 59], [0.7, 0.4, 1, 66], [0.42, 0.42, 6.2, 58], [0.42, 0.32, 5, 50]].map(([tilt, turn, y, high]) => ({ tilt, turn, wide: 118, high, center: [0, y, 0] }));
 export const viewOf = i => VIEWS[i];
-/* the layers where two machines have other plates, from the top */
+/* the layers where two machines differ, from the top */
 export const between = (a, b) => LAYERS.map((p, i) => i).filter(i => { const [x, y] = [a, b].map(m => MACHINES[m].changes.includes(LAYERS[i].id)); return x !== y || (a !== b && a && b && x); });
 
 export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brain/app.js
   const { THREE, scene } = stage, group = new THREE.Group();
   scene.add(group);
-  /* the plates themselves: a sheet, and under its front edge a line where the problem is */
+  /* the plates: a sheet, and under its front edge a line where the problem is */
   const shape = new THREE.Shape(), rx = X + 3.4, rz = Z + 3.4, r = 3, to = (x, z, cx, cz) => { shape.lineTo(x, z); shape.quadraticCurveTo(cx, cz, cx - Math.sign(cx) * (x === cx ? r : 0), cz - Math.sign(cz) * (z === cz ? r : 0)); };
   shape.moveTo(-rx + r, -rz); to(rx - r, -rz, rx, -rz); to(rx, rz - r, rx, rz); to(-rx + r, rz, -rx, rz); to(-rx, -rz + r, -rx, -rz);
   const slab = (thick, bevel) => { const g = new THREE.ExtrudeGeometry(shape, { depth: thick - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 3, curveSegments: 8 }); g.rotateX(-Math.PI / 2); g.translate(0, bevel, 0); return g; };
@@ -127,6 +124,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
       });
     },
     grip: i => plate(i).grip,
+    also: i => plate(i).also,   // a second thing to hold
     timeOf: i => layers[i].t,
     /* what lies under the pointer: a plate of the pile, or a part of the open one: { t, plate } or { t, spot } */
     pick(o, d, open, at) {

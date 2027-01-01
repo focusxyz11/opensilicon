@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 35 addresses built**, 6 machines, about 62,000 words, one language, 204 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 35 addresses built**, 7 machines, about 65,000 words, one language, 204 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -31,8 +31,9 @@ Heat can be followed through every place marked in the last column: 13 findings 
 | Memory that adds | Package: Its big chip's other work takes longest.<br>Switch: Every adder is busy, and its switches are slow.<br>Switch: It forgets so fast that it does little but write back.<br>Switch: The skin under its gates gives way. | built | built | **new**, worked out | **new**, built | **new**, built | built | **new**, built | built |
 | Adders beneath | Package: Its big chip's other work takes longest.<br>Package: The memory is full.<br>Package: It is too warm to go any faster.<br>Block: Reading takes longest.<br>Block: There is too little room for adders. | built | built | **new**, worked out | **new**, built | **new**, worked out | built | built | built |
 | Numbers that flow | Machine: Most chips wait: a word is in one place.<br>Machine: No room for the others: each chip holds so little.<br>Chip: Too much other work. | built | **new**, worked out | **new**, built | **new**, built | **new**, built | built | built | built |
-| Mind in metal | Mind: It gets old: nothing it knows can change.<br>Machine: No room for the others: what they said has to lie on the chips. | **new**, built | **new**, worked out | **new**, built | **new**, built | **new**, ours | built | built | built |
+| Mind in metal | Mind: It gets old, for nothing can change.<br>Machine: No room for the others: what they said has to lie on the chips. | **new**, built | **new**, worked out | **new**, built | **new**, built | **new**, ours | built | built | built |
 | Physics that adds | Mind: It is quietly wrong, and sounds sure.<br>Machine: Its big chip’s other work takes longest.<br>Machine: What the answers have said arrives too slowly.<br>Block: Making every sum again and again takes longest. | **new**, worked out | **new**, worked out | **new**, built | **new**, built | **new**, built | gone, into the Switch | **new**, built | **new**, built |
+| A net that teaches itself | Mind: It knows one thing only: which lamp is brighter.<br>Block: It cannot stop learning, so it forgets. | **new**, built | gone, into the Block | gone, into the Block | gone, into the Block | **new**, built | gone, into the Switch | **new**, built | built |
 
 A layer in bold is another than today's. *Built*: somebody made it and measured. *Worked out*: only calculated, by those who study it. *Ours*: a guess.
 
@@ -43,7 +44,7 @@ What each layer promises the one above it, where a file says so (`machines/`); t
 - Adders beneath, Chip: 820 GB a second, 57,000,000,000,000 sums a second, 0.007 J for a GB
 - Adders beneath, Block: 51 GB a second, 3,600,000,000,000 sums a second
 
-Each goes through every layer: 52 findings more, at `place/stack~machine`.
+Each goes through every layer: 61 findings more, at `place/stack~machine`.
 
 ## Beside a brain
 
@@ -164,6 +165,15 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 24 sour
 | `gate/stack~analog` | That an empty place is the best picture for that. |
 | `switch/stack~analog` | How many electrons there are: a few dozen stand for them. And the shape: a real one goes all round a thin tube. |
 | `atom/stack~analog` | How many come, and that about half of them turn round: it is drawn far more uneven than it is, so that you see it. That this shaking is what counts most. In a real wire there are more things that tremble, and some of them fade. |
+| `whole/stack~taught` | Where the lamps are joined to the net, and how unfair each of the 32 pieces is. We chose both so that it does what was measured. |
+| `mind/stack~taught` | That the readings are lamps. In the laboratory they were two voltages. |
+| `machine/stack~taught` | How large it is. The one that was built fills a board, for it was made by hand from parts that can be bought. We draw it as small as its switches could be. |
+| `package/stack~taught` | How large it would be here. |
+| `chip/stack~taught` | How large it would be here. |
+| `blocks/stack~taught` | At which crossings the lamps are joined, and how unfair each piece is. That a hand pulls at it: in the laboratory another circuit did. |
+| `gate/stack~taught` | What we left out: around the net there are gates that say when to learn and what to show. |
+| `switch/stack~taught` | How the parts lie, how much charge is drawn, and which of the 32 pieces it is. |
+| `atom/stack~taught` | That such matter will ever learn as well as the net. |
 
 ## Where each big question waits
 

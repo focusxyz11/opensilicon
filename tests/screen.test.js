@@ -179,7 +179,7 @@ test('the picture on the page is the picture itself: its knob is pulled beside t
       /* the contents are the pile in words: a row for every chapter, and it leads there */
       await page.click('.to-contents');
       await until(() => window.__lab.words.page.scrollTop < 40 && window.__lab.dials.value('open') === 0);
-      assert.equal(await page.locator('.row-to').count(), 17, 'twelve places and five more machines');
+      assert.equal(await page.locator('.row-to').count(), 18, 'twelve places and six more machines');
       await page.click('.row-to b:text-is("Switch")');
       await until(() => location.hash === '#read-switch' && window.__lab.dials.value('open') === 1);
       await page.goBack();

@@ -6,7 +6,7 @@ export default {
   id: 'cast', answers: 'idle', asks: 'time', first: 'all',
   whole: { from: ['metal', 'later'], leads: ['mind/stack~cast', 'chip/stack~cast', 'machine/stack~flows'] },
   layers: {
-    mind: { is: 'new', known: 'built', stops: ['old'], from: ['later', 'metal'], leads: ['machine/stack~cast', 'blocks/stack~cast', 'mind/stack'] },
+    mind: { is: 'new', known: 'built', stops: ['old'], from: ['later', 'metal'], leads: ['machine/stack~cast', 'blocks/stack~cast', 'mind/stack~taught'] },
     machine: { is: 'new', known: 'worked out', stops: ['full'], from: ['metal', 'largeMetal'], leads: ['package/stack~cast', 'mind/stack~cast', 'machine/stack~flows'] },
     package: { is: 'new', known: 'built', from: ['metal'], leads: ['chip/stack~cast', 'package/stack~flows', 'package/stack'] },
     chip: { is: 'new', known: 'built', from: ['metal'], leads: ['blocks/stack~cast', 'mind/stack~cast', 'chip/stack'] },
