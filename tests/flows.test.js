@@ -95,14 +95,14 @@ test('what a chip keeps: the mind first, then what the answers have said, and ne
 
 test('one word lights one group; the hand pulls it over the edge into the next, and nothing moves under the hand by itself', () => {
   const a = chipOf(); a.to(7, 0); a.update(SEEN_AT); assert.deepEqual([a.now().here, a.now().lit, a.now().on], [7, 1, true]);
-  const box = a.spots().find(s => s.id === 'row').boxes[0], ray = mm => ({ o: [mm * 1e6, box[2] + 9e7, (box[4] + box[5]) / 2], d: [0, -1, 0] }), pull = a.grab(ray(0));
-  pull(ray(10)); a.update(SEEN_AT); assert.equal(a.now().here, 7); assert.ok(Math.abs(a.now().gone - 7 - 10 / 31.6) < 1e-6);
-  for (let i = 0; i < 20; i++) a.update(SEEN_AT); assert.ok(Math.abs(a.now().gone - 7 - 10 / 31.6) < 1e-6, 'it waits for the hand');
-  pull(ray(19)); a.update(SEEN_AT); assert.equal(a.now().here, 7, 'not under the hand'); for (let i = 0; i < 12; i++) a.update(SEEN_AT); assert.equal(a.now().here, 8, 'over the edge');
+  const box = a.spots().find(s => s.id === 'row').boxes[0], ray = mm => ({ o: [mm * 1e6, box[2] + 9e7, (box[4] + box[5]) / 2], d: [0, -1, 0] }), pull = a.grab(ray(0)), goes = (e, n) => { for (let i = 0; i < n; i++) e.update(SEEN_AT); };
+  pull(ray(10)); a.update(SEEN_AT); assert.equal(a.now().here, 7); pull(ray(10)); goes(a, 8); pull(ray(10)); goes(a, 8); pull(ray(10)); goes(a, 8); assert.ok(Math.abs(a.now().gone - 7 - 10 / 31.6) < 1e-6);
+  goes(a, 20); assert.ok(Math.abs(a.now().gone - 7 - 10 / 31.6) < 1e-6, 'it waits for the hand'); assert.match(a.telling().text, /^20 of 21 strips have used them$/);
+  pull(ray(16)); a.update(SEEN_AT); pull(ray(16)); goes(a, 8); assert.equal(a.now().here, 7, 'not under the hand'); pull(ray(16)); goes(a, 8); assert.match(a.telling().text, /let go, and group 9/); goes(a, 12); assert.equal(a.now().here, 8, 'over the edge'); goes(a, 20); assert.ok(a.now().on && a.now().gone < 8 && a.now().gone > 7.53, 'and on that chip, not between the two'); assert.match(a.telling().text, /group 9 of 60 has them now/);
   /* before the first group and behind the last there is no chip to go to */
-  for (const [at, by] of [[0, -31], [59, 31]]) { const e = chipOf(); e.to(at, 0); e.update(SEEN_AT); e.grab(ray(0))(ray(by)); for (let i = 0; i < 20; i++) e.update(SEEN_AT); assert.equal(e.now().here, at); }
-  /* wherever the chip is taken hold of, also between two strips, the numbers come with the hand, and the picture does not turn */
-  for (let x = -20; x <= 20; x += 0.1) for (const z of [-12.5, -4.3, 4]) { const e = chipOf(); e.to(7, 0); e.update(SEEN_AT); const at = d => ({ o: [(x + d) * 1e6, box[2] + 9e7, z * 1e6], d: [0, -1, 0] }), hold = e.grab(at(0)); assert.ok(hold, `at ${x.toFixed(1)}`); hold(at(1)); assert.ok(Math.abs(e.now().gone - 7) > 0.01); }
+  for (const [at, by] of [[0, -31], [59, 31]]) { const e = chipOf(); e.to(at, 0); e.update(SEEN_AT); e.grab(ray(0))(ray(by)); goes(e, 20); assert.equal(e.now().here, at); }
+  /* wherever the chip is taken hold of, also between two strips, the numbers come to the hand and go with it, and the picture does not turn; a click alone moves nothing */
+  for (let x = -20; x <= 20; x += 0.1) for (const z of [-12.5, -4.3, 4]) { const e = chipOf(); e.to(7, 0); e.update(SEEN_AT); const at = d => ({ o: [(x + d) * 1e6, box[2] + 9e7, z * 1e6], d: [0, -1, 0] }), hold = e.grab(at(0)); assert.ok(hold, `at ${x.toFixed(1)}`); hold(at(0.1)); e.update(SEEN_AT); assert.equal(e.now().gone, 7); hold(at(1)); goes(e, 9); const to = Math.max(-19.5, Math.min(19.5, x + 1)) / 31.6, lies = e.now().gone - 7; assert.ok(Math.abs(lies - to) < 0.02, `at ${x.toFixed(1)}: ${lies} and not ${to}`); }
   /* a group is gone to by a click, and by itself the one that is seen is passed again */
   const tile = a.spots().find(s => s.id === 'chain').boxes[0], hit = a.pick([tile[0] + 2e6, tile[3] + 9e7, tile[4] + 4e5], [0, -1, 0], V); assert.equal(hit.key, 'chain'); hit.act.do(); assert.equal(a.now().here, 0);
   a.after(1); a.update(SEEN_AT); assert.ok(a.now().on); a.after(8); a.update(SEEN_AT); assert.equal(a.now().on, false); assert.match(a.telling().text, /waits/);
@@ -113,7 +113,7 @@ test('one word lights one group; the hand pulls it over the edge into the next, 
 test('where answers find no room it says so, and offers more chips; and it is there in its own machine only', () => {
   const a = chipOf(), told = [], full = { ...SEEN_AT, set: { answers: 30, chips: 300 }, pull: (...x) => told.push(x) };
   a.update(full); assert.match(a.telling().text, /no room for more: 5 of 30/); a.labels().find(l => l.is === 'does').do(); assert.deepEqual(told, [['chips', CHIPS[1]]]);
-  a.update({ ...full, set: { answers: 30, chips: 360 } }); told.length = 0; a.labels().find(l => l.is === 'does').do(); assert.deepEqual(told, [['answers', 31]], 'and with room one more can be asked for'); assert.doesNotMatch(a.telling().text, /no room/);
+  a.update({ ...full, set: { answers: 30, chips: 360 } }); assert.equal(a.labels().some(l => l.is === 'does'), false, 'with room the slider alone asks for more'); assert.doesNotMatch(a.telling().text, /no room/);
   a.update({ ...full, set: { answers: 95, chips: 960 } }); assert.equal(a.labels().some(l => l.is === 'does'), false);
   const said = new Set(); for (let z = -14; z < 12; z += 0.3) for (let x = -20; x < 20; x += 0.35) { const hit = a.pick([x * 1e6, 9e7, z * 1e6], [0, -1, 0], V); if (hit) { said.add(hit.key); assert.doesNotMatch(hit.name + hit.line, /[{}]/); } }
   assert.deepEqual([...said].sort(), ['chain', 'field', 'memory', 'middle', 'next', 'row', 'said']);
