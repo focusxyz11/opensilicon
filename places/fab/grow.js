@@ -70,19 +70,21 @@ const at = Object.fromEntries(STEPS.filter(x => x.layer === undefined).map(x => 
 const FIRST = STEPS.findIndex(x => x.layer === 0);
 
 export function build(i, p) {
-  const out = Object.fromEntries(MATTER.map(m => [m, []]));
+  const out = Object.fromEntries([...MATTER, 'bright'].map(m => [m, []]));
   const put = (m, r, y0, y1) => { const c = clip(r); if (real(c) && y1 - y0 > 0.02) out[m].push([c[0], c[1], y0, y1, c[2], c[3]]); };
   const done = id => (i > at[id] ? 1 : i === at[id] ? p : 0), D = id => ease(done(id)), past = id => i > at[id];
-  /* light through a mask: the film goes on, the mask comes, light falls through its openings, and there the film goes */
+  /* light from a mask: the film goes on, the mask comes, and where its drawing is bright it throws light down. There the film stays, and the rest of it is
+     washed off: as in the machine beside it (inside/print.js). open: where nothing shall stay. bright: what the mask is where it throws light */
   const print = (top, open, q) => {
     const film = span(q, 0, 0.18) * RESIST, gone = span(q, 0.78, 0.98), shine = span(q, 0.4, 0.5) * (1 - span(q, 0.7, 0.78)), hang = span(q, 0.16, 0.38) * (1 - span(q, 0.78, 1));
-    less(AREA, open).forEach(r => put('resist', r, top, top + film));
-    open.forEach(r => put(q > 0.44 ? 'lit' : 'resist', r, top, top + film * (1 - gone)));
-    if (hang > 0.01) less([-HALF - 14, HALF + 14, BACK - 14, 14], open).forEach(r => out.mask.push([r[0], r[1], top + MASK_UP, top + MASK_UP + 3, r[2], r[3]]));
-    if (shine > 0.01) open.forEach(r => { const c = clip(r); if (real(c)) out.light.push([c[0], c[1], top + film, top + MASK_UP + 60, c[2], c[3]]); });
-    return { hang, shine };
+    const drawn = less(AREA, open);
+    drawn.forEach(r => put(q > 0.44 ? 'lit' : 'resist', r, top, top + film));
+    open.forEach(r => put('resist', r, top, top + film * (1 - gone)));
+    if (hang > 0.01) { less([-HALF - 14, HALF + 14, BACK - 14, 14], drawn).forEach(r => out.mask.push([r[0], r[1], top + MASK_UP, top + MASK_UP + 7, r[2], r[3]])); drawn.forEach(r => out.bright.push([r[0], r[1], top + MASK_UP, top + MASK_UP + 6.4, r[2], r[3]])); }
+    if (shine > 0.01) drawn.forEach(r => out.light.push([r[0], r[1], top + film, top + MASK_UP, r[2], r[3]]));
+    return { hang, shine, from: top + MASK_UP };
   };
-  const keep = (top, open, q) => { const h = RESIST * (1 - span(q, 0.8, 0.95)); less(AREA, open).forEach(r => put('resist', r, top, top + h)); };
+  const keep = (top, open, q) => { const h = RESIST * (1 - span(q, 0.8, 0.95)); less(AREA, open).forEach(r => put('lit', r, top, top + h)); };
   let show = { hang: 0, shine: 0 }, top = 0;
 
   put('silicon', AREA, UNDER, 0);
@@ -168,7 +170,7 @@ export function build(i, p) {
     const q = done('holes'), h = TOP * 1, cover = span(q, 0, 0.16), y1 = s.gateTop + (h - s.gateTop) * cover, deep = span(q, 0.84, 1);
     const cut = y1 - (y1 - s.rise) * deep;
     if (deep > 0) { less(AREA, plugs).forEach(r => put('glass', r, Math.max(s.gateTop, cut), y1)); if (cut > s.gateTop) put('glass', AREA, s.gateTop, cut); } else put('glass', AREA, s.gateTop, y1);
-    if (!past('holes')) { const l = (q - 0.16) / 0.66; if (l > 0 && l < 1) show = print(y1, plugs, l); if (l >= 1) less(AREA, plugs).forEach(r => put('resist', r, y1, y1 + RESIST * (1 - deep))); }
+    if (!past('holes')) { const l = (q - 0.16) / 0.66; if (l > 0 && l < 1) show = print(y1, plugs, l); if (l >= 1) less(AREA, plugs).forEach(r => put('lit', r, y1, y1 + RESIST * (1 - deep))); }
     top = Math.max(top, y1);
   }
   if (i >= at.plugs) {
@@ -210,6 +212,6 @@ export function build(i, p) {
 }
 
 /* the most boxes each material ever needs, so that each can be one mesh */
-export const COUNT = (() => { const n = Object.fromEntries(MATTER.map(m => [m, 1])); STEPS.forEach((_, i) => { for (const p of [0, 0.3, 0.45, 0.6, 0.9, 0.95, 1]) { const { boxes } = build(i, p); for (const m of MATTER) n[m] = Math.max(n[m], boxes[m].length); } }); return n; })();
+export const COUNT = (() => { const n = Object.fromEntries([...MATTER, 'bright'].map(m => [m, 1])); STEPS.forEach((_, i) => { for (const p of [0, 0.3, 0.45, 0.6, 0.9, 0.95, 1]) { const { boxes } = build(i, p); for (const m in n) n[m] = Math.max(n[m], boxes[m].length); } }); return n; })();
 export const START = at;
 export const HEIGHT = SIZE.rise;

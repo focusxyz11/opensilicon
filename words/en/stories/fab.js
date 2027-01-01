@@ -48,8 +48,8 @@ export default {
   wafer: {
     chip: { name: 'One chip of many', is: 'It gets the same layers at the same time as all the others. Only the [[light]] goes from one to the next.', now: 'It is one of {dice} on this wafer. Some [[will fail|bad]].' },
     bad: { name: 'One that does not work', is: 'A speck of dust, or a wire that misses the one below. A small fault can be switched off with the part it is in, a large one ends the [[chip]].', guess: 'Which ones fail, and how many.' },
-    mask: { name: 'The mask', short: 'Mask', is: 'The drawing of one layer. [[Light]] passes where it is open. The next layer needs another one.' },
-    light: { name: 'Light', is: 'It cuts nothing. It only changes a film where it lands, and what is changed can be washed off. The [[mask]] decides where.' },
+    mask: { name: 'The mask', short: 'Mask', is: 'The drawing of one layer. Where it is bright it throws the [[light]] down, where it is dark it swallows it. The next layer needs another one.' },
+    light: { name: 'Light', is: 'It cuts nothing. It only changes a film where it lands, and the rest of the film is washed off. The [[mask]] decides where.' },
     rim: { name: 'Wafer that nobody uses', is: 'Chips are square and a wafer is round. What is left at the edge is lost, and the larger the [[chip]], the more of it.' }
   },
   box: {
@@ -92,8 +92,8 @@ export default {
     gate: { name: 'The gate', is: 'Its voltage decides whether anything gets through the [[sheets|sheet]]. Only the [[skin|oxide]] lies between.' },
     contact: { name: 'A plug', is: 'Metal that joins [[one end|doped]] to the [[wires|copper]] above.' },
     copper: { name: 'Copper', is: 'A wire. Nobody carves copper: a trench is dug into the [[glass]] and filled, and what is too much is polished off.' },
-    resist: { name: 'The film', is: 'It is made for [[light|lit]]. What it covers is not eaten away.' },
-    lit: { name: 'Where the light fell', is: 'Here the [[film|resist]] is changed, and will be washed off.' },
-    mask: { name: 'The mask', short: 'Mask', is: 'The drawing of this one layer, held between the light and the [[film|resist]]. Every layer has its own.' }
+    resist: { name: 'The film', is: 'It is made for [[light|lit]]. Where none falls it is washed off.' },
+    lit: { name: 'Where the light fell', is: 'Here the [[film|resist]] is changed, and stays. What it covers is not eaten away.' },
+    mask: { name: 'The mask', short: 'Mask', is: 'The drawing of this one layer, on its underside. Where it is bright it throws light down onto the [[film|resist]], where it is dark it swallows it. Every layer has its own.' }
   }
 };
