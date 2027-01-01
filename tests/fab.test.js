@@ -22,6 +22,7 @@ import lap, { lapOf, linksOf, fasterBy, holdsOf, layersOf, FILMS, goodAfter, yea
 import { making } from '../engines/data/making.js';
 import * as printer from '../engines/tools/print.js';
 import * as carver from '../engines/tools/carve.js';
+import * as coverer from '../engines/tools/cover.js';
 import { TOOLS } from '../fab/tools.js';
 import * as drawn from '../places/fab/inside/print.js';
 import { waitAt } from '../lab/numbers.js';
@@ -312,6 +313,25 @@ test('the machine that carves: more volts, straighter and quicker; too few, and 
   const d = way[0]; d.shots.slice(1).forEach((s, i) => assert.ok(s.every((v, k) => v <= d.shots[i][k])));
   const kinds = new Set(), wire = CUT.sky + CUT.film + CUT.deep; for (let y = 0; y < CUT.high; y++) for (let x = 0; x < CUT.wide; x++) { kinds.add(startsAs(x, y)); if (y >= wire) assert.equal(d.shots.at(-1)[y * CUT.wide + x], 1); }
   assert.ok(kinds.has(GLASSY) && kinds.has(FILMED)); assert.equal(CUT.pitch, printer.SPOT.pitch, 'the lines are those that Print has left');
+});
+
+test('the machine that covers: a turn stops by itself, as much everywhere; wait too short, and dust falls', () => {
+  const { WAIT, TURNS, SEAT, CUT, FILMED, GLASS, coverAt, leftAfter, turnOf, startsAs } = coverer, near = (a, b, by) => assert.ok(Math.abs(a - b) < by, `${a} is not ${b}`), good = coverAt(WAIT.usual);
+  /* what a turn lays down is not put in: it comes out near the measured one, for each molecule covers the places beside it */
+  near(good.top / TURNS, making('turn-of-gas', 'lays'), 0.02); near(good.lays * SEAT, making('turn-of-gas', 'lays'), 0.02); assert.ok(good.none > 0.99 && good.lays < 0.5, 'those that come last find no place');
+  for (const t of [good.wall, good.low]) near(t, good.top, 0.15 * good.top);
+  assert.ok(good.grains.length === 0 && good.seconds === TURNS * turnOf(WAIT.usual) && WAIT.usual / turnOf(WAIT.usual) > 0.49, 'nearly all of it is waiting');
+  /* less waiting leaves more of one gas to the other, and more waiting gains nothing */
+  const way = [2, 1.5, 1, 0.5].map(coverAt); way.forEach((r, i) => assert.ok(r.dust > (way[i - 1] ?? good).dust && r.grains.length > 0));
+  assert.deepEqual(coverAt(WAIT.most).cells, good.cells); assert.ok(leftAfter(0.1) > 0.7 && leftAfter(WAIT.usual) < 0.001);
+  assert.ok(way.at(-1).top > 1.5 * way.at(-1).wall, 'dust falls on the rim, gas gets to the wall');
+  for (const r of [good, way.at(-1), coverAt(WAIT.least)]) {
+    const seen = new Set(); r.at.forEach((t, n) => { const [x, y, z] = r.cells.slice(n * 4, n * 4 + 3); assert.ok(!n || t >= r.at[n - 1]); assert.ok(x >= 0 && x < CUT.wide && y >= 0 && y < CUT.high && z >= 0 && z < CUT.deep && startsAs(x, y) !== GLASS); seen.add(`${x},${y},${z}`); });
+    assert.equal(seen.size, r.at.length, 'two are never in one place');
+  }
+  /* in one turn no molecule touches another */
+  const turn = []; good.at.forEach((t, n) => { if (Math.floor(t) === 7 && good.cells[n * 4 + 3] === FILMED) turn.push(good.cells.slice(n * 4, n * 4 + 3)); });
+  turn.forEach((a, i) => turn.slice(i + 1).forEach(b => assert.ok(Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 1)));
 });
 
 test('every machine that is cut open has its hand, its numbers and its words', () => {

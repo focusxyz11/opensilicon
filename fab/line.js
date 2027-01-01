@@ -60,7 +60,7 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
   const parts_ = new Map(), nameParts = small => {
     const list = near > 0.5 && focus?.i !== undefined && scene.isCut(state.floor[focus.i]) ? scene.inside.names() : [], show = list.length && !focus.part ? Math.min(1, near * 4 - 3) : 0;
     for (const { id, at, left, light } of list) { let b = parts_.get(id); if (!b) { b = el('button', `part${light ? ' light' : ''}`, say(`things.line.${id}.short`)); b.type = 'button'; b.addEventListener('click', () => look(id)); names.append(b); parts_.set(id, b); } const p = stage.project(...at); /* on a small page only what nobody could guess is named: the sentence below names the rest */
-      const on = show > 0.05 && p && (!small || (!light && ['spot', 'trench'].includes(id))); if (p && small) p[0] = Math.max(p[0], b.offsetWidth / 2 + 6);
+      const on = show > 0.05 && p && (!small || (!light && ['spot', 'trench', 'film'].includes(id))); if (p && small) p[0] = Math.max(p[0], b.offsetWidth / 2 + 6);
       b.style.opacity = show; b.style.visibility = on ? '' : 'hidden'; if (p) b.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(${left ? 0 : -50}%, 0)`; }
     if (!list.length) for (const b of parts_.values()) b.style.visibility = 'hidden';
   };

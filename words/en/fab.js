@@ -19,6 +19,8 @@ export default {
     missing: 'Without {missing} no wafer comes out.',
     light: { name: 'Light for each place', says: '{hour} wafers an hour. Edges stray by ≈ {strays} nm.', why: 'Less light is quicker. But light comes in grains: too few, and the [[lines|spot]] get ragged.' },
     volts: { name: 'How hard the wafer pulls', says: '{volts} volts. Dug in {time}, {widest} nm wide where {open} were drawn.', why: 'A weak pull is slow, and the atoms come askew and hollow out the walls.' },
+    wait: { name: 'How long one waits between the gases', says: '{wait} seconds. {turns} turns take {time}. {dust}', none: 'No dust.', one: 'One speck of dust.', some: '{many} specks of dust.', full: 'It drowns in dust.', why: 'Too short, and the two gases meet in the air, and fall as [[dust|film]].' },
+    clockCover: 'Gas {gas}. One turn here stands for {stands}.', pace: { same: 'as quick as it is', quicker: '{n} times quicker', slower: '{n} times slower' }, clockSeat: 'Molecules {slower} billion times slower.',
     clockCarve: 'Atoms {slower} million times slower, digging {quicker} times quicker.', seconds: '{n} seconds', minutes: '{n} minutes',
     clockDrop: 'Shown {slower} times slower.', clock: 'Shown {slower} times slower. Place {place} of {places}.',
     kind: 'Each of the {many} is busy {busy}% of the time. In one lap a wafer waits {here} days before them.',
@@ -291,6 +293,7 @@ export default {
     pile: 'What a floor looks like, and what heat does to it. The floors are not to scale, and joining a new crystal on top is left out. Memory in pits really lies in the same crystal as the switches.'
   },
   sources: {
+    'turn-of-gas': 'How a film grows turn by turn: the University of Pennsylvania.',
     'straighter-with-volts': 'How straight charged atoms fall: McVittie, Stanford.',
     'glass-by-volts': 'How much glass each takes away: TU Wien.',
     'glass-a-minute': 'How quickly glass goes: Materials, 2022.',
