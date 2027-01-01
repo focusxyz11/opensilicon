@@ -63,7 +63,7 @@ export function createAcross(stage, kit) {
   let hand = null, mine = 0, took = false, came = 0;   // hand: where it wants the row, mine: where the row is that it took, both in groups from the middle; took: that row is still where the hand left it; came: for how long it is still said that they have come to another group
   const lit = new Float32Array(STAGES), wrap = v => ((v % STAGES) + STAGES) % STAGES, off = f => wrap(f - here + STAGES / 2) - STAGES / 2;   // from the middle of the chip that is seen, in groups
   const now = () => fronts(gone, want).map(off), near = () => now().reduce((a, d) => (Math.abs(d) < Math.abs(a) ? d : a), 99);
-  const EDGE = (SEEN - 1.2) / PITCH, FAR = SEEN / PITCH + 0.02;       // so far from the middle a row of numbers is still in the picture
+  const EDGE_ON = 0.44, EDGE = (SEEN - 1.2) / PITCH, FAR = SEEN / PITCH + 0.02;       // so far from the middle a row of numbers is still in the picture
   function step(dt) {
     if (held) return;
     if (rests > 0) { rests -= dt; return; }
@@ -89,7 +89,7 @@ export function createAcross(stage, kit) {
     /* the row comes to the hand, and stays with it. Let go over the edge, the chip there comes to the middle, and the numbers with it */
     if (hand !== null) { const by_ = (hand - mine) * (still || Math.abs(hand - mine) < 1e-3 ? 1 : 1 - Math.exp(-dt / 0.06)); gone += by_; mine += by_; if (hand === mine && !held) hand = null; }
     came = Math.max(0, came - dt);
-    if (quiet !== null && !held && (quiet += dt) > 0.3) { quiet = null; hand = null; const to = mine > OVER ? 1 : mine < -0.54 ? -1 : 0; if (to && here + to >= 0 && here + to < STAGES) { here += to; slid += to; mine -= to; took = false; came = 5; } }
+    if (quiet !== null && !held && (quiet += dt) > 0.3) { quiet = null; hand = null; const to = mine > OVER ? 1 : mine < -0.54 ? -1 : 0; if (to && here + to >= 0 && here + to < STAGES) { here += to; slid += to; mine -= to; took = false; came = 5; hand = to * Math.max(to * mine, -EDGE_ON); } /* from the gap they go on to where that chip begins */ }
     const v = view(room, unit, small), list = now(), rise = smooth(1.3, 1.8, level); if (deep !== v.deep) { deep = v.deep; each = 0; }
     /* the chips: a strip is lit while the numbers are over it */
     for (const c of three) {
@@ -172,7 +172,7 @@ export function createAcross(stage, kit) {
     if (shown < 1) return [];
     const names = labelsOf('chip', 'flows'), l = (id, x, y, z, more) => ({ id, text: names[id], at: [x * N, UP + y * N, z * deep * N], w: 1, ...more }), f = fill(), all = { id: 'chain', text: say('all', f) }, wider = asked > want && more() && { id: 'next', text: say('more', { k: String(more()) }), is: 'does', do: lay().do, w: 1 };
     /* the name goes with the numbers, and gives way where others stand at the edge */
-    const x = (near() + slid) * PITCH, row = { ...l('row', x, RIDE + 0.5, BACK), w: smooth(small ? 9 : 11.5, small ? 7 : 9.5, x) * smooth(wider ? -8 : -WIDE / 2, wider ? -6 : 1 - WIDE / 2, x) };
+    const x = (near() + slid) * PITCH, row = { ...l('row', x, RIDE + 0.5, BACK), w: (small && wider ? 0 : smooth(small ? 4.5 : 11.5, small ? 3.5 : 9.5, x) * smooth(wider ? -8 : -WIDE / 2, wider ? -6 : 1 - WIDE / 2, x)) };
     const rests_ = 1 - smooth(0.02, 0.2, Math.abs(slid)), on = [row, l('field', -11.1, 1, BACK + DEEP * 0.25, { on: true, w: rests_ }), l('memory', 5, 1, BACK + DEEP * 0.25, { on: true, w: rests_ }), { ...l('next', WIDE / 2 + GAP / 2, 0.4, small ? BACK : BACK + 2.2), w: rests_ }];   // while the chips go by no name stands on another's place
     const wants = wider ? [{ ...wider, at: [(small ? -12.5 : -(WIDE + GAP) / 2) * N, UP + 0.7 * N, (small ? BACK * deep : BACK + 2.2) * N] }] : [];   // over those that wait
     if (small) return [...wants, ...on];
