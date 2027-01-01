@@ -42,7 +42,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
     hot.position.y = -THICK - 0.95; hot.castShadow = true;
     g.add(base, hot);
     group.add(g);
-    return { g, hot, warm: 0, ...build(stage, g, createBuilder(stage, kit, g)) };
+    return Object.defineProperties({ g, hot, warm: 0 }, Object.getOwnPropertyDescriptors(build(stage, g, createBuilder(stage, kit, g))));   // what can be held may be another thing in the next moment, or nothing: so it is asked each time
   };
   /* sets[m][i]: the plate machine m has at layer i, today's where it has none of its own; warm: how much a plate is
      the problem's. layers: how far a layer is drawn toward the visitor, and its clock */
@@ -124,7 +124,6 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
       });
     },
     grip: i => plate(i).grip,
-    also: i => plate(i).also,   // a second thing to hold
     timeOf: i => layers[i].t,
     /* what lies under the pointer: a plate of the pile, or a part of the open one: { t, plate } or { t, spot } */
     pick(o, d, open, at) {
