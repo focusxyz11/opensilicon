@@ -187,7 +187,7 @@ export default {
     mind: {
       says: { name: 'what this machine says', line: 'Step by step, and each sounds right.' },
       holds: { name: 'today’s answer', line: 'The same mind on today’s machine.' },
-      hundred: { name: 'a hundred hard sums', line: 'A peg stands for each that holds: {anRight}.' },
+      hundred: { name: 'sums that hold', line: 'A peg stands for each: {anRight} of a hundred.' },
       learned: { name: 'the mind', line: 'The same as in every machine.' },
       pieces: { name: 'the machine', line: '{anAll} that add, and one package of today.' }
     },
@@ -230,7 +230,7 @@ export default {
     },
     atom: {
       silicon: { name: 'silicon', line: 'Its atoms never hold still.' },
-      crowd: { name: 'a current', line: 'Electrons that push through. Some turn back.' },
+      crowd: { name: 'electrons', line: 'A current is a crowd of them. Some turn back.' },
       counted: { name: 'those that got out', line: 'One row for each moment. No two need be alike.' }
     }
   }

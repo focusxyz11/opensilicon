@@ -78,3 +78,12 @@ test('on a phone the whole sum can be read at its Mind: every step in both rows,
     const sum = t => t.match(/\d+/g).map(Number), [a, c] = sum(small.holds.each); assert.equal(a * c, sum(small.holds.all)[0]); for (const row of [small.says, small.holds]) assert.equal(sum(row.all)[0] - sum(row.bad)[0], sum(row.left)[0], 'one step is wrong, and all after it lean on it');
   } finally { if (was === undefined) delete globalThis.innerWidth; else globalThis.innerWidth = was; }
 });
+
+test('one thing, one name: what a plate calls a thing is in the name its story has', () => {
+  const words = s => s.toLowerCase().match(/[\p{L}’-]+/gu).filter(w => !['a', 'an', 'the', 'of', 'it', 'its', 'is', 'that', 'this', 'what', 'here', 'they'].includes(w)), { labels, parts } = ENGLISH.analog;
+  /* these still say on the plate what the thing does there, or what is missing, and in the story what it is. None may be added */
+  const other = ['machine.pieces', 'machine.rest', 'machine.said', 'blocks.wire', 'gate.empty', 'switch.pull'];
+  const apart = Object.entries(labels).flatMap(([p, of]) => Object.entries(of).filter(([k, said]) => !words(said).some(w => words(parts[p][k].name).some(n => n.startsWith(w) || w.startsWith(n)))).map(([k]) => `${p}.${k}`));
+  assert.deepEqual(apart.filter(x => !other.includes(x)), []); assert.deepEqual(other.filter(x => !apart.includes(x)), [], 'one that has one name now leaves the list');
+  for (const [p, k] of [['mind', 'hundred'], ['atom', 'crowd']]) assert.equal(labels[p][k], parts[p][k].name);
+});

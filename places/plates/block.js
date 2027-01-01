@@ -10,6 +10,7 @@
 import { mix, smooth, wayOf, createBalls } from '../stack/parts.js';
 import { runEngine } from '../../engines/contract.js';
 import serve, { ADDERS, MEMORY, memoryAt } from '../../engines/serves.js';
+import { wornNow } from '../../lab/cases.js';
 
 const MOST = ADDERS.at(-1), STEPS = 8, COLS = 12, Y = 0.7, LEFT = -44, RIGHT = 46, PARTS = [[0.31, 3.4], [0.29, 5.4], [0.23, 3], [0.17, 1.8]];   // the parts of a step along the road: how much of it, and how high
 const ONE = Math.floor(MOST * 0.7);   // the one that is told apart from the others
@@ -63,13 +64,13 @@ export function block(stage, group, b) {
     door.at = [(x0 + x1) / 2, Y + 3, z + 1.3]; door.wide = Math.max(2.4, Math.min(5, x1 - x0));
   }
   put();
-  let beat = -1, row = 0, nth = 0;   // nth: how many times the row that is open has been read
+  let beat = -1, row = 0, nth = 0, known = 0;   // nth: how many times the row that is open has been read; known: how far the one that is wrong is told apart from the others
   /* where the far edge of the first one lies, for each number of them */
   const EDGE = ADDERS.map(n => layOf(n).from + layOf(n).wide), FRONT = 13.2;
   const back = wayOf([[0, 0, 12.8], [0, 0, 15.7]]);
   return {
     grip: { k: 'serves', at: () => [lay.from + lay.wide, Y + 1.6, FRONT], on: n => { const u = Math.log2(n), i = Math.min(EDGE.length - 2, Math.floor(u)); return [mix(EDGE[i], EDGE[i + 1], u - i), Y + 1.6, FRONT]; }, hold: n => { hand = n && Math.log2(n); } },
-    /* one of its many adders, where all of them are seen; once it has no work any more (set.idle, lab/cases.js) it stays dark while the others go on */
+    /* one of its many adders, where all of them are seen; once it has no work any more (set.idle, lab/cases.js) it stays dark while the others go on. Until then, once it was found, it is blue at every moment of the beat: grey is what waits, and whoever comes back to it would find it as one of those */
     one: () => { const g = adderAt(ONE, now); return [[g.x, g.x + g.wide, Y, Y + 5.4, -14.5, 13]]; },
     update(t, { set = {}, dt = 0, real = dt, still }) {
       const want = set.serves ?? 1, answers = set.answers ?? 1;
@@ -77,14 +78,15 @@ export function block(stage, group, b) {
       if (at !== to) { at = still || Math.abs(to - at) < 0.004 ? to : at + (to - at) * (1 - Math.exp(-Math.max(real, 0.004) / (hand === null ? 0.18 : 0.05))); put(); }
       const { readings } = runEngine(serve, { serves: now, answers }).values, u = (t / 3.2) % 1, k = Math.floor(t / 3.2);
       if (k !== beat) { beat = k; if (++nth >= readings) { nth = 0; row = (row + 1) % STEPS; } }
-      const idle = set.idle ? Math.floor(ONE * now / MOST) : now, sums = Math.min(now, answers - (nth % readings) * now), works = Math.min(now, sums + (idle < sums)), read = smooth(0, 0.07, u) * (1 - smooth(0.2, 0.3, u));
+      known += ((wornNow(set).found ? 1 : 0) - known) * (still ? 1 : 1 - Math.exp(-dt / 0.2));
+      const wrong = Math.floor(ONE * now / MOST), idle = set.idle ? wrong : now, sums = Math.min(now, answers - (nth % readings) * now), works = Math.min(now, sums + (idle < sums)), read = smooth(0, 0.07, u) * (1 - smooth(0.2, 0.3, u));
       for (const c of cells) b.tint(c.n, 'memory', 'moves', c.k === row ? read * 0.85 : 0);
       /* the digits go past every adder that has an answer; whoever they have passed begins */
       const first = lay.ends + 2, g = lay, stop = now === 1 ? g.from + 1 : g.from + works * g.step - g.gap - 1, reach = u => mix(first, stop, smooth(0.12, now > 1 ? 0.56 : 0.4, u)), high = now > 1 ? mix(6.6, 4, lay.calm) : 0.75;
       for (let i = 0; i < STEPS; i++) { const v = u - i * 0.005, x = reach(v), up = now > 1 ? smooth(first + 1, g.from - 0.5, x) : 0; go.put(i, x, Y + mix(0.75, high, up), cz(i) + 1.3, v > 0.12 && v < (now > 1 ? 0.57 : 0.4) ? 0.52 : 0); }
       for (const q of slices) {
         const mine = q.j * now / MOST, at = 0.12 + (now > 1 ? 0.4 * mine / Math.max(1, works) + 0.05 : 0.26), run = now > 1 ? 0.012 : 0.03, on = mine < works && Math.floor(mine) !== idle ? smooth(at + (7 - q.k) * run, at + 0.1 + (7 - q.k) * run, u) * (1 - smooth(0.82, 0.92, u)) : 0;
-        b.tint(q.n, 'wait', 'work', on);
+        b.tint(q.n, 'wait', 'work', Math.floor(mine) === wrong ? Math.max(on, known) : on);
       }
       /* and every sum goes back */
       for (let i = 0; i < MOST; i++) {
