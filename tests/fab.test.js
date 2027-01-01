@@ -8,7 +8,7 @@ import { STEPS, LAYERS, BEGINS, stepAt, standsAt, DONE, WIRE, doerOf } from '../
 import pile, { FLOORS, KINDS, MOST, codeOf, orderOf, judgeOrder } from '../engines/pile.js';
 import { runEngine, judge } from '../engines/contract.js';
 import { MAKING, TOLD_BY, sourceOf } from '../engines/data/making.js';
-import { build, COUNT, MATTER, HALF, BACK, less } from '../places/fab/grow.js';
+import { build, COUNT, MATTER, HALF, BACK, START as AT, less } from '../places/fab/grow.js';
 import { layout, cutBox } from '../places/switch/layout.js';
 import { WAY as crystal } from '../places/fab/crystal.js';
 import { WAY as wafer, DICE, BAD } from '../places/fab/wafer.js';
@@ -46,6 +46,18 @@ test('nothing overlaps and nothing sticks out, at any moment of the making', () 
       for (let a = 0; a < all.length; a++) for (let c = a + 1; c < all.length; c++) assert.ok(both(all[a][1], all[c][1], 0) * both(all[a][1], all[c][1], 2) * both(all[a][1], all[c][1], 4) < 1, `${s.id} at ${p}: ${all[a][0]} lies in ${all[c][0]}`);
     }
   });
+});
+
+test('the mask beside the chip throws its light as the one in the machine does: light lies only under what is bright, and there the film stays', () => {
+  const meet = (a, b) => both(a, b, 0) * both(a, b, 4), area = b => (b[1] - b[0]) * (b[5] - b[4]), prints = STEPS.flatMap((s, i) => (build(i, 0.6).boxes.light.length ? [i] : []));
+  assert.ok(prints.length >= 6);
+  for (const i of prints) {
+    const { boxes: { light, bright, mask, lit } } = build(i, 0.6);
+    for (const l of light) { assert.ok(bright.some(b => Math.abs(meet(l, b) - area(l)) < 1 && l[3] <= b[2]), `${STEPS[i].id}: light that no mirror throws`); assert.ok(mask.every(m => meet(l, m) < 1), `${STEPS[i].id}: light from the dark`); assert.ok(lit.some(f => Math.abs(meet(l, f) - area(l)) < 1 && l[2] >= f[3] - 1e-6)); }
+  }
+  /* and what the light has changed is what is there when the carving begins */
+  const last = build(AT.rowsPrint, 1).boxes, next = build(AT.rowsCarve, 0).boxes, sum = list => list.reduce((n, b) => n + area(b), 0);
+  assert.ok(Math.abs(sum(last.lit) - sum(next.lit)) < 1 && sum(last.lit) > 0 && !next.resist.length);
 });
 
 test('a step ends where the next begins, so time can be dragged either way', () => {
