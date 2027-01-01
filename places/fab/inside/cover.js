@@ -11,7 +11,7 @@ import { PAINT, HEAT } from '../look.js';
 const mix = (a, b, t) => a + (b - a) * t, clamp = t => Math.max(0, Math.min(1, t)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const chance = n => { const s = Math.sin(n * 127.1 + 3.3) * 43758.5453; return s - Math.floor(s); };
 const Z = -0.7, FAR = -3.3, NEAR = 1.2, LOW = 0.35, HIGH = 5.1, LEFT = -0.95, RIGHT = 6.45, T = 0.15;
-const MID = 2.75, WAFER = 2.2, FLAT = 1.75, PLATE = 3.75, PUMP = [5.66, 2.25], SIDE = 1.5;   // the wafer, the plate with the holes, the pump, and how far from the middle each bottle stands
+const MID = 2.75, WAFER = 2.2, FLAT = 1.75, PLATE = 3.75, PUMP = [5.5, 2.25], SIDE = 1.5;   // the wafer, the plate with the holes, the pump, and how far from the middle each bottle stands
 const U = 0.066, PIECE = { x: -3.95, y: 1.05, z: 2.5 };   // how large a place on the cut piece is; where the bottom of its trench lies
 const GASES = ['#5da592', '#efab79'], RING = ['#d5e3dc', '#b3cdc3'], SPECK = '#7d6f68';   // the two gases; the film, every ten turns in another tone; dust
 const SEEN = turnOf(WAIT.usual);   // in how many seconds of the visitor a turn of the gases goes by
@@ -68,7 +68,7 @@ export function createCover(stage) {
     q.frustumCulled = false; q.castShadow = false; q.receiveShadow = true; q.count = 0; group.add(q);
     return { begin() { q.count = 0; }, put(x, y, z, r, c, k = 1) { if (q.count >= count || r <= 0.001) return; const o = q.count * 16, h = q.count++ * 3; at[o] = at[o + 5] = at[o + 10] = r; at[o + 15] = 1; at[o + 12] = x; at[o + 13] = y; at[o + 14] = z; hues[h] = c.r * k; hues[h + 1] = c.g * k; hues[h + 2] = c.b * k; }, end() { q.instanceMatrix.needsUpdate = q.instanceColor.needsUpdate = true; } };
   };
-  const paint = c => new THREE.Color(c), GAS = GASES.map(paint), FILM = RING.map(paint), GREY = paint(SPECK), hue = paint('#ffffff');
+  const paint = c => new THREE.Color(c), GAS = GASES.map(paint), FILM = RING.map(paint), GREY = paint(SPECK), GONE = paint('#c9cfc8'), hue = paint('#ffffff');
   const loose = many(900), film = many(14000);
 
   /* the mouth of a trench, cut through: glass, a wire of copper under it, and what has grown there */
@@ -82,14 +82,14 @@ export function createCover(stage) {
   const FIT = 0.64;   // how large a ball is drawn, in places, so that a full film has no gaps
   const ring = at => FILM[Math.floor(at / 10) % 2];
   /* the film as it stood after so many turns; molecules of the first gas that have only just come still have its color */
-  let drawn = '', top = CUT.tall;   // and how high it is just now over the rim
-  function grown(r, s, { one = null, fresh = null, big = 1 } = {}) {
-    const key = `${r.seconds}|${s.toFixed(3)}|${one ? one.t.toFixed(3) : ''}|${fresh ? fresh.bare.toFixed(2) : ''}|${big.toFixed(2)}`; if (key === drawn) return; drawn = key;
-    const c = r.cells, out = hidesOf(r); film.begin(); top = CUT.tall + 2;
+  let drawn = '';
+  function grown(r, s, { one = null, fresh = null } = {}) {
+    const key = `${r.seconds}|${s.toFixed(3)}|${one ? one.t.toFixed(3) : ''}|${fresh ? fresh.bare.toFixed(2) : ''}`; if (key === drawn) return; drawn = key;
+    const c = r.cells, out = hidesOf(r); film.begin();
     for (let n = 0; n < r.at.length && r.at[n] <= s; n++) {
-      if (c[n * 4] < CUT.left && c[n * 4 + 1] > top) top = c[n * 4 + 1]; if (out[n] <= s) continue;
+      if (out[n] <= s) continue;
       const age = s - r.at[n], dust = c[n * 4 + 3] === DUST; hue.copy(dust ? GREY : ring(r.at[n])); if (!dust && fresh && r.at[n] >= fresh.since) hue.lerp(GAS[0], 0.8 * (1 - fresh.bare));
-      film.put(px(c[n * 4]), py(c[n * 4 + 1]), pz(c[n * 4 + 2]), U * FIT * big * (one || !fresh ? 1 : mix(0.4, 1, smooth(0, 0.5, age))), hue);
+      film.put(px(c[n * 4]), py(c[n * 4 + 1]), pz(c[n * 4 + 2]), U * FIT * (one || !fresh ? 1 : mix(0.4, 1, smooth(0, 0.5, age))), hue);
     }
     if (one) one.more();
     film.end();
@@ -108,21 +108,21 @@ export function createCover(stage) {
     turns.set(key, t); return t;
   };
   const from = (n, lean = 1) => { const a = (chance(n + 11) - 0.35) * 1.5 * lean, b = (chance(n + 29) - 0.3) * 0.9 * lean, l = Math.hypot(1, a, b); return [a / l, 1 / l, b / l]; };
-  const fly = (p, d, u, r, c) => { const k = (1 - u) * OFF; loose.put(px(p[0]) + d[0] * k * U, py(p[1]) + d[1] * k * U, pz(p[2]) + d[2] * k * U, r * smooth(0, 0.3, u), c); };   // u: 0 far off, 1 there
+  const fly = (p, d, u, r, c) => { const k = (1 - u) * OFF; loose.put(px(p[0]) + d[0] * k * U, py(p[1]) + d[1] * k * U, pz(p[2]) + d[2] * k * U, r * smooth(0, 0.14, u), c); };   // u: 0 far off, 1 there
   const ARMS = 1.12;   // how large a molecule is with its arms, in places
   function single(r, k, t, wait) {
     const all = turnFor(r, k), lands = FLY + 0.2, bounces = (p, n, at, c) => { const u = (t - at) / FLY, d = from(n); if (u > -1 && u <= 0) fly(p, d, 1 + u, U * (c === GAS[0] ? ARMS * 0.8 : 0.6), c); else if (u > 0 && u < 1) { const e = from(n + 500, 1.6); fly([p[0] + e[0], p[1] + 1.6, p[2] + e[2]], e, 1 - u, U * (c === GAS[0] ? ARMS * 0.8 : 0.6), c); } };
     /* one that stays: with its arms until the other gas has come */
-    const stays = (p, lands, loses) => { if (t < lands) return; const bare = smooth(loses, loses + 0.4, t); hue.copy(GAS[0]).lerp(ring(k), bare); film.put(px(p[0]), py(p[1]) + (1 - bare) * U * 0.25, pz(p[2]), U * mix(ARMS, FIT, bare), hue); };
+    const stays = (p, lands, loses) => { if (t < lands) return; const bare = smooth(loses, loses + 0.4, t); hue.copy(GAS[0]).lerp(ring(k), 0.68 * bare); film.put(px(p[0]), py(p[1]) + (1 - bare) * U * 0.25, pz(p[2]), U * mix(ARMS, FIT, bare), hue); };
     const loses0 = STARTS[4] + 0.6;
     const draw = () => { stays(all.first, lands, loses0); for (const q of all.rest) stays(q.p, q.lands, q.turns); };
     const d0 = from(3, 0.5); if (t < lands && t > lands - FLY) fly(all.first, d0, 1 - (lands - t) / FLY, U * ARMS, GAS[0]);
     bounces([all.first[0], all.first[1] + 1.5, all.first[2]], 4, lands + FLY + 0.3, GAS[0]);
     const near = all.rest.filter(q => q.near);
-    for (const q of near) { const u = (t - q.lands) / FLY; if (u > -1 && u < 0) fly(q.p, from(q.way), 1 + u, U * ARMS, GAS[0]); const v = (t - q.turns) / FLY; if (v > -1 && v < 0) fly([q.p[0], q.p[1] + 1, q.p[2]], from(q.way + 90), 1 + v, U * 0.6, GAS[1]); else if (v >= 0 && v < 1) { const e = from(q.way + 700, 1.6); fly([q.p[0], q.p[1] + 1.4, q.p[2]], e, 1 - v, U * 0.5, GAS[0]); } }
+    for (const q of near) { const u = (t - q.lands) / FLY; if (u > -1 && u < 0) fly(q.p, from(q.way), 1 + u, U * ARMS, GAS[0]); const v = (t - q.turns) / FLY; if (v > -1 && v < 0) fly([q.p[0], q.p[1] + 1, q.p[2]], from(q.way + 90), 1 + v, U * 0.6, GAS[1]); else if (v >= 0 && v < 1) { const e = from(q.way + 700, 1.6); fly([q.p[0], q.p[1] + 1.4, q.p[2]], e, 1 - v, U * 0.36, GONE); } }
     /* and those that come too late */
     if (!near.length) return draw;
-    for (let n = 0; n < 30; n++) bounces([near[(n * 7) % near.length].p[0], near[(n * 7) % near.length].p[1] + 1.3, near[(n * 7) % near.length].p[2]], n + 40, STARTS[1] + 2.5 + (SHOW[1] + SHOW[2] - 3.3) * n / 30, GAS[0]); for (let n = 0; n < 8; n++) bounces([near[(n * 11) % near.length].p[0], near[(n * 11) % near.length].p[1] + 1, near[(n * 11) % near.length].p[2]], n + 140, STARTS[4] + SHOW[4] - 1 + n * 0.1, GAS[1]);
+    for (let n = 0; n < 30; n++) bounces([near[(n * 7) % near.length].p[0], near[(n * 7) % near.length].p[1] + 1.3, near[(n * 7) % near.length].p[2]], n + 40, STARTS[1] + 2.5 + (SHOW[1] + SHOW[2] - 3.9) * n / 30, GAS[0]); for (let n = 0; n < 8; n++) bounces([near[(n * 11) % near.length].p[0], near[(n * 11) % near.length].p[1] + 1, near[(n * 11) % near.length].p[2]], n + 140, STARTS[4] + SHOW[4] - 1 + n * 0.1, GAS[1]);
     /* where one waits too short, some of the first gas is still there, and what has met in the air falls as dust */
     const some = leftAfter(wait); for (let n = 0; n < 26 * some; n++) bounces([near[(n * 5) % near.length].p[0], near[(n * 5) % near.length].p[1] + 1.3, near[(n * 5) % near.length].p[2]], n + 240, STARTS[3] + 0.3 + (SHOW[4] + 0.8) * n / 26 / some, GAS[0]);
     const lie = g => STARTS[4] + 0.6 + (SHOW[4] - 0.4) * (g.at - k - 0.55) / 0.4, dust = r.grains.filter(g => Math.floor(g.at) === k);
@@ -136,13 +136,13 @@ export function createCover(stage) {
     shower: { x: MID, y: 5.6, z: Z, wide: 8, high: 6.4, tilt: 0.14, turn: 0.2 }, empty: { x: MID + 0.4, y: 2.6, z: Z, wide: 8.2, high: 5.4, tilt: 0.24, turn: 0.18 }, hot: { x: MID, y: 1.9, z: Z, wide: 7, high: 4.4, tilt: 0.34, turn: 0.2 },
     seat: { x: px(CUT.left - 2), y: py(CUT.tall + 5), z: PIECE.z, wide: 2.5, high: 1.9, tilt: 0.36, turn: 0.26 }, film: { x: PIECE.x, y: 2.5, z: PIECE.z, wide: 6.2, high: 4.8, tilt: 0.2, turn: 0.2 }   // from as far off as all that has fallen there is high
   };
-  let clock = 0.9, s = TURNS, begun = null, since = 0, shownAt = 0, old = true, last = null, one = 0, which = null, wasOne = false; const lifts = [0, 0];
+  let clock = 0.9, s = TURNS, begun = null, cleared = null, since = 0, shownAt = 0, old = true, last = null, one = 0, which = null, wasOne = false, top = CUT.tall; const lifts = [0, 0];
   return {
     group, onDark: ['empty'],
     /* hand: { wait }; part: what is looked at closely, or null */
     update(dt, { hand, part = null, still = false }) {
       const wait = hand.wait, r = coverAt(wait), turn = turnOf(wait), go = still ? 0 : dt, pace = turn / SEEN, close = part === 'seat', end = r.turns;
-      if (wait !== last) { { let most = 0; for (let n = 0; n < r.at.length; n++) most = Math.max(most, r.cells[n * 4 + 1]); const high = Math.max(4.8, py(most) + 0.7); Object.assign(looks.film, { high, wide: 6.2 * high / 4.8, y: high * 0.52 }); } if (last !== null) clock *= turn / turnOf(last); last = wait; s = end; begun = null; since = Math.floor(clock / turn); shownAt = clock; drawn = ''; }
+      if (wait !== last) { { let most = 0; top = 0; for (let n = 0; n < r.at.length; n++) { most = Math.max(most, r.cells[n * 4 + 1]); if (r.cells[n * 4] < CUT.left) top = Math.max(top, r.cells[n * 4 + 1]); } const high = Math.max(4.8, py(most) + 0.7); Object.assign(looks.film, { high, wide: 6.2 * high / 4.8, y: high * 0.52 }); } if (last !== null) clock *= turn / turnOf(last); last = wait; s = end; begun = null; since = Math.floor(clock / turn); shownAt = clock; drawn = ''; }
       clock = (clock + go * pace) % (turn * 1000); if (still) clock = LETS + EMPTIES * 0.5;
       loose.begin();
 
@@ -158,7 +158,7 @@ export function createCover(stage) {
           loose.put(mix(x, PUMP[0], u), mix(y, PUMP[1], u), mix(z, FAR + 0.1, v), 0.075 * smooth(0, 0.05, age) * (1 - 0.5 * v), GAS[g], 1.1);
         }
       }
-      hazes.forEach((h, g) => { h.value = 0.36 * Math.min(1.2, much[g]); });
+      hazes.forEach((h, g) => { h.value = 0.36 * Math.min(0.9, much[g]); });
       valves.forEach((v, g) => { v.position.x = v.userData.s * 0.16 * lifts[g]; });
 
       /* THE FILM. While the hand pulls one sees at once what comes of it; then it grows from the beginning */
@@ -172,14 +172,14 @@ export function createCover(stage) {
         /* it grows while the first gas is there, as much as there is of it, and turns into film when the other comes. What has grown stays until the next
            breath of gas, and then makes way for a new trench */
         const age = clock - now * turn, share = (1 - Math.exp(-age / EMPTIES / 1.5)) / (1 - Math.exp(-turn / EMPTIES / 1.5));
-        if (still) { s = end; begun = null; } else if (begun === null) { s = end; if (now > since && clock - shownAt > 1.5 * pace) { begun = now; } } else if (now - begun >= Math.ceil(end / STANDS)) { begun = null; since = now; shownAt = clock; s = end; }
+        if (still) { s = end; begun = null; } else if (begun === null) { s = end; if (now > since && clock - shownAt > 1.5 * pace) { begun = now; } } else if (now - begun >= Math.ceil(end / STANDS)) begun = now;
         if (begun !== null) s = Math.min(end, STANDS * (now - begun + share));
-        const clears = begun !== null && now === begun && old ? 1 - smooth(0, 0.5, age / pace) : 0; if (begun !== null && !clears) old = false;
-        if (clears) grown(r, end, { big: clears }); else grown(r, s, { fresh: begun === null ? null : { since: STANDS * (now - begun), bare: smooth(turn / 2, turn / 2 + 0.7 * pace, age) } });
+        if (begun !== null && now === begun && begun !== cleared) { old = true; cleared = begun; } const clears = begun !== null && now === begun && old ? 1 - smooth(0, 0.55, age / pace) : 0; if (begun !== null && !clears) old = false;
+        if (clears) { s = end * clears; grown(r, s); } else grown(r, s, { fresh: begun === null ? null : { since: STANDS * (now - begun), bare: smooth(turn / 2, turn / 2 + 0.7 * pace, age) } });
         if (begun === null) old = true;
         /* some of those that come, on their way to where they will lie; then some of the other gas, to where those lie */
-        else if (!still) for (let g = 0; g < 2; g++) for (let k = 0; k < 60; k++) {
-          const id = (now * 200 + g * 90 + k) * 3.7, lands = g * turn / 2 + 0.3 * pace - 1.5 * EMPTIES * Math.log(1 - 0.97 * (k + chance(id)) / 60), u = 1 + (age - lands) / pace / 0.7; if (u <= 0 || u >= 1) continue;
+        else if (!still) for (let g = 0; g < 2; g++) for (let k = 0; k < 44; k++) {
+          const id = (now * 200 + g * 90 + k) * 3.7, lands = g * turn / 2 + 0.3 * pace - 1.5 * EMPTIES * Math.log(1 - 0.97 * (k + chance(id)) / 44), u = 1 + (age - lands) / pace / 0.7; if (u <= 0 || u >= 1) continue;
           const goal = Math.min(end, STANDS * (now - begun + (g ? 0.5 + 0.5 * chance(id + 7) : (1 - Math.exp(-lands / EMPTIES / 1.5)) / (1 - Math.exp(-turn / EMPTIES / 1.5))))); let a = 0, b = r.at.length - 1; while (a < b) { const m = (a + b) >> 1; if (r.at[m] < goal) a = m + 1; else b = m; }
           const [x, y, z] = [r.cells[a * 4], r.cells[a * 4 + 1], r.cells[a * 4 + 2]], sky = [x < CUT.left ? x + 6 * (chance(id + 1) - 0.5) : CUT.left + CUT.open * (0.2 + 0.6 * chance(id + 2)), CUT.tall + 32, z]; loose.put(px(mix(sky[0], x, u)), py(mix(sky[1], y + 1, u)), pz(z), U * 0.95 * smooth(0, 0.25, u), GAS[g]);
         }
@@ -191,7 +191,7 @@ export function createCover(stage) {
         const u = (g.at - s) / 3.4; if (u <= 0 || u >= 1) continue; const x = px(mix(g.x, g.fromX, u)), y = py(mix(g.y, CUT.high + 4, u)), z = pz(g.z), apart = smooth(0.72, 1, u);
         if (u < 0.74) loose.put(x, y, z, U * g.r * 1.05 * (1 - 0.3 * smooth(0.6, 0.74, u)), GREY); else for (const [q, c] of GAS.entries()) loose.put(x + (q ? 1 : -1) * (0.05 + 0.5 * apart), y + (q ? 0.2 : -0.1) * apart, z, U * 1.5 * (1 - smooth(0.93, 1, u)), c);
       }
-      for (let n = 0; n < Math.min(260, fell * 3) * (begun !== null && old ? 0 : 1); n++) { const a = chance(n + 300) * 6.283, q = 0.97 * WAFER * Math.sqrt(chance(n + 600)); loose.put(MID + Math.cos(a) * q, FLAT + 0.02, Z + Math.sin(a) * q, 0.045 + 0.03 * chance(n), GREY); }
+      for (let n = 0; n < Math.min(260, fell * 3); n++) { const a = chance(n + 300) * 6.283, q = 0.97 * WAFER * Math.sqrt(chance(n + 600)); loose.put(MID + Math.cos(a) * q, FLAT + 0.02, Z + Math.sin(a) * q, 0.045 + 0.03 * chance(n), GREY); }
       const dusty = Math.min(1, much[0] * 1.2) * Math.min(1, much[1] * 1.2) * smooth(0.002, 0.2, leftAfter(wait));
       for (let n = 0; n < 40; n++) { const u = (clock * slow * 0.22 + chance(n + 900)) % 1, a = chance(n + 930) * 6.283, q = 2.1 * Math.sqrt(chance(n + 960)); loose.put(MID + Math.cos(a) * q, mix(PLATE - 0.4, FLAT + 0.03, u), Z + Math.sin(a) * q, 0.06 * smooth(0, 0.4, u) * (n < 40 * dusty ? 1 : 0), GREY); }
       loose.end();
@@ -201,7 +201,7 @@ export function createCover(stage) {
       shower: [[MID - SIDE - 0.8, MID + SIDE + 0.8, TEE - 0.15, TEE + 3, Z - 0.8, Z + 0.8], [MID - 2.5, MID + 2.5, PLATE - 0.05, PLATE + 0.3, Z - 2.5, Z + 1.9]], hot: [[MID - WAFER - 0.25, MID + WAFER + 0.25, LOW, FLAT + 0.05, Z - WAFER - 0.2, Z + WAFER + 0.25]], empty: [[PUMP[0] - 0.75, PUMP[0] + 0.75, PUMP[1] - 0.75, PUMP[1] + 0.75, FAR, FAR + 0.2], [LEFT + 0.1, RIGHT - 0.1, FLAT + 0.1, PLATE - 0.1, Z - 2.4, Z + 1.8]],
       seat: [[X0, X0 + CUT.left * U + 0.2, PIECE.y + CUT.tall * U, PIECE.y + CUT.tall * U + 0.5, BEHIND, PIECE.z + 0.1]], film: [[X0 - 0.1, X1 + 0.1, 0.1, PIECE.y + CUT.tall * U + 0.35, BEHIND - 0.1, PIECE.z + 0.08]]
     }),
-    names: () => [['shower', MID, TEE + 3.35, Z], ['empty', PUMP[0] - 0.3, PUMP[1] - 1.0, FAR + 0.1], ['hot', MID, LOW - 0.1, NEAR], ['seat', X0 + CUT.left * U * 0.5, py(top) + 0.75, PIECE.z], ['film', PIECE.x, 0.02, PIECE.z + 0.9]],
+    names: () => [['shower', MID, TEE + 3.35, Z], ['empty', PUMP[0] - 0.3, PUMP[1] - 1.0, FAR + 0.1], ['hot', MID, LOW - 0.1, NEAR], ['seat', X0 + CUT.left * U * 0.5, py(top) + 0.95, PIECE.z], ['film', PIECE.x, 0.02, PIECE.z + 0.9]],
     looks
   };
 }
