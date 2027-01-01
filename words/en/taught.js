@@ -133,9 +133,9 @@ export default {
       name: 'One piece of the net',
       lead: 'Pull its charge up and down. What does the net still know?',
       turns: 'It is being taught. Hold its charge: does the net find another way?',
-      fresh: 'Nobody has taught the net yet. Show it both, by turns.',
+      fresh: 'The net knows nothing yet. Show it both lamps, by turns.',
       body: [
-        'This is one of the {tnPieces} pieces. Under [[the metal|pull]] lies [[the way|way]] of the current. How high it is depends on how much [[charge|charge]] lies in the store behind it.',
+        'This is one of the {tnPieces} pieces. Under [[the metal|pull]] runs [[the current|way]]. How deep it may go depends on how much [[charge|charge]] lies in the store behind it. At the right stand [[the eight answers|asked]] of the whole net.',
         'A lesson puts a little charge in, or takes a little out. That is all that learning is here. Do it with your own hand, and the net says other things, though nobody has taught it.',
         'In truth there are two of each piece, side by side: one feels the net as it is, the other as it should be. What lies between them moves the charge.',
         'The store is not quite tight, and what it knows runs out. How fast, nobody has said. In today’s machine the same is true of every bit of memory, and there it is written anew all the time.'
@@ -162,9 +162,9 @@ export default {
     machine: { empty: 'no packages', speck: 'the net' },
     package: { empty: 'no chip', speck: 'the net' },
     chip: { empty: 'no fields', speck: 'the net' },
-    blocks: { net: 'the net', lamps: 'two lamps', asked: 'its eight answers' },
+    blocks: { net: 'the net', lamps: 'two lamps', asked: 'the net’s eight answers' },
     gate: { empty: 'no gate', speck: 'a piece' },
-    switch: { charge: 'its charge', way: 'the current’s way', pull: 'the metal' }
+    switch: { charge: 'its charge', way: 'the current', asked: 'the net’s eight answers', pull: 'the metal' }
   },
   parts: {
     mind: {
@@ -185,8 +185,9 @@ export default {
     gate: { empty: { name: 'an empty place', line: 'Gates stand here in other machines.' }, speck: { name: 'one piece', line: 'A switch that is never only on or off.' } },
     switch: {
       charge: { name: 'its charge', line: 'What it has learned: the more, the further open.' },
-      way: { name: 'the current’s way', line: 'What gets through, more or less.' },
+      way: { name: 'the current', line: 'The deeper the blue, the more gets through.' },
       pull: { name: 'the metal over the way', line: 'It pulls as hard as the charge tells it.' },
+      asked: { name: 'the net’s eight answers', line: 'They change with every piece, and with this one too.' },
       atoms: { name: 'the silicon', line: 'As in every switch.' }
     }
   }
