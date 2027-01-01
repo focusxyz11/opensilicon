@@ -67,7 +67,7 @@ export default {
     /* what shakes both of them: a wave that grows wilder along its way, and one grip that goes along it */
     c.font = '600 13.5px Inter, system-ui, sans-serif'; const text = `‹ ${say('labels.shaking')} ›`, long = c.measureText(text).width + 34, start = x0 + long / 2, till = x0 + w - long / 2, xk = start + (till - start) * (h.s.noise - 0.02) / 0.48, high = wide ? 13 : 11, tall = wide ? 34 : 30, yq = x => ys - high * (0.06 + 0.94 * (x - x0) / w) * Math.sin(2 * Math.PI * 17 * (x - x0) / w), way = (a, b) => Array.from({ length: 1 + Math.max(1, Math.ceil((b - a) / 2)) }, (_, n) => { const x = Math.min(b, a + n * 2); return [x, yq(x)]; });
     /* where the shaking begins to count, and a pointer on the grip that comes to stand there */
-    const least = start + (till - start) * (LEAST - 0.02) / 0.48, over = ys - tall / 2; g.line([[least, over - 7], [least, over - 1]], P.quiet, 1.6); lab(least - 5, over - 15, pct(LEAST, 0), 'r'); g.line([[xk, over - 5], [xk, over + 2]], P.accent, 2.4);
+    const least = start + (till - start) * (LEAST - 0.02) / 0.48, over = ys - tall / 2; g.line([[least, over - 7], [least, over - 1]], P.quiet, 1.6); if (xk < least) lab(least + 5, over - 15, pct(LEAST, 0)); else lab(least - 5, over - 15, pct(LEAST, 0), 'r'); g.line([[xk, over - 5], [xk, over + 2]], P.accent, 2.4);
     g.line(way(xk, x0 + w), P.quiet, 1.4, null, 0.6); g.line(way(x0, xk), P.ink, 2);
     /* held at its end, so that the ring of the keys does not lie over its name */
     const end = long / 2 + 3; h.hold('noise', { at: [xk - end, ys], on: [xk - end - 7, ys - 24, 2 * end + 14, 48], to: ([x], s) => { s.noise = clamp(0.02 + 0.48 * (x + end - start) / (till - start), 0.02, 0.5); }, by: [(till - start) / 48, 0] });

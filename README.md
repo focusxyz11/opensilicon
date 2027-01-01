@@ -25,7 +25,7 @@ An open lab where you take today's computer apart and invent the next one, in on
 - **Find the problem.** The lab says which layer holds the machine up, and why. Every layer has one thing to change, by a slider or, at seven of eight, by the thing itself. The race shows what that did, and what it cost. Go far enough and the problem moves.
 - **Take the dare.** Can you get twice the words? There is more than one way. Or think a rule away, always marked *Not real*.
 - **Build it for somebody.** A night nurse, an old library: each has two wishes. Then comes one with something wrong in it.
-- **Change the machine.** "What if the memory could add?" One layer changes, and that forces the next to. Six machines race by one law, judged by words, energy, money, errors or heat. Or borrow parts from a brain, even a mind that goes on learning. None always wins.
+- **Change the machine.** "What if the memory could add?" One layer changes, and that forces the next to. Six machines race by one law, judged by words, energy, money, errors or heat. A seventh writes no words: you teach it. Or borrow parts from a brain. None always wins.
 - **Go in.** At every layer the dial goes from the plate to the thing itself, and on to the idea. Choose a word, take a memory off, send a number over the Chip, set a sum. In another machine, make a slow switch shorter until it forgets.
 - **Look closer.** Click any thing: it comes forward, with its story, something to do, and several ways on. Page and picture light each other up.
 - **Follow the heat.** Take it through every place: it shows where the engines say it is made.

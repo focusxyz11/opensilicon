@@ -70,7 +70,7 @@ export function block(stage, group, b) {
   const back = wayOf([[0, 0, 12.8], [0, 0, 15.7]]);
   return {
     grip: { k: 'serves', at: () => [lay.from + lay.wide, Y + 1.6, FRONT], on: n => { const u = Math.log2(n), i = Math.min(EDGE.length - 2, Math.floor(u)); return [mix(EDGE[i], EDGE[i + 1], u - i), Y + 1.6, FRONT]; }, hold: n => { hand = n && Math.log2(n); } },
-    /* one of its many adders, where all of them are seen; once it has no work any more (set.idle, lab/cases.js) it stays dark while the others go on. Until then, once it was found, it is blue at every moment of the beat: grey is what waits, and whoever comes back to it would find it as one of those */
+    /* one of its many adders, where all of them are seen; once it has no work any more (set.idle, lab/cases.js) it stays dark while the others go on. Until then, once it was found, it has the colour of what is wrong at every moment of the beat, as the late gate has (places/plates/gate.js): blue is what works, grey what waits */
     one: () => { const g = adderAt(ONE, now); return [[g.x, g.x + g.wide, Y, Y + 5.4, -14.5, 13]]; },
     update(t, { set = {}, dt = 0, real = dt, still }) {
       const want = set.serves ?? 1, answers = set.answers ?? 1;
@@ -86,7 +86,7 @@ export function block(stage, group, b) {
       for (let i = 0; i < STEPS; i++) { const v = u - i * 0.005, x = reach(v), up = now > 1 ? smooth(first + 1, g.from - 0.5, x) : 0; go.put(i, x, Y + mix(0.75, high, up), cz(i) + 1.3, v > 0.12 && v < (now > 1 ? 0.57 : 0.4) ? 0.52 : 0); }
       for (const q of slices) {
         const mine = q.j * now / MOST, at = 0.12 + (now > 1 ? 0.4 * mine / Math.max(1, works) + 0.05 : 0.26), run = now > 1 ? 0.012 : 0.03, on = mine < works && Math.floor(mine) !== idle ? smooth(at + (7 - q.k) * run, at + 0.1 + (7 - q.k) * run, u) * (1 - smooth(0.82, 0.92, u)) : 0;
-        b.tint(q.n, 'wait', 'work', Math.floor(mine) === wrong ? Math.max(on, known) : on);
+        if (Math.floor(mine) === wrong && known > 0) b.tint(q.n, on > 0.5 ? 'work' : 'wait', 'warm', known); else b.tint(q.n, 'wait', 'work', on);
       }
       /* and every sum goes back */
       for (let i = 0; i < MOST; i++) {

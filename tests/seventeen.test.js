@@ -553,3 +553,20 @@ test('on a phone the list is the page with all the pictures, and one line leads 
     await press('.ask-up'); await opened('all'); assert.equal(await page.evaluate(() => document.querySelector('.ask-pane').scrollWidth - document.querySelector('.ask-pane').clientWidth), 0); assert.deepEqual(errors, []);
   } finally { await page.close(); server.close(); }
 });
+
+test('on a phone no sentence under the picture of a question covers the first one of its text, however far one pulls; and at a desk what one tries stays beside its heading as long as that stands on the page', { skip }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 390, height: 844 } }), to = async q => { await page.goto('about:blank'); await page.goto(`${server.url}?batch=1#ask-${q}-read`); await page.waitForFunction(() => window.__lab?.ready && window.__lab.question.worlds.now().ready, null, { timeout: 120000 }); await page.evaluate(() => { window.__lab.stage.render = () => {}; }); };
+  try {
+    for (const q of ['fluid', 'perfect', 'time']) {
+      await to(q); for (const v of [0, 0.25, 0.5, 1]) {
+        const over = await page.evaluate(async v => {
+          const e = document.querySelector('.worlds-hand input'), l = window.__lab, n = l.frames; e.value = v * 1000; e.dispatchEvent(new Event('input')); while (l.frames < n + 20) await new Promise(r => setTimeout(r, 20));
+          const box = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }; return Math.max(...[...document.querySelectorAll('.worlds-fig > p')].filter(p => p.textContent && p.getClientRects().length).map(p => box(p).bottom)) - box(document.querySelector('.worlds-text .worlds-stands')).top;
+        }, v); assert.ok(over < 0, `${q} at ${v}: ${Math.round(over)} px of it`);
+      }
+    }
+    await page.setViewportSize({ width: 1440, height: 900 }); await to('fluid');
+    const at = (s, off) => page.evaluate(async ([s, off]) => { const p = document.querySelector('.ask-pane'), l = window.__lab; p.scrollTop += p.querySelector(`section[data-scene=${s}]`).getBoundingClientRect().top - p.getBoundingClientRect().top + off; const n = l.frames; while (l.frames < n + 4) await new Promise(r => setTimeout(r, 20)); return l.question.worlds.now().scene; }, [s, off]);
+    assert.equal(await at('try', -400), 'try', 'its words can be read, half way down'); assert.equal(await at('try', -4), 'try'); assert.equal(await at('try', 60), 'ai');
+  } finally { await page.close(); server.close(); }
+});

@@ -158,7 +158,7 @@ export default {
   trust: {
     short: 'What can we trust, if nobody can check it?', ask: 'What can trust rest on when a system is too complex to inspect or test?',
     stands: 'Every day we lean on machines that nobody can fully check.',
-    drag: 'A fault may hide anywhere. Blue is what one day tries. Widen the adder by its bar, click to cut it. The dot adds machines.',
+    drag: 'A fault may hide anywhere. Blue is what one day tries. Widen the adder by its bar, click to cut it. Where some is left untried, a dot adds machines.',
     dare: 'Add numbers of 64 bits, with all of it tried within a day, the joins too.',
     won: '{score}',
     lost: 'Not yet.',
