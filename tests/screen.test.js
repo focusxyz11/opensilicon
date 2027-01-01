@@ -248,6 +248,19 @@ test('at a desk the name of a machine is read whole over its large number, howev
   assert.deepEqual(wrong, []);
 });
 
+test('inside a layer, at a desk, neither the name nor the picture moves when more answers are asked for', { skip }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), wrong = [];
+  const after_ = async n => { const from = await page.evaluate(() => window.__lab.frames); await page.waitForFunction(k => window.__lab.frames >= k, from + n, { timeout: 60000 }); }, top = () => page.evaluate(() => document.querySelector('.caption h1').getBoundingClientRect().top);
+  try {
+    await page.goto(`${server.url}?batch=1#chip-larger~flows`); await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 60000 }); await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+    for (const at of ['chip/larger~flows', 'switch/larger', 'blocks/larger~adds', 'machine/real']) {
+      await page.evaluate(a => { window.__lab.pull('answers', 1); window.__lab.be(a); }, at); await after_(25); const was = await top();
+      for (const n of [2, 30]) { await page.evaluate(n => window.__lab.pull('answers', n), n); await after_(25); if (await page.evaluate(() => document.querySelector('.did').hidden)) wrong.push(`${at}, ${n}: nothing is told`); const now = await top(); if (Math.abs(now - was) > 2) wrong.push(`${at}, ${n}: the name moves by ${(now - was).toFixed(0)}`); }
+    }
+  } finally { await page.close(); server.close(); }
+  assert.deepEqual(wrong, []);
+});
+
 test('on a phone whose browser keeps its bars the picture has its size, no words lie on it, a pull moves neither, and a finger moves the dial', { skip }, async () => {
   const server = await serve(), wrong = [];
   try {
