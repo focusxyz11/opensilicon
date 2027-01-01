@@ -46,7 +46,7 @@ import * as metal from '../engines/cast.js';
 import * as currents from '../engines/analog.js';
 import { ANSWER, PIECES as NET, TEACHING, WIDE as CROSSINGS } from '../engines/taught.js';
 import { SLOWER } from './lessons.js';
-import meeting, { MEETS, USUAL, NUMBERS as KEPT_HERE, STEPS as MARKS } from '../engines/meet.js';
+import meeting, { offOf, MEETS, NUMBERS as KEPT_HERE, STEPS as MARKS } from '../engines/meet.js';
 import spread from '../engines/spread.js';
 import onward, { ROWS, ALONG } from '../engines/onward.js';
 import { PACKAGE } from '../places/machine/size.js';
@@ -124,9 +124,9 @@ const analogNumbers = (answers, again = PULL.again.start) => {
 /* and of the net that teaches itself (engines/taught.js) */
 const taughtNumbers = () => ({ tnPieces: String(NET.length), tnCrossings: String(CROSSINGS ** 2), tnSlower: String(SLOWER), tnAnswer: (ANSWER * 1e9).toFixed(1), tnTeaching: TEACHING.toFixed(0), tnStore: String(figure('it-never-settles', 'holds').value) });
 /* and on one wire of it, where so many numbers meet (engines/meet.js, places/meet) */
-export const meetNumbers = (n = PULL.meet.start, missing = 0) => {   // missing: how much of the sum a hand has taken out, which every reading lacks
-  const values = runEngine(meeting, { meet: n }).values, v = { ...values, off: Math.hypot(values.off, missing / USUAL) }, percent = x => `${Math.round(100 * x)}%`, says = (k, x) => word(`analog.meets.${k}`, { n: x });
-  return { meets: String(n), meetsOff: v.off < 0.95 ? says('less') : says('about', v.off < 9.5 && Math.abs(v.off - Math.round(v.off)) > 0.15 ? v.off.toFixed(1) : String(Math.round(v.off))), meetsStep: v.step < 0.95 ? says('part') : says('about', v.step.toFixed(1)), meetsMeant: KEPT_HERE.slice(0, n).reduce((a, b) => a + b, 0).toLocaleString('en-US'), meetsDoor: `${Math.round(v.door)}%`, meetsTakes: percent(v.takes), meetsDear: percent(runEngine(meeting, { meet: MEETS[0] }).values.takes), meetsSteps: String(MARKS) };
+export const meetNumbers = (n = PULL.meet.start, gone = 0) => {   // gone: how many a hand has taken out, which tremble no more
+  const values = runEngine(meeting, { meet: n }).values, v = { ...values, off: offOf(n, gone) }, half = Math.round(v.off * 2) / 2, percent = x => `${Math.round(100 * x)}%`, says = (k, x) => word(`analog.meets.${k}`, { n: x });
+  return { meets: String(n), meetsOff: v.off < 0.9 ? says('less') : half === 1 ? says('single') : says('about', `${Math.floor(half)}${half % 1 ? '½' : ''}`), meetsStep: v.step < 0.95 ? says('part') : says('about', v.step.toFixed(1)), meetsMeant: KEPT_HERE.slice(0, n).reduce((a, b) => a + b, 0).toLocaleString('en-US'), meetsDoor: `${Math.round(v.door)}%`, meetsTakes: percent(v.takes), meetsDear: percent(runEngine(meeting, { meet: MEETS[0] }).values.takes), meetsSteps: String(MARKS) };
 };
 /* what the chips of that machine keep and do, for so many answers (engines/spread.js), and one field of adders in one of them, for so many words at once */
 const inFlow = (answers, chips, words = 1) => { const s = runEngine(spread, { answers, chips }).values, o = runEngine(onward, { words }).values, percent = v => `${Math.round(100 * v)}%`; return { mindTakes: percent(s.mind), saidTakes: percent(s.said), asked: String(answers), chipsWork: String(s.work), chipsWait: String(chips - s.work), beats: String(o.beats), used: String(o.used), rows: String(ROWS), rowsWork: String(ROWS) }; };

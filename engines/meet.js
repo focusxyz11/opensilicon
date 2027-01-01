@@ -24,6 +24,8 @@ export const TREMBLES = offBy(FRESH * AGED, DOORS).current;                     
 /* chance has many beginnings: from this one the first readings that are seen lie as widely apart as the law says, not by luck closer or wider (tests/meet.test.js) */
 export const sharesAt = (i, r) => NUMBERS[i] + TREMBLES * USUAL * Math.sqrt(-2 * Math.log(1 - chance(i, r * 2 + 10701))) * Math.cos(2 * Math.PI * chance(i, r * 2 + 10702));
 export const stepOf = n => n * LARGEST / STEPS;
+/* and how far off a reading is, in numbers of usual size, with so many of the n taken out: what trembles, and the step of the door */
+export const offOf = (n, gone = 0) => Math.hypot(TREMBLES * Math.sqrt(n - gone), stepOf(n) / USUAL / Math.sqrt(12));
 /* one reading of n numbers, without those in `out`: what arrives, what the door makes of it, and what the sum should be */
 export function reading(n, r, out = new Set()) {
   let sum = 0, meant = 0;
@@ -42,7 +44,7 @@ export default {
     part: { unit: '% of the usual sum that a reading is off', kind: 'modeled' }, takes: { unit: 'times what an adder of today takes, for each number', kind: 'modeled' }, door: { unit: '% of that at the doors', kind: 'modeled' }
   },
   run({ meet }) {
-    const { less, doors, energy } = analog.run({ noise: FRESH * AGED, rows: meet, bits: DOORS }).values, step = stepOf(meet) / USUAL, off = Math.hypot(TREMBLES * Math.sqrt(meet), step / Math.sqrt(12)), takes = 1 / less;
+    const { less, doors, energy } = analog.run({ noise: FRESH * AGED, rows: meet, bits: DOORS }).values, step = stepOf(meet) / USUAL, off = offOf(meet), takes = 1 / less;
     return {
       values: { off, step, part: 100 * off * USUAL / (meet * (1 + LARGEST) / 2), takes, door: 100 * doors / energy },
       verdict: takes > 1 ? 'The door costs more than the currents save.' : off > 1 ? 'It is cheap, and one number more or less is lost in it.' : 'It is cheap, and one number still counts.',
