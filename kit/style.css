@@ -693,7 +693,8 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body.layer .big-ask { top: 48px; width: max-content; max-width: calc(100% - 320px); padding-block: 4px 6px; font-size: min(24px, 2.1vw); line-height: 1.08; } body.layer .big-ask:has(em:not(:empty)) { top: 25px; } body.layer .big-ask.long { width: calc(42em + 40px); font-size: min(18px, 1.55vw); } body.layer .big-ask small { display: inline; margin-left: 10px; white-space: nowrap; }
 }
 /* inside a layer, at a desk: what a pull did takes the rows that it empties and no more, in one line, so neither the name nor the picture moves under the hand */
-@media (min-width: 901px) { body:not(.stack) .caption .did { width: auto; } body:not(.stack) .caption .did .strip { width: min(430px, 100%); margin-inline: auto; } body:not(.stack) .caption .did .before { display: none; } }
+@media (min-width: 901px) { body:not(.stack) .caption .did { width: auto; } body:not(.stack) .caption .did .strip { width: min(430px, 100%); margin-inline: auto; } }
+body:not(.stack) .caption .did .before { display: none; }
 /* a layer on the stack, at a desk: the picture has the page. Under it the name, one sentence and one line; beside that the one thing to pull, and what it gives as one large number, at the same place at every layer */
 @media (min-width: 901px) {
   body.layer .caption { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 18px; } body.layer .caption .now { flex: 0 0 100%; }

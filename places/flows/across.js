@@ -173,9 +173,10 @@ export function createAcross(stage, kit) {
     const names = labelsOf('chip', 'flows'), l = (id, x, y, z, more) => ({ id, text: names[id], at: [x * N, UP + y * N, z * deep * N], w: 1, ...more }), f = fill(), all = { id: 'chain', text: say('all', f) }, wider = asked > want && more() && { id: 'next', text: say('more', { k: String(more()) }), is: 'does', do: lay().do, w: 1 };
     /* the name goes with the numbers, and gives way where others stand at the edge */
     const x = (near() + slid) * PITCH, row = { ...l('row', x, RIDE + 0.5, BACK), w: smooth(small ? 9 : 11.5, small ? 7 : 9.5, x) * smooth(wider ? -8 : -WIDE / 2, wider ? -6 : 1 - WIDE / 2, x) };
-    const on = [row, l('field', -11.1, 1, BACK + DEEP * 0.25, { on: true }), l('memory', 5, 1, BACK + DEEP * 0.25, { on: true })];
-    if (small) return [...(wider ? [{ ...wider, at: [0, UP + 0.7 * N, BACK * deep * N] }] : []), ...on];
-    return [...(wider ? [{ ...wider, at: [-(WIDE + GAP) / 2 * N, UP + 0.7 * N, (BACK + 2.2) * N] }] : []), ...(1 - lies.mind > 0.12 ? [l('said', SEEN + 0.4, 0.3, BACK + DEEP * 0.82, { beside: true, on: true })] : []), ...on, l('next', WIDE / 2 + GAP / 2, 0.4, BACK + 2.2), { ...l('chain', SEEN + 0.4, 0.3, CHAIN + STEP * 2.5, { beside: true, on: true }), ...all }];
+    const rests_ = 1 - smooth(0.02, 0.2, Math.abs(slid)), on = [row, l('field', -11.1, 1, BACK + DEEP * 0.25, { on: true, w: rests_ }), l('memory', 5, 1, BACK + DEEP * 0.25, { on: true, w: rests_ }), { ...l('next', WIDE / 2 + GAP / 2, 0.4, small ? BACK : BACK + 2.2), w: rests_ }];   // while the chips go by no name stands on another's place
+    const wants = wider ? [{ ...wider, at: [(small ? -12.5 : -(WIDE + GAP) / 2) * N, UP + 0.7 * N, (small ? BACK * deep : BACK + 2.2) * N] }] : [];   // over those that wait
+    if (small) return [...wants, ...on];
+    return [...wants, ...(1 - lies.mind > 0.12 ? [l('said', SEEN + 0.4, 0.3, BACK + DEEP * 0.82, { beside: true, on: true })] : []), ...on, { ...l('chain', SEEN + 0.4, 0.3, CHAIN + STEP * 2.5, { beside: true, on: true }), ...all }];
   }
   const place = { group, update, holds, pick, grab, labels, bars: () => [], telling, spots, values: () => { const { n, ...more } = fill(); return more; },
     /* for the look check and the tests */
