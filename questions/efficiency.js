@@ -14,7 +14,7 @@ export default {
   get start() { const kept = H.begin(); if (kept) return kept; return [0.36, H.s.turn % 3 === 2 ? 0.95 : 0.66]; },
   input: (u, v) => { const s = H.state(u, v); return { cheaper: s.cheaper, appetite: s.appetite, passed: s.passed, limit: Math.min(MOST, s.limit) }; },
   read: (o, say, i) => {
-    const away = o.values.away > 0.004, dear = o.values.price > 1 / i.cheaper + 0.01;
+    const away = o.values.away > 0.005, dear = o.values.price > 1 / i.cheaper + 0.01;
     return { reads: [[pct(1 / i.cheaper, 0), 'each', i.cheaper < 3.95], [times(o.values.given), 'asked'], [times(o.values.total), 'total', o.values.total > 1.01]], score: null, said: say(`labels.${away && dear ? 'both' : away ? 'gaveAway' : dear ? 'gavePrice' : 'gaveNone'}`, { energy: pct(o.values.total, 0), away: pct(o.values.away, 0), price: pct(o.values.price, 0) }) };
   },
   draw: H.draw((g, o, say, i, h) => {
@@ -38,8 +38,9 @@ export default {
 
     /* what one answer costs those who ask: the energy in it, and what is kept of the saving */
     if (priced) {
-      const x = wide ? cx - Math.min(lw - 20, 300) / 2 : side ? B.x + lw + 12 : B.x + 130, w = wide ? Math.min(lw - 20, 300) : B.x + B.w - 22 - x, y = side ? cy - 22 : first + all - 26, cost = 1 / i.cheaper, X = x + w * o.values.price, name = say(mine('price') && o.values.price - cost < 0.005 ? 'labels.floor' : 'labels.price');   // why it goes no lower
+      const x = wide ? cx - Math.min(lw - 20, 300) / 2 : side ? B.x + lw + 12 : B.x + 130, w = wide ? Math.min(lw - 20, 300) : B.x + B.w - 22 - x, y = side ? cy - 24 : first + all - 26, cost = 1 / i.cheaper, X = x + w * o.values.price, name = say(mine('price') && o.values.price - cost < 0.005 ? 'labels.floor' : 'labels.price');   // why it goes no lower
       track(x, y, w, 12); g.box(x, y, w * o.values.price, 12, P.warm, 0.75); g.box(x, y, w * cost, 12, P.ink, 0.75);
+      const kept = w * (o.values.price - cost); if (kept > 24) lab(x + w * cost, y + (side ? 15 : 17), say('labels.kept'));   // what is paid above the energy
       if (wide) lab(x + w, y - 24, name, 'r', true); else if (side) lab(x, y - 24, name, 'l', true); else lab(B.x, y - 1, name, 'l', true);
       h.hold('price', { at: [X, y + 6], by: [w / 50, 0], to: ([px], st) => { st.passed = clamp((1 - (px - x) / w) / Math.max(0.02, 1 - cost), 0, 1); } });
       g.knob(X, y + 6);
@@ -50,7 +51,7 @@ export default {
     const along = f => Array.from({ length: 61 }, (_, k) => { const m = 8 ** (k / 60); return [X(m), Y(f(wantOf(1 / m, i.appetite, i.passed)))]; });
     g.box(px, py, w - 4, high / 2, P.hot, 0.07); g.box(px, mid, w - 4, high / 2, P.ink, 0.03); g.box(four, mid, px + w - 4 - four, high / 2, P.accent, 0.13); g.line([[px, mid], [px + w - 4, mid]], P.quiet, 1, [6, 5]);
     const dot = [X(i.cheaper), Y(o.values.total)], rail = foot + 8, end = [X(8), Y(wantOf(1 / 8, i.appetite, i.passed))], least = 1 - i.passed * 7 / 8;
-    track(end[0] - 4, py, 8, high); track(px, rail - 4, w, 8); g.box(four - 1, rail - 6, 2, 12, P.ink, 0.6);
+    track(end[0] - 4, py, 8, high); track(px - 4, rail - 4, X(CHEAPEST) - px + 8, 8); g.box(four - 1, rail - 6, 2, 12, P.ink, 0.6);
     g.line(along(t => t), up ? P.hot : P.ink, 2, [3, 5], 0.6);
     g.line(along(t => Math.min(t, i.limit)), up ? P.hot : P.ink, 2.8);
     /* from the hand up to what comes of it; it does not run through the words that lie in its way */
@@ -60,7 +61,7 @@ export default {
     g.dot(...dot, 6, '#f5f2eb'); g.dot(...dot, 4, up ? P.hot : P.ink);
     lab(px + 8, py + m, say('labels.more')); lab(px + 8, words, say('labels.less'));
     lab(four, rail + 11, say('labels.cheaper'), 'c', true);
-    h.hold('cheaper', { at: [dot[0], rail], near: p => Math.abs(p[0] - dot[0]) < 24 && Math.abs(p[1] - rail) < 24, by: [w / 50, 0], to: ([x], st) => { st.cheaper = clamp(8 ** ((x - px) / w), 1, CHEAPEST); } });
+    h.hold('cheaper', { at: [dot[0], rail], near: p => Math.abs(p[0] - dot[0]) < 24 && Math.abs(p[1] - rail) < 24, by: [w / 50, 0], to: ([x], st) => { st.cheaper = x < px + 4 ? 1 : clamp(8 ** ((x - px) / w), 1, CHEAPEST); } });   // whoever is as good as at its beginning is at it
     g.knob(dot[0], rail);
     h.hold('appetite', { at: end, by: [0, high / 40], to: ([, y], st) => { if (least > 0.97) return; const f = 0.5 - (y - py) / high, t = Math.exp(f * 2 * (f > 0 ? HIGH : DEEP)); st.appetite = clamp(Math.log(t * 8) / -Math.log(least), LEAST, HUNGRIEST); } });
     g.knob(...end); lab(end[0] - 12, name, say('labels.appetite'), 'r', true);   // on the side the line does not come from; and where there is no room under it, over all of it
