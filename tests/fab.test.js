@@ -166,6 +166,7 @@ test('the page tells of every step, in short paragraphs, and what it names is in
       for (const b of body) { assert.ok(plain(b).split(/\s+/).length <= 75, `${at}: a paragraph is long`); assert.doesNotMatch(b, /—|!/, at); for (const [, w, to] of b.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok(MADE[p.room ?? room[id]][(to ?? w).toLowerCase()], `${at} leads to ${to ?? w}`); }
       for (const c of p.cite) assert.ok(sourceOf(c), `${at}: ${c}`);
       if (p.thing) assert.ok(MADE.line[p.thing], at);
+      if (p.opens) assert.ok(TOOLS[p.opens] && p.thing === p.opens && TOLD.line[p.opens].is, `${at}: the sentence beside the machine opens it here too`);
       if (p.picks) {
         const told = said.parts[k].picks;
         assert.deepEqual(Object.keys(told), Object.keys(p.picks), at);
@@ -352,6 +353,10 @@ test('the machine that carves: more volts, straighter and quicker; too few, and 
   const d = way[0]; d.shots.slice(1).forEach((s, i) => assert.ok(s.every((v, k) => v <= d.shots[i][k])));
   const kinds = new Set(), wire = CUT.sky + CUT.film + CUT.deep; for (let y = 0; y < CUT.high; y++) for (let x = 0; x < CUT.wide; x++) { kinds.add(startsAs(x, y)); if (y >= wire) assert.equal(d.shots.at(-1)[y * CUT.wide + x], 1); }
   assert.ok(kinds.has(GLASSY) && kinds.has(FILMED)); assert.equal(CUT.pitch, printer.SPOT.pitch, 'the lines are those that Print has left');
+});
+
+test('whoever reads meets every machine that is cut open, by the sentence that stands beside it', () => {
+  assert.deepEqual(Object.values(CHAPTERS.at(-1).parts).map(p => p.opens).filter(Boolean), Object.keys(TOOLS));
 });
 
 test('every machine that is cut open has its hand, its numbers and its words', () => {

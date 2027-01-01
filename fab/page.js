@@ -41,6 +41,7 @@ export function createPage(host, { say, still, onOpen, onThing, onAsk }) {
     parts.forEach(k => {
       const s = add(c, k, el('section', 'claim'));
       s.append(el('h3', '', say(`${at}.parts.${k}.name`)));
+      if (c.parts[k].opens) para(s, say(`things.line.${c.parts[k].opens}.is`));
       for (let n = 0; say(`${at}.parts.${k}.body`)[n]; n++) para(s, say(`${at}.parts.${k}.body.${n}`));
       if (c.parts[k].picks) s.append(...picksOf(c.parts[k].picks, `${at}.parts.${k}.picks`, s));
       if (k === parts.at(-1)) { const t = el('p', 'turn'); t.append(el('b', '', say('page.turn')), ' ', say(`${at}.turn`)); s.append(t); const go = button('page-look', word('lab.page.look'), () => setOpen(false)); s.append(go); }

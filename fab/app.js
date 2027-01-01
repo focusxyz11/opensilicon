@@ -577,7 +577,7 @@ function draw(nowMs) {
   for (const [k, sc] of Object.entries(scenes)) if (into <= 1 || room_ !== k) sc.group.visible = false;
   if (into <= 1 || room_ !== 'line') { redo.scene.group.visible = false; redo.away(); }
   if (into <= 1 || room_ !== 'line') { document.body.classList.remove('lining', 'cut', 'following'); }
-  off(redo.strip, into <= 1 || room_ !== 'line' || (small() && redo.inside()) || (redo.inside() && redo.cut())); redo.tick(into > 1 && room_ === 'line' && redo.inside() && !page.isOpen()); off(redo.panel, into <= 1 || room_ !== 'line' || redo.inside());
+  off(redo.strip, into <= 1 || room_ !== 'line' || (small() && redo.inside()) || (redo.inside() && redo.cut())); redo.tick(into > 1 && room_ === 'line' && redo.inside()); off(redo.panel, into <= 1 || room_ !== 'line' || redo.inside());
   if (into > 1) (room_ === 'line' ? drawLine(dt, 1 - smooth(0, 1, into - 1)) : scenes[room_] ? drawScene(dt, 1 - smooth(0, 1, into - 1)) : drawInside(dt, nowMs, 1 - smooth(0, 1, into - 1)));
   if (into <= 1 || room_ !== 'mind') tellWords([]);
   mark();
