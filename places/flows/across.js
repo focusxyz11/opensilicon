@@ -3,8 +3,8 @@
    chip, for what this one keeps is a small piece of the mind. In front lie all the chips that one mind takes, small. A group of them keeps
    one layer of it, and one way goes through all the groups, turning at the end of each row. Where an answer is, a group is lit; all others wait.
    Nothing is played: where everything is follows from how far the first answer has come, and what each chip keeps from engines/spread.js. By itself it goes slowly over
-   the chip that is seen, and quickly through all the others. By hand: a row of numbers is pulled along, and over the edge into the
-   next chip; any group is gone to by a click; and where answers find no room, the mind is laid over more chips. Orange is on its way, blue is
+   the chip that is seen, and quickly through all the others. By hand: wherever the chip is taken hold of, the row comes to the hand and goes with it, over the edge and, let go there, into the
+   next chip; what it has passed keeps a little of its light, so that one sees what was used. Any group is gone to by a click; and where answers find no room, the mind is laid over more chips. Orange is on its way, blue is
    at work, cream remembers the mind and deeper cream what the answers have said. */
 
 import { chance, createBuilder, createBalls, middle, mix, smooth, within } from '../stack/parts.js';
@@ -29,9 +29,11 @@ const STRIPS = (() => {
   return [...list, { kind: 'middle', x0: -1.15, x1: 1.15 }, ...list.map(s => ({ kind: s.kind, x0: -s.x1, x1: -s.x0 })).reverse()];
 })();
 const PARTS = STRIPS.flatMap((s, i) => (s.kind === 'field' ? [0, 1].map(h => ({ ...s, i, z0: BACK + 0.3 + h * DEEP / 2, z1: BACK + (h + 1) * DEEP / 2 - 0.3 })) : [{ ...s, i, z0: BACK + 0.3, z1: BACK + DEEP - 0.3 }]));
+const USED = STRIPS.filter(s => s.kind !== 'edge'), OVER = 0.47;   // the strips that do something with the numbers; and from where on, in groups from the middle, a row that is let go is over the edge
 const MEMORY = PARTS.filter(p => p.kind === 'memory');
 const TALL = { edge: 0.6, field: 0.85, memory: TOP, middle: 0.85 }, TONE = { edge: 'edge', field: 'field', memory: 'bare', middle: 'centre' }, LIT = { edge: 'moves', field: 'work', memory: 'memory', middle: 'work' };
 const tileAt = i => { const r = Math.floor(i / IN_ROW), k = i % IN_ROW; return [-SEEN + (r % 2 ? IN_ROW - 1 - k : k) * TILE, CHAIN + r * STEP]; };
+const TRAIL = 0.42;                              // how much of its light a strip keeps once the numbers have passed
 const CROSS = 5.5, HURRY = 26, PAUSE = 1.6;     // drawn: seconds for one chip; groups a second while no number is on the one that is seen; seconds it stands after a hand has let go
 /* where each answer is, in groups from the first, when the first of them has come through `gone`: they follow each other, not quite evenly, and past one for each group some share one */
 export const fronts = (gone, many) => Array.from({ length: Math.min(many, STAGES) }, (_, k) => { const apart = STAGES / Math.min(many, STAGES); return (((gone - k * apart - (k ? chance(k, 1) * Math.min(0.9, apart - 1) : 0)) % STAGES) + STAGES) % STAGES; });
@@ -58,18 +60,20 @@ export function createAcross(stage, kit) {
 
   /* gone: how many chips the first answer has come through, each chip half before and half after its middle; here: which chip is seen; slid: how far the picture still has to go to it */
   let gone = -0.62, here = 0, slid = 0, want = 1, chips = CHIPS[0], asked = 1, lies = spread.run({ chips, answers: 1 }).values, mind = lies.mind, said = lies.said, pale = 0, quiet = null, tells = null, held = false, rests = 0, shown = 0, small = false, close = null, hurry = 0, seen = 0, each = 0, deep = 1, stands = false, moving = false;
+  let hand = null, mine = 0, took = false, came = 0;   // hand: where it wants the row, mine: where the row is that it took, both in groups from the middle; took: that row is still where the hand left it; came: for how long it is still said that they have come to another group
   const lit = new Float32Array(STAGES), wrap = v => ((v % STAGES) + STAGES) % STAGES, off = f => wrap(f - here + STAGES / 2) - STAGES / 2;   // from the middle of the chip that is seen, in groups
   const now = () => fronts(gone, want).map(off), near = () => now().reduce((a, d) => (Math.abs(d) < Math.abs(a) ? d : a), 99);
   const EDGE = (SEEN - 1.2) / PITCH, FAR = SEEN / PITCH + 0.02;       // so far from the middle a row of numbers is still in the picture
   function step(dt) {
     if (held) return;
     if (rests > 0) { rests -= dt; return; }
+    took = false;
     const on = now().some(d => d > -FAR && d < FAR), ahead = Math.min(...now().map(d => wrap(-FAR - d)));   // how far the next one still is from coming in
     hurry = on ? 0 : Math.min(HURRY, hurry + dt * 60);
     gone += on ? dt / CROSS : Math.min(ahead + 1e-4, dt * Math.max(0.6, hurry));
     if (gone > STAGES * 1e4) gone -= STAGES * 1e4;
   }
-  const go = i => { slid = 0; here = i; gone = i - 0.62; rests = 0; };
+  const go = i => { slid = 0; took = false; hand = null; came = 0; here = i; gone = i - 0.62; rests = 0; };
 
   /* state: places/own.js */
   function update({ zoom, level, made, style, dt, still, held: paused, room, unit, set, pull, small: narrow, size, wider = 1, close: near_ }) {
@@ -82,8 +86,10 @@ export function createAcross(stage, kit) {
     moving = level > 1.95 && !paused && !still;
     if (still && !stands) { gone = here - 0.18; stands = true; } else if (moving) { stands = false; step(Math.min(dt, 0.1)); }
     slid = held ? slid : slid * (still ? 0 : Math.exp(-dt / 0.22)); if (Math.abs(slid) < 1e-3) slid = 0;
-    /* pulled over the edge: when the hand has let go that chip comes to the middle, and the numbers with it */
-    if (quiet !== null && !held && (quiet += dt) > 0.3) { quiet = null; const d = near(); if (Math.abs(d) > 0.54 && Math.abs(d) < 1 && here + Math.sign(d) >= 0 && here + Math.sign(d) < STAGES) { here += Math.sign(d); slid += Math.sign(d); } }
+    /* the row comes to the hand, and stays with it. Let go over the edge, the chip there comes to the middle, and the numbers with it */
+    if (hand !== null) { const by_ = (hand - mine) * (still || Math.abs(hand - mine) < 1e-3 ? 1 : 1 - Math.exp(-dt / 0.06)); gone += by_; mine += by_; if (hand === mine && !held) hand = null; }
+    came = Math.max(0, came - dt);
+    if (quiet !== null && !held && (quiet += dt) > 0.3) { quiet = null; hand = null; const to = mine > OVER ? 1 : mine < -0.54 ? -1 : 0; if (to && here + to >= 0 && here + to < STAGES) { here += to; slid += to; mine -= to; took = false; came = 5; } }
     const v = view(room, unit, small), list = now(), rise = smooth(1.3, 1.8, level); if (deep !== v.deep) { deep = v.deep; each = 0; }
     /* the chips: a strip is lit while the numbers are over it */
     for (const c of three) {
@@ -91,15 +97,16 @@ export function createAcross(stage, kit) {
       b.set(c.bed, there ? cut([x - WIDE / 2, x + WIDE / 2, 0, 0.12, BACK, BACK + DEEP]) : null);
       PARTS.forEach((p, k) => {
         const mid = (p.x0 + p.x1) / 2, half = (p.x1 - p.x0) / 2, h = 0.12 + TALL[p.kind] * rise;
-        let on = 0; if (there) for (const d of list) on = Math.max(on, smooth(half + 1.5, half - 0.1, Math.abs((d - c.j) * PITCH - mid)));
+        let on = 0, was = 0; if (there) for (const d of list) { const far = (d - c.j) * PITCH - mid; on = Math.max(on, smooth(half + 1.5, half - 0.1, Math.abs(far))); if (far > 0) was = Math.max(was, TRAIL * smooth(1.2, 0.7, d - c.j)); }
+        const glow = Math.max(on * 0.92, was);
         /* memory is a tray: the mind's piece from the back, then what the answers have said, then room */
         const keeps = c.kept[k], put = (i, z0, z1) => b.set(i, there && z1 - z0 > 0.02 ? cut([x + p.x0, x + p.x1, 0.14, h + 0.42 * on, z0, z1]) : null), long = p.z1 - p.z0, to = p.z0 + long * mind;
         b.set(c.parts[k], there ? cut([x + p.x0, x + p.x1, 0.12, keeps ? 0.3 : h, p.z0, p.z1]) : null);
-        if (keeps) { put(keeps[0], p.z0, to); put(keeps[1], to + 0.05, to + long * said); b.tint(keeps[0], 'strip', 'memory', on * 0.92); } else b.tint(c.parts[k], TONE[p.kind], LIT[p.kind], on * (p.kind === 'edge' ? 0.5 : 0.92));
+        if (keeps) { put(keeps[0], p.z0, to); put(keeps[1], to + 0.05, to + long * said); b.tint(keeps[0], 'strip', 'memory', glow); } else b.tint(c.parts[k], TONE[p.kind], LIT[p.kind], p.kind === 'edge' ? on * 0.5 : glow);
         c.ribs[k].forEach((r, i) => { const w = (p.x1 - p.x0) / 4; b.set(r, there ? cut([x + p.x0 + (i + 1) * w - 0.05, x + p.x0 + (i + 1) * w + 0.05, h, h + 0.03, p.z0 + 0.15, p.z1 - 0.15]) : null); b.tint(r, 'rib', 'work', on * 0.5); });
       });
     }
-    roads.forEach((r, i) => { const x = (i - 1 - 0.5 + slid) * PITCH, k = here + i - 1; b.set(r, k > 0 && k < STAGES ? cut([x - GAP / 2, x + GAP / 2, 0.02, 0.2, BACK + 1.2, BACK + DEEP - 1.2]) : null); });
+    roads.forEach((r, i) => { const x = (i - 1 - 0.5 + slid) * PITCH, k = here + i - 1; b.set(r, k > 0 && k < STAGES ? cut([x - GAP / 2, x + GAP / 2, 0.02, 0.2, BACK + 1.2, BACK + DEEP - 1.2]) : null); b.tint(r, 'board', 'moves', 0.55 * Math.max(...list.map(d => smooth(2.4, 0.5, Math.abs((d + slid) * PITCH - x))))); });
     /* one that finds no room waits at the edge, and stays there */
     pale += ((asked > want ? 1 : 0) - pale) * (still ? 1 : 1 - Math.exp(-dt / 0.3));
     refused.forEach((q, l) => { const x = -WIDE / 2 - GAP / 2, h = 0.42 * pale * rise; b.set(q, pale > 0.02 ? nm(x - h, x + h, 0.24, 0.24 + 2 * h, laneZ(l) - h / deep, laneZ(l) + h / deep) : null); });
@@ -127,7 +134,7 @@ export function createAcross(stage, kit) {
   /* the next larger machine, while there is one */
   const more = () => CHIPS[CHIPS.indexOf(chips) + 1];
   /* what happens now, for the chip that is seen */
-  const telling = () => { const d = near(), on = Math.abs(d * PITCH) < WIDE / 2; return { on, text: say(asked > want ? 'full' : small ? 'all' : on ? 'on' : 'waits', fill()) }; };
+  const telling = () => { const d = near(), on = Math.abs(d * PITCH) < WIDE / 2; return { on, text: say(took ? (mine > OVER && here < STAGES - 1 ? 'let' : 'used') : asked > want ? 'full' : came ? 'came' : small ? 'all' : on ? 'on' : 'waits', { ...fill(), k: String(USED.filter(s => s.x1 < mine * PITCH).length), strips: String(USED.length), to: String(here + 2) }) }; };
   /* its things, each a list of boxes */
   const of = kind => PARTS.filter(p => p.kind === kind).map(p => nm(p.x0, p.x1, 0.12, 0.12 + TALL[p.kind], p.z0, p.z1));
   const rowBox = () => { const d = near(), x = Math.abs(d) < FAR ? (d + slid) * PITCH : -SEEN + 1.4; return nm(x - 0.75, x + 0.75, RIDE - 0.6, RIDE + 0.6, BACK + 0.2, BACK + DEEP - 0.2); };
@@ -152,26 +159,27 @@ export function createAcross(stage, kit) {
     if (shown < 1 || (!hit && !(on && Math.abs(on[0]) < SEEN * N && on[2] > BACK * deep * N && on[2] < (BACK + DEEP) * deep * N))) return null;
     if (hit?.key === 'chain') return ray => { const p = onLevel(ray.o, ray.d, UP + 0.28 * N), i = p && tileOf(p); if (i !== null && i !== undefined && i !== here) { go(i); gone = i - 0.18; rests = PAUSE; } };
     const where = ray => onLevel(ray.o, ray.d, UP + RIDE * N)?.[0] / N;
-    let was = where({ o, d });
+    const from = where({ o, d });
     held = whileHeld(() => { held = false; });
     return ray => {
-      const to = where(ray); if (!Number.isFinite(to) || !Number.isFinite(was)) return;
-      if (Math.abs(near()) > FAR) gone = here + Math.max(-EDGE, Math.min(EDGE, was / PITCH));   // none is on it just now: one comes to the hand
+      const to = where(ray); if (!Number.isFinite(to) || (hand === null && Math.abs(to - from) < 0.3)) return;   // a click is no pull
+      if (hand === null || !took) { const x = to / PITCH - slid, all = now(); mine = all.reduce((a, d) => (Math.abs(d - x) < Math.abs(a - x) ? d : a), 99); if (Math.abs(mine) > FAR) { mine = Math.max(-EDGE, Math.min(EDGE, x)); gone = here + mine; } }   // the nearest one comes; if none is on it just now, one is there
       /* as far as the picture goes, and neither before the first group nor behind the last */
-      const d = near(), next = Math.max(-EDGE, -0.55 - here, Math.min(EDGE, STAGES - 0.45 - here, d + (to - was) / PITCH));
-      gone += next - d; was += (next - d) * PITCH; rests = PAUSE; quiet = 0;
+      hand = Math.max(-EDGE, -0.55 - here, Math.min(EDGE, STAGES - 0.45 - here, to / PITCH - slid)); took = true; came = 0; rests = PAUSE; quiet = 0;
     };
   }
   function labels() {
     if (shown < 1) return [];
-    const names = labelsOf('chip', 'flows'), l = (id, x, y, z, more) => ({ id, text: names[id], at: [x * N, UP + y * N, z * deep * N], w: 1, ...more }), f = fill(), all = { id: 'chain', text: say('all', f) }, wider = asked > want ? more() && { id: 'next', text: say('more', { k: String(more()) }), is: 'does', do: lay().do, w: 1 } : asked < PULL.answers.max && { id: 'next', text: say('one'), is: 'does', do: () => tells?.('answers', asked + 1), w: 1 };
-    const on = [l('field', -11.1, 1, BACK + DEEP * 0.25, { on: true }), l('memory', 5, 1, BACK + DEEP * 0.25, { on: true })];
+    const names = labelsOf('chip', 'flows'), l = (id, x, y, z, more) => ({ id, text: names[id], at: [x * N, UP + y * N, z * deep * N], w: 1, ...more }), f = fill(), all = { id: 'chain', text: say('all', f) }, wider = asked > want && more() && { id: 'next', text: say('more', { k: String(more()) }), is: 'does', do: lay().do, w: 1 };
+    /* the name goes with the numbers, and gives way where others stand at the edge */
+    const x = (near() + slid) * PITCH, row = { ...l('row', x, RIDE + 0.5, BACK), w: smooth(small ? 9 : 11.5, small ? 7 : 9.5, x) * smooth(wider ? -8 : -WIDE / 2, wider ? -6 : 1 - WIDE / 2, x) };
+    const on = [row, l('field', -11.1, 1, BACK + DEEP * 0.25, { on: true }), l('memory', 5, 1, BACK + DEEP * 0.25, { on: true })];
     if (small) return [...(wider ? [{ ...wider, at: [0, UP + 0.7 * N, BACK * deep * N] }] : []), ...on];
     return [...(wider ? [{ ...wider, at: [-(WIDE + GAP) / 2 * N, UP + 0.7 * N, (BACK + 2.2) * N] }] : []), ...(1 - lies.mind > 0.12 ? [l('said', SEEN + 0.4, 0.3, BACK + DEEP * 0.82, { beside: true, on: true })] : []), ...on, l('next', WIDE / 2 + GAP / 2, 0.4, BACK + 2.2), { ...l('chain', SEEN + 0.4, 0.3, CHAIN + STEP * 2.5, { beside: true, on: true }), ...all }];
   }
   const place = { group, update, holds, pick, grab, labels, bars: () => [], telling, spots, values: () => { const { n, ...more } = fill(); return more; },
     /* for the look check and the tests */
-    to(i, d = 0) { here = i; slid = 0; gone = i + d; rests = 1e3; }, after(s) { rests = 0; for (let k = 0; k < s; k += 0.05) step(0.05); }, now: () => ({ gone, here, lit: lit.reduce((a, v) => a + v, 0), on: Math.abs(near() * PITCH) < WIDE / 2 }) };
+    to(i, d = 0) { took = false; hand = null; came = 0; here = i; slid = 0; gone = i + d; rests = 1e3; }, after(s) { rests = 0; for (let k = 0; k < s; k += 0.05) step(0.05); }, now: () => ({ gone, here, lit: lit.reduce((a, v) => a + v, 0), on: Math.abs(near() * PITCH) < WIDE / 2 }) };
   group.name = 'across'; group.userData.place = place;
   return place;
 }

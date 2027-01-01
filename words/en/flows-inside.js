@@ -33,7 +33,7 @@ export default {
     guess: 'How it is laid out, and how few there are: {field} adders for tens of thousands. The numbers are small and whole. A beat is slowed down very far. And the next round is drawn to follow soon; in the whole machine a word has to go through every other chip first.'
   },
   labels: {
-    chip: { field: 'adders', said: 'room for answers', next: 'next group' },
+    chip: { row: 'numbers', field: 'adders', said: 'room for answers', next: 'next group' },
     blocks: { number: 'handed on', sum: 'a sum' }
   },
   parts: {
@@ -74,7 +74,9 @@ export default {
     waits: 'this chip waits for its turn',
     all: '{chipsWork} of {chips} at work',
     full: 'no room for more: {n} of {asked} answers are written',
-    one: 'One more answer',
+    used: '{k} of {strips} strips have used them',
+    let: 'let go, and group {to} has them',
+    came: 'group {at} of {groups} has them now',
     more: 'Take {k} chips'
   },
   field: {
