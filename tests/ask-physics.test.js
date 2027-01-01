@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { runEngine } from '../engines/contract.js';
 import rule, { CELLS, HOW, NEVER, awayOf } from '../engines/rule.js';
 import sums, { COMMON, STREAMS, asInput } from '../engines/sums.js';
-import wafer, { WAFERS } from '../engines/wafer.js';
+import wafer, { CUT, FASTER, HELPS, HOT, THROWN, WAFERS } from '../engines/wafer.js';
 import { AT, GOOD, LIES, START, THROWS, heapOf, whyFar } from '../questions/physics.js';
 import signal from '../engines/signal.js';
 import { FIRST as WIRE, WIDEST, lineAt } from '../questions/digital.js';
@@ -82,12 +82,16 @@ test('the two heaps of tries say what the number says: as far off, black only wi
   }
 });
 
-test('every wafer: a faster tick, a faster crowd or a smaller cut alone is not enough; a little voltage and a cut, or much voltage, is', () => {
+test('every wafer: with the tick where it is asked for, neither voltage nor the cut is enough alone, however far it is pulled; both are, in more than one way, and a hand finds it', () => {
   for (let w = 0; w < WAFERS; w++) {
-    const wins = i => runEngine(wafer, { wafer: w, ...i }).passes;
-    for (let k = 0; k <= 30; k++) assert.ok(!wins({ clock: 1.15 + 0.01 * k }) && !wins({ volts: 0.8 + 0.55 * k / 30 }) && !wins({ cut: 0.25 + 0.025 * k }));
-    assert.ok(wins({ clock: 1.15, volts: 1.3 }) && wins({ clock: 1.15, volts: 1.23, cut: 0.8 }) && wins({ clock: 1.2, volts: 1.35, cut: 0.9 }));
+    const run = i => runEngine(wafer, { wafer: w, ...i }), wins = i => run(i).passes, at = { clock: FASTER }, span = (k, a, b, i) => { let n = 0; for (let x = a; x <= b; x += 0.001) if (wins({ ...i, [k]: x })) n++; return n / 1000; };
+    for (let k = 0; k <= 60; k++) { const volts = 0.8 + 0.55 * k / 60, cut = CUT[0] + (CUT[1] - CUT[0]) * k / 60; assert.ok(!wins({ clock: 1 + 0.45 * k / 60 }) && !wins({ volts }) && !wins({ cut }) && !wins({ ...at, volts }) && !wins({ ...at, cut }), `wafer ${w}, one pull`); }
+    /* at the most that may be burnt some have to go; at less, more of them */
+    const most = Math.sqrt(HOT), ways = [most, most - 0.012, most - 0.024].map(volts => { const o = run({ ...at, volts, cut: volts ** HELPS / FASTER }); assert.ok(o.passes, `wafer ${w} at ${volts}`); return o.values.thrown; });
+    assert.ok(ways[0] > 0 && ways[0] <= ways[1] && ways[0] < ways[2] && ways[2] <= THROWN, `wafer ${w}: ${ways}`);
+    assert.ok(span('cut', ...CUT, { ...at, volts: most }) > 0.015, `wafer ${w}: no room for the hand on the cut`);   // 9 pixels at a desk, 6 on a phone
   }
+  const o = runEngine(wafer, { cut: 0.9 }); for (const k of o.copies) assert.equal(k.out, k.drawn > 0.9, 'the slowest go, wherever they lie'); assert.equal(o.values.thrown + o.values.all, o.copies.length);
 });
 
 test('a wire: no single pull mends it, on either visit, and every way that does has room for a hand', () => {
