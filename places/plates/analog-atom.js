@@ -1,12 +1,12 @@
 /* The Atom of physics that adds (places/stack/analog.js): silicon as everywhere, and through it a current goes that is counted. In every moment as many electrons come in from the left; heat shakes the atoms, and
    whoever is knocked about too much turns round. The others drop out at the right and roll into a row, one row for each moment, so that one sees what nobody can say: how many it will be this time.
-   Each electron draws its own lot, so the rows are as uneven as such lots are; how many come, and that half of them get through, is ours. The thin line lies where every row would end if nothing shook. */
+   Each electron draws its own lot, so the rows are as uneven as such lots are; how many come, and that half of them get through, is ours. A bar lies over them where every row would end if nothing shook. */
 
 import { chance, mix, smooth, createBalls } from '../stack/parts.js';
 import { latticeOf, sticks } from './atom.js';
 
 export const COME = 26, SHARE = 0.5;   // in a moment; of them, those that get through
-const MOMENT = 10, EACH = 0.3, CROSS = 2.7, ROLL = 2.4, ROWS = [9.6, 13.1, 16.6, 20.1], PITCH = 4.1, FIRST = -43.6, OUT = 33, FACE = 4.2, R = 1.35, START = 48 * MOMENT + 2.65;   // s for a moment, from one electron to the next, through the crystal, and into its row; where the rows lie; START: a moment with rows that lie there, unlike each other
+const MOMENT = 10, EACH = 0.3, CROSS = 2.7, ROLL = 2.4, ROWS = [9.6, 13.1, 16.6, 20.1], PITCH = 4.1, FIRST = -43.6, OUT = 33, FACE = 4.2, R = 1.35, LINE = 0.62 + 2 * R + 0.2, START = 48 * MOMENT + 2.65;   // s for a moment, from one electron to the next, through the crystal, and into its row; where the rows lie; START: a moment with rows that lie there, unlike each other
 const lot = (m, i, k) => { const v = Math.sin((m * 26 + i) * 12.9898 + k * 78.233 + 4.7) * 43758.5453; return v - Math.floor(v); };
 /* who gets through in the m-th moment: for each its place in the row, or -1 */
 export const through = m => { let n = 0; return Array.from({ length: COME }, (_, i) => (lot(m, i, 0) < SHARE ? n++ : -1)); };
@@ -15,7 +15,8 @@ export function atom(stage, group, b) {
   b.add('board', -48.6, 48.6, 0, 0.5, -20.8, 22);
   for (const z of ROWS) b.add('spacer', FIRST - 2.2, 44, 0.5, 0.62, z - 1.45, z + 1.45);
   const end = FIRST + (COME * SHARE - 0.5) * PITCH;
-  b.add('dark', end - 0.22, end + 0.22, 0.62, 0.72, ROWS[0] - 1.7, ROWS[3] + 1.7);
+  b.add('dark', end - 0.3, end + 0.3, LINE, LINE + 0.4, ROWS[0] - 2.1, ROWS[3] + 2.1);   // it lies over the rows, so that no ball hides it
+  for (const z of [ROWS[0] - 2.1, ROWS[3] + 1.7]) b.add('dark', end - 0.3, end + 0.3, 0.5, LINE, z, z + 0.4);
   b.done();
   const atoms = latticeOf(([x, y, z]) => x > -46.5 && x < 30.5 && y < 12.6 && z > -20 && z < 1.6), balls = createBalls(stage, group, atoms.length, 'silicon', 0.05), run = createBalls(stage, group, 5 * COME, 'electron', 0.4);
   sticks(stage, group, atoms);
@@ -48,7 +49,7 @@ export function atom(stage, group, b) {
     spots: [
       { id: 'silicon', name: 'silicon', balls: atoms.map(p => [...p, 1.75]), at: [plain[0], plain[1] + 1.6, plain[2]] },
       { id: 'crowd', name: 'crowd', boxes: [[-49, OUT, 1.8, 13.4, FACE - 1.4, FACE + 3]], at: [OUT - 1, 6, FACE + 0.8] },   // clear of the ground, or that would stand forward too
-      { id: 'counted', name: 'counted', boxes: ROWS.map(z => [FIRST - 2.2, 44, 0.5, 0.62 + 2 * R, z - 1.7, z + 1.7]), at: [-20, 1.4, ROWS[3] + 1.7], down: true }
+      { id: 'counted', name: 'counted', boxes: [[FIRST - 2.2, 44, 0.5, LINE + 0.5, ROWS[0] - 2.2, ROWS[3] + 2.2]], at: [-20, 1.4, ROWS[3] + 1.7], down: true }
     ],
     door: null
   };

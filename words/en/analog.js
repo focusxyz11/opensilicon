@@ -151,13 +151,13 @@ export default {
     },
     atom: {
       name: 'It never holds still',
-      lead: 'The same number comes in each time. Heat shakes them: another number gets out.',
+      lead: 'As many electrons come in each time. Heat decides how many get out.',
       body: [
         'This is [[silicon|silicon]], as in every machine. A current is a crowd of [[electrons|crowd]] that push through it, and a crowd never passes evenly. Heat shakes them all the time, and there the mistake begins. Count [[those that got out|counted]] in one moment, and in the next: it is not the same.',
         'In every other machine that does not matter. A gate only asks whether many come or few, and there is a wide gap between the two. Here the crowd itself is the number.',
         'So the shaking that goes unseen in all the others is on its way to the top. It is a little off here, a little off in the sum, a little off in the next, and at the end of the story there are too few pears.'
       ],
-      turn: 'Compare the rows. The thin line is where all of them would end if nothing shook. Which one is right?',
+      turn: 'Compare the rows. The bar over them is where all would end if nothing shook. Which one is right?',
       asks: ['And what does the mind make of it?', 'What else does heat shake loose?'],
       keeps: 'That a current is made of electrons which heat shakes, so that it is never quite the same twice.',
       guess: 'How many come, and that about half of them turn round: it is drawn far more uneven than it is, so that you see it. That this shaking is what counts most. In a real wire there are more things that tremble, and some of them fade.'

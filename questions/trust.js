@@ -37,7 +37,7 @@ export function click(s, { cut, from, away, over }) {
   if (away !== undefined) { s.cuts = s.cuts.filter(q => q !== away); s.last = s.sent.at(-1) ?? null; return; }
   s.last = cut; if (from === undefined) s.cuts = [...s.cuts, cut]; else { s.cuts = s.cuts.map(q => (q === from ? cut : q)); s.moved = { to: cut, from, nth: (s.moved?.nth ?? 0) + 1 }; }
 }
-const YEAR = 3.15576e7, gave = (o, i, say) => say(lostOf(H.s) !== null ? 'labels.found' : 'labels.right', { years: big(runEngine(engine, { bits: i.bits, machines: i.machines }).values.seconds / YEAR).replaceAll(' ', '\u00a0') });
+const YEAR = 3.15576e7, gave = (o, i, say) => say(lostOf(H.s) !== null ? 'labels.found' : H.s.known ? 'labels.inside' : 'labels.right', { years: big(runEngine(engine, { bits: i.bits, machines: i.machines }).values.seconds / YEAR).replaceAll(' ', '\u00a0') });
 /* each visit begins elsewhere: at a small patch, on the trace of a fault, or with all of it tried */
 const BEGINS = [{ bits: 26, x: 0.14, y: 0.14 }, { bits: 25, x: 0.2, y: 0.52 }, { bits: 22, x: 0.1, y: 0.12 }];
 export default {

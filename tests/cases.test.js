@@ -92,6 +92,8 @@ test('by hand: it comes by itself to whoever has helped, any layer may be the fi
       /* a layer where all is well, first; then one where it is not, and a repair that is none */
       await go('atom/stack'); await measure(); assert.equal(await page.isVisible('.probe button'), false); assert.equal(await page.isVisible('.probe .odd'), false); assert.equal(await page.isVisible('.gauges'), false, 'two numbers to choose stand only where there are two');
       await go('mind/stack'); await measure(); await until(() => window.__lab.followed()?.[2] > 0.5); assert.ok(await page.isVisible('.probe .odd')); await page.click('.probe .share'); await until(() => !document.querySelector('.probe-did').hidden); assert.deepEqual(await asks(), ['', 'ok']);
+      /* her name beside the Mind leads to what she asks for, and never ends her case: only what says so does that */
+      await until(() => +document.querySelector('.label.does')?.style.opacity > 0.9); { const r = await page.locator('.label.does').boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); } await until(() => location.hash === '#stack'); assert.ok(await page.evaluate(() => window.__lab.wrong()?.taken && window.__lab.wrong().seen.length === 2));
       /* what was found is still known after the page was closed and opened */
       await page.reload(); await until(() => window.__lab?.ready && window.__lab.wrong()?.seen.length === 2 && document.body.classList.contains('ill'));
       /* on a phone the layers keep their names beside the plate, each with what was found there, far enough apart for a finger; one press on a name and one is there. Once all is right the list is as ever: the layer in view and the two beside it (tests/finger.test.js) */
