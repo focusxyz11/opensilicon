@@ -619,7 +619,7 @@ function lineEye(f, n) {
   /* while one wafer is followed the floor fills that room, and the view goes along before the wafer would leave it */
   const t = f.trail ?? 0, over = small() || flat() ? top : 74, k = Math.min((foot - over) / 62, across / (small() ? 50 : 100)), half = across / 2 / k - 14, x = f.me?.tag?.[0] ?? 0;
   if (!t) pan = 0; else pan += ((Math.abs(x) > half ? x - Math.sign(x) * half : 0) - pan) * panBy;
-  if (t) { whole.span = Math.exp(mix(Math.log(whole.span), Math.log(H0 / (by * k)), t)); whole.aside = [whole.aside[0], mix(whole.aside[1], (over + foot) / 2 / H0 - 0.5, t)]; }
+  if (t) { whole.span = Math.exp(mix(Math.log(whole.span), Math.log(H0 / (by * k)), t)); whole.aside = [whole.aside[0] + (small() ? 0 : 0.026 * t), mix(whole.aside[1], (over + foot) / 2 / H0 - 0.5, t)]; }
   return ({ span: Math.exp(mix(Math.log(whole.span), Math.log(near), n)), center: [mix(pan * t, p.x, n), mix(f.mid, p.y, n), p.z * n], tilt: p.tilt < 0 ? mix(tilt, p.tilt + dials.value('tilt'), n) : Math.max(0.05, mix(tilt, p.tilt + dials.value('tilt'), n)), turn: mix(f.turn, p.turn, n) + dials.value('turn'), shade: 0.9, aside: [mix(whole.aside[0], (q[0] + q[2]) / 2 / W0 - 0.5, n), mix(whole.aside[1], (q[1] + q[3]) / 2 / H0 - 0.5, n)] });
 }
 function drawLine(dt, under) {

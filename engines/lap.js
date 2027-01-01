@@ -97,6 +97,11 @@ export function whereAt({ course, days }, day) {
   while (i < course.length - 1 && t >= course[i].days) t -= course[i++].days;
   return { ...course[i], i, into: Math.min(t, course[i].days) };
 }
+/* when a lap has become another one: the day on which the wafer is as far there as it was on this day here, in the same lap and at the same place */
+export function sameIn(was, now, day) {
+  const q = whereAt(was, day), same = now.course.findIndex(c => c.at === q.at && c.kind === q.kind && c.does === q.does && !!c.out === !!q.out), share = (day % was.days) / was.days;
+  return (Math.floor(day / was.days) + (same < 0 ? share : (now.course.slice(0, same).reduce((a, c) => a + c.days, 0) + q.into / q.days * now.course[same].days) / now.days)) * now.days;
+}
 /* how many of a hundred chips are good after so many laps */
 export const goodAfter = (laps, films = 0) => FIRST ** (KEEPS ** laps * layersOf(films) / LAYERS);
 export const yearsToGood = (days, films = 0) => Math.log(Math.log(GOOD) / Math.log(FIRST) * LAYERS / layersOf(films)) / Math.log(KEEPS) * days / YEAR;

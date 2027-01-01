@@ -29,7 +29,8 @@ export default {
       masks: { mine: 'Your masks', road: 'On the road', queue: 'They wait to be drawn', work: 'They are drawn' },
       line: { mine: 'Your wafer', road: 'On its way to {kind}', queue: 'It waits before {kind}', box: 'In {kind}, it waits for the other {others}', work: '{kind} works on it' },
       pack: { mine: 'Your chip', road: 'On the road', queue: 'It waits to be packed', work: 'It is packed and tried' },
-      lead: '{long} days, of {days} in a lap. Its {layers} rounds are drawn as one.', leadHouse: '{long} days, of {days} in a lap.'
+      one: 'One day', many: '{n} days',
+      lead: '{long}, of {days} in a lap. Its {layers} rounds are drawn as one.', leadHouse: '{long}, of {days} in a lap.'
     },
     beside: 'Beside {next}, a wafer goes straight on, without its box.', joined: 'Joined. The wafer goes straight on, without its box. When one stops, both stop.',
     longest: '{wait} days of waiting', machine: 'Busy {busy}% of the time. {here} days of waiting before them. After it comes {next}: drag it beside one.', held: '{kind} can take no more. Whatever you add only waits.',
