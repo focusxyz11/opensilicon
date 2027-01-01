@@ -7,7 +7,7 @@ import { hands } from '../kit/hands.js';
 import { pct, times, whole } from '../kit/say.js';
 
 const LO = 0.6, HI = 1.3, BIN = 0.0125, OPEN = 1.1, MOST = 1.31, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const H = hands('perfect', { clock: 1, volts: 1, cut: OPEN, one: null }, (u, v, s) => { s.clock = 0.75 + 0.7 * u; s.volts = 0.8 + 0.55 * v; });
+const H = hands('perfect', { clock: 1, volts: 1, cut: OPEN, one: null }, (u, v, s) => { s.clock = 0.75 + 0.7 * u; s.volts = Math.min(0.8 + 0.55 * v, Math.sqrt(HOT)); s.cut = v > 0.9 ? clamp(s.volts ** HELPS / s.clock - 1e-9, ...CUT) : OPEN; });   // the one dial: across, the clock; up, the voltage, as far as it may go, and at its top the cut comes to the tick
 /* what is missing, in the place of the line that says it is not there yet */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 export default {
