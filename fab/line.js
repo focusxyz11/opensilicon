@@ -4,7 +4,7 @@
    the picture is places/fab/line.js. fab/app.js puts it on the page and asks it to draw. */
 
 import { createLine, farOf, houseAt, standAt } from '../places/fab/line.js';
-import run, { lapOf, whereAt, PLACES, codeOf, NAMES, goodAfter, holdsOf, fasterBy, FILMS, TODAY, GOAL, YEAR, BOX, GOOD, FIRST, yearsToGood } from '../engines/lap.js';
+import run, { lapOf, whereAt, sameIn, PLACES, codeOf, NAMES, goodAfter, holdsOf, fasterBy, FILMS, TODAY, GOAL, YEAR, BOX, GOOD, FIRST, yearsToGood } from '../engines/lap.js';
 import { runEngine } from '../engines/contract.js';
 import { ACCENT, FLOWS, INK } from '../kit/styles.js';
 import { first } from '../kit/touch.js';
@@ -37,7 +37,7 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
   panel.append(others, told);
   /* day: where time stands on the strip; follows: a hand has moved it, and one wafer is followed until the whole factory is asked for again; trail, 0 to 1: how far
      the picture has gone over to that. goal: a day time goes on to by itself, when one looks into the machine the wafer waits before */
-  let day = 0, follows = false, trail = 0, goal = null, holds = false, me = null;
+  let day = 0, follows = false, trail = 0, goal = null, holds = false, me = null, lapWas = null;
   const parts = Object.fromEntries(Object.keys(KIND).map(id => { const s = el('span'), i = el('i'), b = el('b'); i.style.background = KIND[id]; s.append(i, el('span', '', say(`line.parts.${id}`)), b); legend.append(s); return [id, b]; }));
   strip.append(canvas, legend);
   Object.entries({ role: 'slider', tabindex: 0, 'aria-label': say('line.follow.hand'), 'aria-valuemin': 0, 'aria-valuemax': SPAN }).forEach(([k, v]) => strip.setAttribute(k, v));
@@ -164,7 +164,7 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
   }
   /* while one is followed the words under the picture are about it */
   function tellFollowed(l) {
-    const f = { kind: me.kind ? named(me.kind) : '', others: round(state.together) - 1, long: Math.max(1, round(me.days)), days: round(l.days), layers: round(l.layers) };
+    const f = { kind: me.kind ? named(me.kind) : '', others: round(state.together) - 1, long: (n => (n < 2 ? say('line.follow.one') : say('line.follow.many', { n })))(Math.round(me.days)), days: round(l.days), layers: round(l.layers) };
     return { name: say(`line.follow.${phase()}.${me.does}`, f), lead: say(me.kind ? 'line.follow.lead' : 'line.follow.leadHouse', f), into: me.slot !== undefined && me.slot !== null ? say('line.follow.into', f) : '' };
   }
 
@@ -230,6 +230,9 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
       near = Math.max(0, Math.min(1, near + Math.max(-pace, Math.min(pace, want - near))));
       if (!near && !want) focus = looks = null;
       if (focus) { const to = looksAt(), u = looks && near > 0.02 && !still() ? 1 - Math.exp(-dt / 0.3) : 1; looks = looks ? Object.fromEntries(Object.entries(to).map(([k, v]) => [k, looks[k] + (v - looks[k]) * u])) : to; }
+      /* what changes the lap leaves the followed wafer where it is, and the hand of the strip goes along */
+      if (follows && !holds && lapWas && Math.abs(lapWas.days - l.days) > 1e-6) { const to = d => Math.min(SPAN - 0.01, sameIn(lapWas, l, d)); day = to(day); if (goal !== null) goal = to(goal); }
+      lapWas = l;
       /* time goes on by itself until a hand takes it; and it stands while a machine is looked into, for there it goes by seconds */
       if (goal !== null) { day += (goal - day) * (still() ? 1 : 1 - Math.exp(-dt / 0.45)); if (Math.abs(goal - day) < 0.02) goal = null; } else if (!follows && !still() && focus?.i === undefined) day = (day + dt * PACE) % SPAN;
       trail = Math.max(0, Math.min(1, trail + (still() ? 9 : dt / 1.1) * (follows ? 1 : -1)));

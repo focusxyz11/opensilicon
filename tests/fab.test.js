@@ -18,7 +18,7 @@ import { WAY as adds, ALONE } from '../places/fab/adds.js';
 import made, { madeAs, START, MOST as WAYS_MOST, FEWEST } from '../engines/made.js';
 import { WAY as mind, readAt } from '../places/fab/mind.js';
 import { TEXT, WORDS, LAST, BEST, rightAt, saysFrom } from '../engines/learn.js';
-import lap, { lapOf, whereAt, linksOf, fasterBy, holdsOf, layersOf, FILMS, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
+import lap, { lapOf, whereAt, sameIn, linksOf, fasterBy, holdsOf, layersOf, FILMS, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
 import { making } from '../engines/data/making.js';
 import * as printer from '../engines/tools/print.js';
 import * as carver from '../engines/tools/carve.js';
@@ -235,6 +235,9 @@ test('one wafer meets its lap in order: all of the days are in it, each wait as 
     let was = -1; for (let d = 0; d < l.days; d += 0.05) { const q = whereAt(l, d); assert.ok(q.i === was || q.i === was + 1, `${d}: from ${was} to ${q.i}`); was = q.i; assert.ok(q.into >= 0 && q.into <= q.days); }
     assert.equal(was, l.course.length - 1); assert.equal(whereAt(l, l.days * 2 + 20).i, whereAt(l, 20).i);
   }
+  /* when the lap changes the wafer stays where it is, in the same lap, and as far through */
+  const was = lapOf(TODAY), now = lapOf({ ...TODAY, start: 0.6, masks: 0 });
+  for (const d of [30, 54, 75.2, 150, was.days * 2 + 60]) { const a = whereAt(was, d), b = whereAt(now, sameIn(was, now, d)); assert.deepEqual([a.at, a.kind, a.does], [b.at, b.kind, b.does]); assert.ok(Math.abs(a.into / a.days - b.into / b.days) < 1e-6); assert.equal(Math.floor(d / was.days), Math.floor(sameIn(was, now, d) / now.days)); }
   /* each part of the way has its words */
   for (const q of lapOf(TODAY).course) assert.ok(W.line.follow[q.at][q.does], `${q.at} ${q.does}`);
 });
