@@ -130,7 +130,7 @@ export function createPrint(stage) {
   const state = { one: [0, 0], two: [0, 0], mask: 0 };
   const spanOf = (id, x, z) => [x - TABLE - 0.05, x + TABLE + 0.05, LOW + 0.3, TOP + 0.05, z - TABLE - 0.05, z + TABLE + 0.05];
   return {
-    group,
+    group, onDark: ['drop', 'mirrors', 'drawing'],   // the names that are written over the dark room
     /* hand: { light }, in mJ/cm²; part: what is looked at closely, or null */
     update(dt, { hand, part = null, still = false }) {
       const { place, lit: shines } = speedAt(hand.light), goal = part === 'drop' ? SLOWER.drop : SLOWER.all;
