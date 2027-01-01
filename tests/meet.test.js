@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import meet, { LARGEST, MEETS, NUMBERS, STEPS, TREMBLES, USUAL, reading, sharesAt, stepOf } from '../engines/meet.js';
+import meet, { LARGEST, MEETS, NUMBERS, STEPS, TREMBLES, USUAL, offOf, reading, sharesAt, stepOf } from '../engines/meet.js';
 import { figure } from '../engines/data/facts.js';
 import { checkEngine, runEngine } from '../engines/contract.js';
 import { createMeet, reachOf, view } from '../places/meet/index.js';
@@ -51,9 +51,21 @@ test('what is seen first is no lucky sample: the first sixteen beads lie as far 
 test('the row ends where the sum ends, what is taken out counts in what is said, and a heap stays on the board', () => {
   for (const n of [4, 64, 512]) { const a = make({ level: 3, set: { meet: n } }), { came, n: m } = a.now(), end = [...Array(m).keys()].reduce((s, i) => s + sharesAt(i, a.now().round), 0); assert.ok(Math.abs(end - came.sum) < 1e-9); }
   const a = make({ set: { meet: 4 } }), said = () => a.telling().text; assert.match(said(), /less than one/); for (let i = 0; i < 4; i++) a.flip(i); a.update({ ...STATE, set: { meet: 4 } });
-  assert.match(said(), /^4 taken out: .*≈ 4 numbers|^4 taken out: .*≈ 3\.\d numbers/); const gone = [0, 1, 2, 3].reduce((s, i) => s + NUMBERS[i], 0); assert.equal(a.values().meetsOff, meetNumbers(4, gone).meetsOff);
+  assert.match(said(), /^4 taken out: .*\?$/); assert.equal(a.values().meetsOff, meetNumbers(4, 4).meetsOff);
   const box = a.spots().find(s => s.id === 'reads').boxes[0], door = a.spots().find(s => s.id === 'meant').boxes[0]; assert.ok(box[5] < door[5] + 2e5, 'no bead runs off its board');
-  assert.equal(meetNumbers(512, 5).meetsOff.length > 0 && Math.abs(Math.hypot(at(512).off, 1) - at(512).off) < 0.1, true, 'and among 512 one more or less is not heard');
+  assert.ok(Math.abs(Math.hypot(at(512).off, 1) - at(512).off) < 0.1, 'and among 512 one more or less is not heard');
+});
+
+test('how far off is said in whole and half numbers, and drawn as long as so many of them; a number taken out moves the line to the sum that is left, so that fewer are not worse', () => {
+  assert.deepEqual(MEETS.map(n => meetNumbers(n).meetsOff), ['less than one number', '≈ one number', ...['1½', '2', '2½', '4', '5½', '7½'].map(v => `≈ ${v} numbers`)]);
+  for (const n of MEETS) { const a = make({ set: { meet: n } }), [x0, x1] = a.spots().find(s => s.id === 'one').boxes[0]; assert.ok(Math.abs((x1 - x0) / 6.4e5 - at(n).off * USUAL / reachOf(n) * 7.5) < 1e-6, `${n}`); }
+  for (const level of [2, 3]) for (const n of [4, 64, 512]) {
+    const a = make({ level, set: { meet: n } }), line = () => a.spots().find(s => s.id === 'meant').boxes, names = () => a.labels().filter(l => l.id === 'meant').map(l => l.text); assert.equal(line().length, 1); assert.deepEqual(names(), ['the right sum']);
+    a.flip(1); for (let i = 0; i < 60; i++) a.update({ ...STATE, level, held: true, set: { meet: n } });
+    const [left, all] = line().map(q => (q[0] + q[1]) / 2 / 6.4e5), { heap } = a.now(), mid = heap.reduce((s, q) => s + q.x, 0) / 16; assert.equal(all, 0); assert.ok(Math.abs(left + NUMBERS[1] / reachOf(n) * 7.5) < 1e-3); assert.deepEqual(names(), [`with all ${n}`, 'without it']);
+    assert.ok(Math.abs(mid - left) < 0.9 * at(n).off * USUAL / reachOf(n) * 7.5, 'the beads lie about the sum that is left'); if (n === 4) assert.ok(Math.abs(mid - left) < Math.abs(mid), 'and with few one sees it');
+    assert.ok(offOf(n, 1) < offOf(n)); a.flip(1); for (let i = 0; i < 60; i++) a.update({ ...STATE, level, held: true, set: { meet: n } }); assert.equal(line().length, 1);
+  }
 });
 
 test('few or many, the beads lie on what was read, a click takes a number out, and the names and stories say what is there', () => {
@@ -62,7 +74,7 @@ test('few or many, the beads lie on what was read, a click takes a number out, a
     now.heap.forEach((q, k) => assert.ok(Math.abs(q.x - (reading(n, now.round - k).read - now.came.meant) / reachOf(n) * 7.5) < 1e-9));
     assert.deepEqual(a.spots().map(s => s.id).sort(), thingsAt(`blocks/${level === 2 ? 'larger' : 'idea'}~analog`).slice().sort());
     for (const s of a.spots()) { const hit = a.pick([s.at[0], s.at[1] + 9e7, s.at[2]], [0, -1, 0], V); assert.ok(hit, `${level} ${n} ${s.id}`); assert.doesNotMatch(hit.name + hit.line, /[{}]/); }
-    assert.match(a.telling().text, n === 4 ? /^4 meet: .*less than one number/ : /meet: a reading is off by/); assert.equal(a.values().meetsOff, meetNumbers(n).meetsOff);
+    assert.match(a.telling().text, n === 4 ? /^4 meet: .*less than one number/ : /meet: the beads miss by ≈/); assert.equal(a.values().meetsOff, meetNumbers(n).meetsOff);
   }
   const a = make({ set: { meet: 4 } }), s = a.spots().find(s => s.id === 'piece'), was = a.now().came.sum; a.pick([s.at[0], s.at[1] + 9e7, s.at[2]], [0, -1, 0], V).act.do(); a.update({ ...STATE, set: { meet: 4 } });
   assert.equal(a.now().out.length, 1); assert.ok(a.now().came.sum < was); assert.match(a.telling().text, /^1 taken out/); a.labels().find(l => l.is === 'does').do(); assert.equal(a.now().out.length, 0);

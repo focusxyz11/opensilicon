@@ -2,13 +2,14 @@
    numbers meet (lab/sliders.js, meet).
    Larger than life: every number is a cream piece at its wire and lets through as much as it is long; what comes in switches all of them on at once; the currents run together and fill the bar
    in front, which is the end of the sum, seen close. There the door reads it: a bead falls on the mark it takes it for. The last readings lie where they fell: a narrow heap, or a wide
-   scatter. The line is where all of them should be. Under it, what a sum takes here and by an adder.
+   scatter. The line is where all of them should be, and the cream pieces beside it show how far off they are: each is as long as one number. Under it, what a sum takes here and by an adder.
    Idea: the pieces lie end to end, each as long as what it lets through, a little longer or shorter every time. So where they end is the sum, and the beads fall from there.
-   By hand: a number is taken out by a click and put back; its share is missing from then on, and whether one can see that depends on how many there are.
+   By hand: a number is taken out by a click and put back; its share is missing from then on. The line goes to the sum that is left, and where it stood a pale one stays:
+   whether the beads tell the two apart depends on how many there are.
    Nothing is played but the time a current takes. Cyan is electrons, cream remembers, blue is what the door has read. */
 
 import { chance, createBuilder, createBalls, middle, mix, smooth, within } from '../stack/parts.js';
-import meet, { LARGEST, MEETS, NUMBERS, STEPS, USUAL, reading, sharesAt, stepOf } from '../../engines/meet.js';
+import meet, { LARGEST, MEETS, NUMBERS, STEPS, USUAL, offOf, reading, sharesAt, stepOf } from '../../engines/meet.js';
 import { MACHINES, PLACES } from '../../lab/atlas.js';
 import { meetNumbers } from '../../lab/numbers.js';
 import { first, onLevel } from '../../kit/touch.js';
@@ -17,7 +18,7 @@ import { labelsOf, part, word } from '../../words/index.js';
 const K = 6.4e5, UP = 5e5, HERE = PLACES.find(p => p.id === 'blocks').zoom, MADE = MACHINES.findIndex(m => m.id === 'analog');
 const TONED = { bed: '#cdcac2', door: '#bdbab1', lane: '#b5b2a9', dull: '#c3bfb3', mark: '#8b887f', ink: '#33363d', paper: '#ffffff', faint: '#ece8de', read: '#8fa9e6', adder: '#9d9a92' };
 const HALF = 7.5, LEFT = -HALF, FIELD = 5.6, TRUNK = 0.55, DOOR = [1.75, 4.55], FILL = [2.0, 2.45], ONE = [2.5, 2.66], MARKS = [2.74, 3.06], BEADS = 3.24, CHAIN = [1.75, 2.55], COST = [5.0, 5.42], FRONT = 5.7, BACK = TRUNK - 0.3 - FIELD;
-const GRID = [[4, 1], [8, 1], [8, 2], [8, 4], [16, 4], [16, 8], [32, 8], [32, 16]], MOST = MEETS.at(-1), ROWS = 16, COLS = 32, KEPT = 16, RULE = 168, BALLS = 150;
+const GRID = [[4, 1], [8, 1], [8, 2], [8, 4], [16, 4], [16, 8], [32, 8], [32, 16]], MOST = MEETS.at(-1), ROWS = 16, COLS = 32, KEPT = 16, RULE = 168, BALLS = 150, ONES = Math.ceil(offOf(MOST));
 const T = 7, FLOW = [0.3, 2.1], PACE = 9.5, FULL = [0.9, 4.6], FALL = [4.7, 5.5], SHIFT = [0.3, 1.7];   // drawn: seconds of a round, and of what happens in it
 const list = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 /* how far to either side of the sum the picture reaches, in what a 1 lets through: with more on the wire one looks from a little further off, and no more than a little */
@@ -37,17 +38,17 @@ export function createMeet(stage, kit) {
   for (const [m, y] of [[veil, -0.12], [ground, -0.1]]) { m.rotation.x = -Math.PI / 2; m.position.y = y * K; m.scale.setScalar(4000 * K); group.add(m); }
   ground.receiveShadow = true;
   const at = box => box && box.map(v => v * K), CUT = [LEFT, HALF, -1, 9, -99, 99], cut = box => at(within(box, CUT));
-  const bed = b.add('bed'), door = b.add('door'), trunk = [b.add('copper'), b.add('copper')], branches = list(COLS, () => b.add('copper')), lanes = list(ROWS, () => b.add('lane')), pieces = list(MOST, () => b.add('memory')), fill = b.add('electron'), one = b.add('memory'), rule = b.add('mark'), marks = list(RULE, () => b.add('mark')), meant = b.add('ink'), end = b.add('ink'), costs = [b.add('work'), b.add('adder')];
+  const bed = b.add('bed'), door = b.add('door'), trunk = [b.add('copper'), b.add('copper')], branches = list(COLS, () => b.add('copper')), lanes = list(ROWS, () => b.add('lane')), pieces = list(MOST, () => b.add('memory')), fill = b.add('electron'), ones = list(ONES, () => [b.add('memory'), b.add('dull')]), rule = b.add('mark'), marks = list(RULE, () => b.add('mark')), meant = b.add('ink'), all_ = b.add('mark'), end = b.add('ink'), costs = [b.add('work'), b.add('adder')];
   b.done();
   /* at Idea a line of ink goes round what lies there: the same box, a little larger, seen from inside */
   const inks = kit.copy('oxide'), hull = kit.mesh(group, MOST, inks, false), ink = new THREE.Color(TONED.ink); inks.side = THREE.BackSide; for (let i = 0; i < MOST; i++) hull.setColorAt(i, ink);
   const balls = createBalls(stage, group, BALLS, 'electron', 0.35), beads = createBalls(stage, group, KEPT + 1, 'work', 0.12), blue = new THREE.Color(), [strong, soft] = ['#3b74e6', TONED.read].map(c => new THREE.Color(c));
   beads.mesh.material.color.set('#fff'); beads.mesh.material.emissive.set('#000'); for (let k = 0; k <= KEPT; k++) beads.mesh.setColorAt(k, soft);
 
-  let n = MOST, round = KEPT, u = 5.8, by_ = 0, level_ = 2, small = false, low = false, stretch = 1, fresh = true, half = reachOf(n), R = 0.15, costing = [1, 1], stands = false, moving = false, law = null, heap = [], came = null, back = BACK;
+  let n = MOST, round = KEPT, u = 5.8, by_ = 0, level_ = 2, small = false, low = false, stretch = 1, fresh = true, half = reachOf(n), R = 0.15, costing = [1, 1], stands = false, moving = false, law = null, fell = 0, far = 0, scale = 80, heap = [], came = null, back = BACK;
   const out = new Set(), eased = { x0: new Float32Array(MOST), x1: new Float32Array(MOST), z0: new Float32Array(MOST), z1: new Float32Array(MOST), up: new Float32Array(MOST) }, rests = list(KEPT, () => [0, 0]);
   const grid = () => { const [cols, rows] = GRID[MEETS.indexOf(n)], cw = (2 * HALF - 1.1) / cols, deep = Math.min(2.9, FIELD / rows); return { cols, rows, cw, deep, wire: Math.min(0.2, cw * 0.13), x: c => LEFT + 0.75 + (c + 0.86) * cw, z: r => TRUNK - 0.35 - (r + 0.5) * deep }; };
-  const judge = () => (law ??= meet.run({ meet: n }).values), total = () => reading(n, 0).meant, X = v => (v - total_) / half * HALF;
+  const judge = () => (law ??= meet.run({ meet: n }).values), total = () => reading(n, 0).meant, gone_ = () => [...out].reduce((a, i) => a + NUMBERS[i], 0), X = v => (v - total_) / half * HALF;
   let total_ = total();
   /* the last readings, the newest first, each where it fell; where two would lie on each other the later one lies in front */
   function read() {
@@ -76,7 +77,7 @@ export function createMeet(stage, kit) {
     if (still && !stands) { u = 5.8; stands = true; } else if (moving) { stands = false; step(Math.min(dt, 0.1)); }
     if (!came) read();
     const ease = fresh || still ? 1 : 1 - Math.exp(-dt / 0.16);
-    half += (reachOf(n) - half) * ease;
+    half += (reachOf(n) - half) * ease; fell += (gone_() - fell) * ease; far += (offOf(n, out.size) - far) * ease; scale = v.wide / (2 * HALF * 1.03);
 
     /* where each number lies: at its wire, or in its place in the row of them all */
     const g = grid(), flat = smooth(0.1, 0.75, t), gone = 1 - smooth(0, 0.35, t), shift = smooth(...SHIFT, u), tall = Math.min(0.42, 0.16 + g.deep * 0.16);
@@ -108,14 +109,17 @@ export function createMeet(stage, kit) {
     lanes.forEach((q, r) => { const z = g.z(r) + g.deep * 0.42, w = Math.min(0.045, g.deep * 0.1); b.set(q, there && r < g.rows && g.rows < 16 ? at([LEFT + 0.35, HALF, h(0.03), h(0.08), z - w, z + w]) : null); b.tint(q, 'lane', 'work', busy); });
     const come = smooth(...FULL, u), arrives = X(came.sum * mix(come, 1, t));
     b.set(fill, there && arrives > LEFT + 0.36 ? cut([Math.max(LEFT + 0.34, X(0)), arrives, 0.02, h(0.2), ...FILL]) : null);
-    b.set(one, there ? at([0, USUAL / half * HALF, 0.02, h(0.12), ...ONE]) : null);
+    /* as far as a reading is off, in numbers of usual size, from the line on; the last one goes on pale */
+    const left = X(total_ - fell), long = USUAL / half * HALF, seam = Math.min(0.03, long * 0.08);
+    ones.forEach(([q, pale], k) => { const a = left + k * long + seam, e = left + (k + 1) * long - seam, to = Math.min(e, left + far * long); b.set(q, there && to > a ? cut([a, to, 0.02, h(0.12), ...ONE]) : null); b.set(pale, there && k < far && e - Math.max(a, to) > 0.01 ? cut([Math.max(a, to), e, 0.02, h(0.06), ...ONE]) : null); });
 
     /* the door's marks: always as many, from nothing to the largest sum, so the more there are on the wire the further apart. Too close to be told apart, only every eighth is drawn, or every sixteenth */
     const apart = stepOf(n) / half * HALF, every = [1, 8, 16, 32].find(k => k * apart > 0.17 || (k === 1 && apart > 0.085)) ?? 64, a0 = every * Math.max(0, Math.ceil((total_ - half) / stepOf(n) / every)), flush = [0.02, 0.05], thin = Math.min(0.028, every * apart * 0.2);
     b.set(rule, cut([X(0), X(n * LARGEST), ...flush, MARKS[1] - 0.03, MARKS[1]]));
     b.tint(rule, 'mark', 'ink', 0.6 * t);
     marks.forEach((q, k) => { const i = a0 + k * every, x = X(i * stepOf(n)); b.set(q, i <= STEPS && x < HALF - 0.02 ? at([x - thin, x + thin, ...flush, ...MARKS]) : null); b.tint(q, 'mark', 'ink', 0.6 * t); });
-    b.set(meant, at([-0.028, 0.028, 0.02, mix(0.26, 0.17, t), mix(DOOR[0] - 0.3, CHAIN[0] - 0.3, t), DOOR[1] - 0.1]));
+    const line = (x, w, high) => (Math.abs(x) < HALF ? at([x - w, x + w, 0.02, high, mix(DOOR[0] - 0.3, CHAIN[0] - 0.3, t), DOOR[1] - 0.1]) : null);
+    b.set(meant, line(left, Math.max(0.028, 0.65 * px), mix(0.26, 0.17, t))); b.set(all_, fell > 0.01 ? line(0, Math.max(0.02, 0.65 * px), 0.1) : null);
     { const x = X(from); b.set(end, t > 0.9 && Math.abs(x) < HALF ? at([x - 0.014, x + 0.014, 0.02, 0.06, CHAIN[1], MARKS[0]]) : null); }
     /* what a sum takes, here and by an adder */
     const { takes } = judge(), wide = 5.2; costing[0] += (takes - costing[0]) * ease;
@@ -145,7 +149,7 @@ export function createMeet(stage, kit) {
   }
   const holds = (zoom, level, made) => made === MADE && Math.abs(zoom - HERE) < 0.004 && level > 1.35, idea = () => level_ > 2.5;
 
-  const say = (id, more) => word(`analog.meets.${id}`, more), fillOf = () => meetNumbers(n, [...out].reduce((a, i) => a + NUMBERS[i], 0));
+  const say = (id, more) => word(`analog.meets.${id}`, more), fillOf = () => meetNumbers(n, out.size);
   const telling = () => ({ on: moving && u > FALL[0], text: say(out.size ? 'out' : 'all', { ...fillOf(), s: String(out.size) }) });
 
   const lies = box => { const q = at(box); return [q[0], q[1], q[2] + UP, q[3] + UP, q[4] * stretch, q[5] * stretch]; };
@@ -153,9 +157,11 @@ export function createMeet(stage, kit) {
   /* the number that stands for all: in the front row, or the last one whole in the picture */
   const mine = () => { if (!idea()) return Math.min(1, n - 1); let far = n - 1; for (let i = n - 1; i >= 0; i--) { const q = b.box(pieces[i]); if (q && !out.has(i) && NUMBERS[i] > 3) { far = i; if (q[1] < (small ? -3.2 : -1.4) * K) break; } } return far; };
   const things = () => {
-    const g = grid(), all = { piece: [pieceBox(mine())].filter(Boolean), reads: [lies([...spread(), 0.02, 0.3, BEADS - R, BEADS + rows() * pitch() + R])], scale: [lies([Math.max(LEFT, X(0)), Math.min(HALF, X(n * LARGEST)), 0.02, 0.06, ...MARKS])], meant: [lies([-0.05, 0.05, 0.02, 0.2, FILL[0] - 0.1, DOOR[1] - 0.1])] };
-    return idea() ? all : { ...all, wire: [lies([LEFT + 0.1, g.x(g.cols - 1) + 0.1, 0.02, 0.2, TRUNK - 0.14, TRUNK + 0.14]), lies([LEFT + 0.1, LEFT + 0.34, 0.02, 0.2, TRUNK, FILL[1]])], one: [lies([0, USUAL / half * HALF, 0.02, 0.14, ONE[0] - 0.05, ONE[1] + 0.05])], price: [lies([LEFT, LEFT + judge().takes * 5.2, 0, 0.14, COST[0] - 0.16, COST[0] + 0.16])], adder: [lies([LEFT, LEFT + 5.2, 0, 0.14, COST[1] - 0.16, COST[1] + 0.16])] };
+    const g = grid(), all = { piece: [pieceBox(mine())].filter(Boolean), reads: [lies([...spread(), 0.02, 0.3, BEADS - R, BEADS + rows() * pitch() + R])], scale: [lies([Math.max(LEFT, X(0)), Math.min(HALF, X(n * LARGEST)), 0.02, 0.06, ...MARKS])], meant: lines().map(x => lies([x - 0.05, x + 0.05, 0.02, 0.2, FILL[0] - 0.1, DOOR[1] - 0.1])) };
+    return idea() ? all : { ...all, wire: [lies([LEFT + 0.1, g.x(g.cols - 1) + 0.1, 0.02, 0.2, TRUNK - 0.14, TRUNK + 0.14]), lies([LEFT + 0.1, LEFT + 0.34, 0.02, 0.2, TRUNK, FILL[1]])], one: [lies([lines()[0], oneEnds(), 0.02, 0.14, ONE[0] - 0.05, ONE[1] + 0.05])], price: [lies([LEFT, LEFT + judge().takes * 5.2, 0, 0.14, COST[0] - 0.16, COST[0] + 0.16])], adder: [lies([LEFT, LEFT + 5.2, 0, 0.14, COST[1] - 0.16, COST[1] + 0.16])] };
   };
+  /* the sum that is left, if it is in the picture, and that of all */
+  const lines = () => (out.size ? [X(total_ - fell), 0].filter(x => x > LEFT) : [0]), oneEnds = () => Math.min(HALF, Math.max(LEFT + 0.1, X(total_ - fell) + far * USUAL / half * HALF));
   const spread = () => { const xs = heap.map(q => q.x); return [Math.max(LEFT, Math.min(...xs) - R), Math.min(HALF, Math.max(...xs) + R)]; };
   const take = i => ({ says: () => say(out.has(i) ? 'back' : 'take'), do: () => flip(i) });
   const spots = () => Object.entries(things()).map(([id, boxes]) => ({ id, name: id, boxes, at: middle(boxes.slice(0, 1)), fill: { ...fillOf(), k: String(NUMBERS[mine()]) }, act: id === 'piece' ? take(mine()) : null }));
@@ -168,12 +174,18 @@ export function createMeet(stage, kit) {
     const g = grid(), p = small && !idea() && onLevel(o, d, UP), [x, z] = p ? [p[0] / K, p[2] / K / stretch] : [99, 99], near = list(n, i => { const q = b.box(pieces[i]); return q ? Math.hypot(Math.max(q[0] / K - x, 0, x - q[1] / K) / g.cw, Math.max(q[4] / K - z, 0, z - q[5] / K) / g.deep) : 9; }), i = near.indexOf(Math.min(...near));
     return near[i] < 0.6 ? give('piece', [pieceBox(i)], { do: () => flip(i) }, { k: String(NUMBERS[i]) }) : null;
   }
+  /* the line's name, or both lines': each on its own side, for they may stand close */
+  const sums = (z, l) => {
+    if (!out.size) return [l('meant', 0, z, { on: !idea() })];
+    const s = say(out.size === 1 ? 'withoutIt' : 'without', { s: String(out.size) }), all = say('with', { meets: String(n) }), wide = t => (t.length * 3.5 + 10) / scale, x = X(total_ - gone_());
+    return [l('meant', wide(all), z, { text: all, on: true }), ...(x > LEFT + 2 * wide(s) ? [l('meant', x - wide(s), z, { text: s, on: true })] : [])];
+  };
   function labels() {
     if (by_ < 1 || (level_ > 2.02 && level_ < 2.98)) return [];
     const names = labelsOf('blocks', 'analog'), l = (id, x, z, more) => ({ id, text: names[id], at: [x * K, UP + 0.2 * K, z * stretch * K], w: 1, ...more }), i = mine(), p = pieceBox(i), again = out.size ? [l('back', HALF - 1.3, idea() ? CHAIN[0] - 0.4 : back - 0.45, { text: say('backAll'), is: 'does', do: () => { out.clear(); changed(); }, on: true })] : [];
-    const own = [...(p && !(small && idea() && p[0] + p[1] > -6.4 * K) ? [{ id: 'piece', text: names.piece, at: [(p[0] + p[1]) / 2, p[3], (p[4] + p[5]) / 2], w: 1 }] : []), idea() ? l('meant', 0, CHAIN[0] - 0.3) : l('meant', 0, (TRUNK + DOOR[0]) / 2 + 0.12, { on: true }), ...again], free = spread()[1] + 0.3, beads_ = free < 0.25 && free > (small ? -4.4 : -2.8) ? 0.25 : free;   // no name lies on the line
+    const own = [...(p && !(small && (out.size || (idea() && p[0] + p[1] > -6.4 * K))) ? [{ id: 'piece', text: names.piece, at: [(p[0] + p[1]) / 2, p[3], (p[4] + p[5]) / 2], w: 1 }] : []), ...sums(idea() ? CHAIN[0] - 0.3 : (TRUNK + DOOR[0]) / 2 + 0.12, l), ...again], free = spread()[1] + 0.3, beads_ = free < 0.25 && free > (small ? -4.4 : -2.8) ? 0.25 : free;   // no name lies on the line
     if (idea() || low) return [...own, l('reads', beads_, BEADS + 0.5, { beside: true, on: true })];
-    return [...own, ...(small ? [] : [l('one', USUAL / half * HALF + 0.1, (ONE[0] + ONE[1]) / 2, { beside: true, on: true }), l('reads', beads_, BEADS + 0.6, { beside: true, on: true })]), ...(small ? [l('price', LEFT + Math.min(9.3, Math.max(5.35, judge().takes * 5.2 + 0.15)), COST[0] - 0.3, { beside: true, on: true }), l('adder', LEFT + 5.35, COST[1] + 0.4, { beside: true, on: true })] : [l('price', LEFT + judge().takes * 5.2 + 0.15, COST[0] - 0.05, { beside: true, on: true }), l('adder', LEFT + 5.35, COST[1] + (judge().takes > 0.95 ? 0.3 : 0.05), { beside: true, on: true })])];
+    return [...own, ...(small ? [] : [l('one', oneEnds() + 0.1, (ONE[0] + ONE[1]) / 2, { text: names.one.replace('{off}', fillOf().meetsOff), beside: true, on: true }), l('reads', beads_, BEADS + 0.6, { beside: true, on: true })]), ...(small ? [l('price', LEFT + Math.min(9.3, Math.max(5.35, judge().takes * 5.2 + 0.15)), COST[0] - 0.3, { beside: true, on: true }), l('adder', LEFT + 5.35, COST[1] + 0.4, { beside: true, on: true })] : [l('price', LEFT + judge().takes * 5.2 + 0.15, COST[0] - 0.05, { beside: true, on: true }), l('adder', LEFT + 5.35, COST[1] + (judge().takes > 0.95 ? 0.3 : 0.05), { beside: true, on: true })])];
   }
   const place = { group, update, holds, pick, labels, bars: () => [], telling, spots, values: fillOf,
     /* for the look check and the tests */
