@@ -134,7 +134,7 @@ export function createAcross(stage, kit) {
   /* the next larger machine, while there is one */
   const more = () => CHIPS[CHIPS.indexOf(chips) + 1];
   /* what happens now, for the chip that is seen */
-  const telling = () => { const d = near(), on = Math.abs(d * PITCH) < WIDE / 2; return { on, text: say(took ? (mine > OVER && here < STAGES - 1 ? 'let' : 'used') : asked > want ? 'full' : came ? 'came' : small ? 'all' : on ? 'on' : 'waits', { ...fill(), k: String(USED.filter(s => s.x1 < mine * PITCH).length), strips: String(USED.length), to: String(here + 2) }) }; };
+  const telling = () => { const d = near(), on = Math.abs(d * PITCH) < WIDE / 2; return { on, text: say(took ? (mine > OVER && here < STAGES - 1 ? 'let' : 'used') : asked > want ? 'full' : came ? 'came' : small ? 'all' : on ? 'on' : 'waits', { ...fill(), k: String(USED.filter(s => s.x1 < mine * PITCH).length), strips: String(USED.length) }) }; };
   /* its things, each a list of boxes */
   const of = kind => PARTS.filter(p => p.kind === kind).map(p => nm(p.x0, p.x1, 0.12, 0.12 + TALL[p.kind], p.z0, p.z1));
   const rowBox = () => { const d = near(), x = Math.abs(d) < FAR ? (d + slid) * PITCH : -SEEN + 1.4; return nm(x - 0.75, x + 0.75, RIDE - 0.6, RIDE + 0.6, BACK + 0.2, BACK + DEEP - 0.2); };

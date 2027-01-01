@@ -4,18 +4,18 @@
 export default {
   chip: {
     name: 'Used on the way',
-    lead: 'Pull the numbers into the next group.',
+    lead: 'Pull the numbers into the next chip.',
     body: [
       'In today’s machine a number crosses the chip to be used once, at the end of its way. Here the way itself is the work. [[A row of numbers|row]] comes in at one edge and runs to the other, and every strip it passes does something with it.',
-      'The cream strips are [[memory]]. Each gives the piece of the mind that lies in it, just as the numbers come by. The large ones are [[fields of adders|field]], where the two are multiplied and added up. [[In the middle|middle]] stand parts for whatever else a word needs. Nothing goes to and fro, and nothing has to be brought from outside.',
-      'But there is no other memory. This chip holds {flowHolds}, and the mind has {flowMind}. So it takes {chips}. A group of {inGroup} keeps one of the mind’s {groups} layers, and [[the numbers go on|next]] from group to group until they have been through all of them.',
-      'Look at [[all the chips|chain]] in front. Only when the last group is done is one word written, and only then can the next one begin. With a single answer one group works, and {flowOthers} chips wait for their turn.',
+      'The cream strips are [[memory]]. Each gives the piece of the mind that lies in it, just as the numbers come by. The large ones are [[full of adders|field]], where the two are multiplied and added up. [[In the middle|middle]] stand parts for whatever else a word needs. Nothing goes to and fro, and nothing has to be brought from outside.',
+      'But there is no other memory. This chip holds {flowHolds}, and the mind has {flowMind}. So it takes {chips}. Every {inGroup} of them keep one of the mind’s {groups} layers, and [[the numbers go on|next]] from chip to chip until they have been through all of them.',
+      'Look at [[all the chips|chain]] in front. Only when the last chip is done is one word written, and only then can the next one begin. With a single answer one layer’s chips work, and {flowOthers} wait for their turn.',
       'So let more people ask. But [[what an answer has said|said]] has to lie on the chips too, and the mind has taken nearly all there is. That is the odd thing about this machine: it has far more adders than it can use, and to use them it needs still more chips, for their memory.'
     ],
-    turn: 'Ask for 30 answers, so that half of the groups could work. What is missing? Get it, and see what it costs when only one answer is left.',
-    asks: ['What happens inside one of the fields?', 'How does a number cross today’s chip?', 'What does the whole row look like?'],
+    turn: 'Ask for 30 answers, so that half of the chips could work. What is missing? Get it, and see what it costs when only one answer is left.',
+    asks: ['What happens inside a strip of adders?', 'How does a number cross today’s chip?', 'What does the whole row look like?'],
     keeps: 'How many chips one mind takes, how many of them are at work, and how much of their memory is taken.',
-    guess: 'How wide each strip is, that the numbers go in one direction only, and that each group is done before the next begins. The chip is drawn less deep than it is, ten numbers for hundreds, and once they have left it all goes much faster.'
+    guess: 'How wide each strip is, that the numbers go in one direction only, and that each layer is done before the next begins. The chip is drawn less deep than it is, ten numbers for hundreds, and once they have left it all goes much faster.'
   },
   blocks: {
     name: 'Handed on',
@@ -33,17 +33,17 @@ export default {
     guess: 'How it is laid out, and how few there are: {field} adders for tens of thousands. The numbers are small and whole. A beat is slowed down very far. And the next round is drawn to follow soon; in the whole machine a word has to go through every other chip first.'
   },
   labels: {
-    chip: { row: 'numbers', field: 'adders', said: 'room for answers', next: 'next group' },
+    chip: { row: 'numbers', field: 'adders', said: 'room for answers', next: 'next chip' },
     blocks: { number: 'handed on', sum: 'a sum' }
   },
   parts: {
     chip: {
       row: { name: 'numbers on their way', line: 'Every strip they pass uses them. Pull them along.' },
       said: { name: 'room for the answers', line: 'What {n} have said lies here. It takes {saidTakes} of the memory, and the mind {mindTakes}.' },
-      field: { name: 'a field of adders', line: 'In there too, numbers are handed on.' },
+      field: { name: 'a strip of adders', line: 'In there too, numbers are handed on.' },
       middle: { name: 'the middle', line: 'What does all that is not multiplying and adding.' },
-      next: { name: 'the way to the next group', line: 'What is learned here has been used. The next group knows the next layer.' },
-      chain: { name: 'group {k} of {groups}', line: 'Its {inGroup} chips keep one layer of the mind. Click to stand there.' }
+      next: { name: 'the way to the next chip', line: 'What is learned here has been used. The next chip knows the next layer.' },
+      chain: { name: 'layer {k} of {groups}', line: '{inGroup} chips keep this layer of the mind. Click to stand there.' }
     },
     blocks: {
       number: { name: 'a number, handed on', line: 'Read once, used {used} times. Pull it along.' },
@@ -58,8 +58,8 @@ export default {
       said: { is: 'What each answer has said so far. For the next word the mind looks back at all of it, so it has to lie at hand.', now: '{n} take {saidTakes} of the memory, and {asked} are asked for. The rest of it is [[the mind|memory]].', without: 'The mind would not know how its own sentence began.', try: 'Ask for more answers until no more fit.' },
       field: { is: 'Hundreds of rows of adders that hand their numbers to each other.', now: 'It works while [[the numbers|row]] are in it, and then waits.', without: 'What [[the memory|memory]] gives would meet nothing.' },
       middle: { is: 'Parts for work of another kind: comparing, rounding, choosing.', now: 'All [[the numbers|row]] that cross the chip come past here.', without: 'The mind could only multiply and add.' },
-      next: { is: 'Wires from the edge of this chip to the next group.', now: 'Only [[the numbers|row]] of the answer cross. What the mind has learned stays where it is.', without: 'Every chip would know a small piece, and none could finish a word.' },
-      chain: { is: 'All {chips} that one mind takes, in groups. The numbers go through them row by row, and turn at the end of each.', now: '{chipsWork} of {chips} are at work, and {chipsWait} wait for [[the numbers|row]].', without: 'With even one group missing, no word would come out at the end.', try: 'Ask for more answers, and look at who gets something to do.' }
+      next: { is: 'Wires from the edge of this chip to the next.', now: 'Only [[the numbers|row]] of the answer cross. What the mind has learned stays where it is.', without: 'Every chip would know a small piece, and none could finish a word.' },
+      chain: { is: 'All {chips} of one mind, {inGroup} a layer. The numbers go through them row by row, and turn at the end of each.', now: '{chipsWork} of {chips} are at work, and {chipsWait} wait for [[the numbers|row]].', without: 'With even one chip missing, no word would come out at the end.', try: 'Ask for more answers, and look at who gets something to do.' }
     },
     blocks: {
       number: { is: 'One number of the word that is being worked on. It comes in at the edge and runs from neighbour to neighbour.', now: 'It came in once, and is used {used} times. Pulled along, it takes all the others with it, for the whole field keeps one beat.', without: 'Every [[adder]] would have to fetch it for itself, and fetching costs far more than adding.' },
@@ -70,13 +70,13 @@ export default {
   },
   /* what the pictures say just now, and what a hand can do */
   chain: {
-    on: 'this chip works: group {at} of {groups}',
+    on: 'this chip works: layer {at} of {groups}',
     waits: 'this chip waits for its turn',
     all: '{chipsWork} of {chips} at work',
     full: 'no room for more: {n} of {asked} answers are written',
     used: '{k} of {strips} strips have used them',
-    let: 'let go, and group {to} has them',
-    came: 'group {at} of {groups} has them now',
+    let: 'let go: the next chip has them',
+    came: 'this chip has them: layer {at} of {groups}',
     more: 'Take {k} chips'
   },
   field: {
