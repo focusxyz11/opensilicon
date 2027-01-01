@@ -4,6 +4,7 @@
 
 import { stepsOf } from './way.js';
 import { lookOf, dress, OWN } from './look.js';
+import { createThrown, BRIGHT } from './thrown.js';
 import { DIE } from '../chip/size.js';
 
 export const WAY = stepsOf([['blank', 0.7], ['print', 2.4], ['again', 2], ['try', 1.2], ['cut', 1.2], ['pick', 1.4]]);
@@ -28,10 +29,10 @@ export function createWafer(stage, kit) {
   disc.position.y = -THICK / 2;
   const look = lookOf(kit, 'glass'), dice = kit.mesh(group, N, look), CORES = 12, coreLook = lookOf(kit, 'copper'), cores = kit.mesh(group, N * CORES, coreLook, false), tone = new THREE.Color(), blank = new THREE.Color('#c3c7cc'), lit = new THREE.Color(OWN.lit), done = new THREE.Color('#c9c6be'), bad = new THREE.Color('#6f6a63');
   for (let n = 0; n < N; n++) dice.setColorAt(n, tone.set('#ffffff'));
-  const mask = kit.mesh(group, 4, lookOf(kit, 'mask'), false), light = add(new THREE.CylinderGeometry(0.72, 0.72, 1, 4, 1, true), new THREE.MeshBasicMaterial({ color: OWN.light, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }), false);
+  const mask = kit.mesh(group, 4, lookOf(kit, 'mask'), false), bright = kit.mesh(group, 1, lookOf(kit, 'glass'), false), thrown = createThrown(THREE, OWN.light), light = add(new THREE.CylinderGeometry(0.72, 0.72, 1, 4, 1, true), new THREE.MeshBasicMaterial({ color: OWN.light, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }), false);
   light.rotation.y = Math.PI / 4;
   light.renderOrder = 5;
-  mask.material.transparent = true;
+  mask.material.transparent = bright.material.transparent = true; group.add(thrown.mesh);
   group.visible = false;
   let lies = { dice: [], mask: null };
 
@@ -40,7 +41,7 @@ export function createWafer(stage, kit) {
     /* what can be looked at closely; a chip by its number, n */
     things() {
       const out = lies.dice.flatMap((b, n) => (b ? [{ id: lies.tried && BAD[n] ? 'bad' : 'chip', n, boxes: [b], least: 0.55 }] : []));
-      if (lies.mask) { const [x, z, w, o, H] = lies.mask; out.push({ id: 'mask', boxes: [[x - w, x + w, H, H + 2.5, z - w, z + w]] }, { id: 'light', boxes: [[x - o, x + o, 1, H + 40, z - o, z + o]], soft: 1 }); }
+      if (lies.mask) { const [x, z, w, o, H] = lies.mask; out.push({ id: 'mask', boxes: [[x - w, x + w, H, H + 2.5, z - w, z + w]] }, { id: 'light', boxes: [[x - o, x + o, 1, H, z - o, z + o]], soft: 1 }); }
       if (lies.rim) out.push({ id: 'rim', boxes: [[-R, R, -THICK, 0.05, -R, R]], soft: 2, entire: true });
       return out;
     },
@@ -67,9 +68,10 @@ export function createWafer(stage, kit) {
       /* the mask and its light stand over the chip that is printed just now */
       const at = i === 1 ? DICE[Math.min(N - 1, Math.floor(shots))] : null, near = i === 1 ? smooth(0, 0.03, p) * (1 - smooth(0.97, 1, p)) : 0, next = at && DICE[Math.min(N - 1, Math.floor(shots) + 1)], f = smooth(0.7, 1, shots % 1), mx = at ? mix(at.x, next.x, f) : 0, mz = at ? mix(at.z, next.z, f) : 0, H = 74, w = SIDE * 1.15, o = SIDE * 0.5;
       [[-w, w, -w, -o], [-w, w, o, w], [-w, -o, -o, o], [o, w, -o, o]].forEach((r, n) => kit.set(mask, n, near > 0.01 ? [mx + r[0], mx + r[1], H, H + 2.5, mz + r[2], mz + r[3]] : null));
+      kit.set(bright, 0, near > 0.01 ? [mx - o, mx + o, H, H + 2.5, mz - o, mz + o] : null); kit.sent(bright); bright.material.color.set(BRIGHT); bright.material.userData.side.set(BRIGHT); bright.material.opacity = near;
       kit.sent(mask); dress(mask.material, THREE); mask.material.opacity = near;
       lies.mask = near > 0.5 ? [mx, mz, w, o, H] : null; lies.tried = tried > 0.6; lies.rim = disc.visible && cut < 0.6;
-      light.visible = near > 0.01; light.scale.set(SIDE, H + 40, SIDE); light.position.set(mx, (H + 40) / 2, mz); light.material.opacity = 0.42 * near * (1 - f);
+      light.visible = near > 0.01; light.scale.set(SIDE, H, SIDE); light.position.set(mx, H / 2, mz); thrown.set([mx - o, mx + o, mz - o, mz + o], H, [-74, -58, -12], 0.8 * near * (1 - f)); light.material.opacity = 0.42 * near * (1 - f);
       return { high: mix(mix(40, 90, near), 90, pick), broad: mix(320 * spread, 330, pick), mid: mix(mix(0, 26, near), 34, pick), deep: 320, tilt: mix(0.72, 0.5, pick), turn: 0.3 };
     }
   };

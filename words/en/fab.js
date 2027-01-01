@@ -172,7 +172,7 @@ export default {
   wafer: {
     way: 'From a bare wafer to one chip', first: 'A bare wafer', last: 'One chip',
     keeps: 'The size of the wafer, and how many chips this large fit on it, by our own count.',
-    guess: 'Which chips fail, and how many. Everything is drawn thicker than it is, and the light really passes a mask four times as large.',
+    guess: 'Which chips fail, and how many. Everything is drawn thicker than it is, and the mask is really four times as large, with mirrors between.',
     steps: {
       blank: { name: 'A bare wafer', lead: 'A little larger than a dinner plate. {dice} chips like the one in the lab fit on [[it|rim]].' },
       print: { name: 'One chip after another', lead: 'The [[light]] draws the same [[drawing|mask]] on every [[chip]], one by one.' },
@@ -208,8 +208,8 @@ export default {
   steps: {
     bare: { name: 'Bare silicon', lead: '[[One perfect crystal|silicon]]. Nothing has been drawn on it yet.' },
     films: { name: 'Films, one on another', lead: '[[Two|sige]] [[kinds|sheet]] of crystal, grown in turn. Only one of them will stay.' },
-    rowsPrint: { name: 'Light draws', lead: 'Light falls through a [[mask]], and the [[film|resist]] under it changes [[where it lands|lit]].' },
-    rowsCarve: { name: 'Carve the rows', lead: 'What the [[film|resist]] does not cover is eaten away.' },
+    rowsPrint: { name: 'Light draws', lead: 'A [[mask]] throws light back down. [[Where it lands|lit]] the [[film|resist]] stays, the rest is washed off.' },
+    rowsCarve: { name: 'Carve the rows', lead: 'What the [[film|lit]] does not cover is eaten away.' },
     standCover: { name: 'A gate that will not stay', lead: 'A [[stand-in|standin]] is poured over everything. It only keeps the place.' },
     standPrint: { name: 'Light draws again', lead: 'Lines this time: one for every gate.' },
     standCarve: { name: 'Carve the stand-in', lead: 'Five thin walls are left, across all the rows.' },
@@ -222,7 +222,7 @@ export default {
     pull: { name: 'Out with the stand-in', lead: 'It has kept the place through the heat. Now it goes.' },
     free: { name: 'Three sheets hang free', lead: 'Every [[second film|sige]] is eaten away. The [[rest|sheet]] is held only at its ends.' },
     wrap: { name: 'The gate goes in', lead: 'A [[skin|oxide]] a few atoms thick, then [[metal|gate]], all the way round each [[sheet]].' },
-    holes: { name: 'Holes down to the ends', lead: 'Glass over everything, and light draws where the holes go.' },
+    holes: { name: 'Holes down to the ends', lead: 'Glass over everything. Light lands on all of it, but not where the holes go.' },
     plugs: { name: 'The switches are done', lead: '[[Metal|contact]] fills the holes. From here on, nothing may be really hot again.' },
     done: { name: 'One finished spot', lead: 'Three layers of wire here. A real chip has fifteen and more.' }
   },
@@ -285,7 +285,7 @@ export default {
   },
   guesses: {
     whole: 'That each layer is made after the one under it is finished. Up to the chip that is so. The memory is made at the same time, elsewhere, and a mind is taught on other machines.',
-    spot: 'How each step looks while it happens. The mask is really far away and four times as large, light bounces off it, and washing, measuring and a great many steps are left out.',
+    spot: 'How each step looks while it happens. The mask is really far away and four times as large, with more mirrors between. In older machines the light falls through it instead, and other films are washed off just where it lands. Washing, measuring and a great many steps are left out.',
     pile: 'What a floor looks like, and what heat does to it. The floors are not to scale, and joining a new crystal on top is left out. Memory in pits really lies in the same crystal as the switches.'
   },
   sources: {
