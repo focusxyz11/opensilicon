@@ -476,6 +476,15 @@ test('perfect, what the machines do: nothing is off on paper and today, the rest
   }
 });
 test('fluid, what the machines do: on its first day a cast mind already lacks a better one, and its own words say why', () => {
+/* the gold of each scene, with nothing to draw on: what lies under the columns, and what lies loose before them */
+test('perfect, what the machines do: as many bars of gold lie there as the words beside it count joules, all alike, and each step of the hand lays down one more, by the law of the race', () => {
+  const { sides } = CARDS.perfect, { works } = sides, us = [0, 0.2, 0.4, 0.6, 0.8, 1], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any });
+  const laid = scene => { const all = [], set = sides[scene]({ T: any, box: 'box', cyl: 'cyl', group: () => any, mat: () => any, mesh: () => any, blend: () => any, many: (geo, mat, n) => { const m = { geo, size: [], put: (i, p, size) => { m.size[i] = [...p, ...size]; }, done: (k = n) => { m.size.length = k; } }; all.push(m); return m; } }); return u => { set(u, 0, 0); const bars = all.find(m => m.geo === 'box').size, front = Math.max(...bars.map(b => b[2])), back = Math.min(...bars.map(b => b[2])); return { bars: bars.length, loose: front > back ? bars.filter(b => b[2] === front) : [], under: bars.filter(b => b[2] === back) }; }; };
+  for (const scene of ['hand', 'chip', 'ai', 'beyond']) { const at = laid(scene); for (const u of us) { const now = at(u), { joules, per } = works[scene](u), machine = MACHINES.findIndex(m => m.id === (scene === 'beyond' ? 'today' : 'analog')), again = ['chip', 'ai'].includes(scene) ? works[scene](u).again : 1;
+    assert.equal(now.bars, joules, `${scene} ${u}: what is drawn is what is said`); assert.equal(new Set([...now.under, ...now.loose].map(b => b.slice(3).join())).size, 1, 'all alike'); assert.ok(Math.abs(runEngine(wait, { answers: 1, machine, again }).values.energy * per / now.bars - 1) < 0.02, 'and what the law says'); assert.equal(now.under.length % glass.ROW, 0, 'the columns stand on whole rows');
+    if (scene !== 'beyond') assert.equal(now.loose.length, again, 'before them lie as many as there are tries'); else assert.ok(now.bars > 10 * joulesOf(u)); } }
+  function joulesOf(u) { return works.ai(u).joules; }
+});
   const { works } = CARDS.fluid.sides; assert.equal(works.hand(0).newer, 1); assert.ok(works.hand(0).late > 0); assert.match(cardWords.fluid.sides.hand.says, /\{late\}/);
 });
 
