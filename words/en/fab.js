@@ -22,6 +22,15 @@ export default {
     clockCarve: 'Atoms {slower} million times slower, digging {quicker} times quicker.', seconds: '{n} seconds', minutes: '{n} minutes',
     clockDrop: 'Shown {slower} times slower.', clock: 'Shown {slower} times slower. Place {place} of {places}.',
     kind: 'Each of the {many} is busy {busy}% of the time. In one lap a wafer waits {here} days before them.',
+    mine: 'Your wafer is in it, and the other {others} wait in their box. In one lap it waits {here} days before this kind, and is worked on for {work}.', mineAlone: 'Your wafer is in it. In one lap it waits {here} days before this kind, and is worked on for {work}.',
+    /* one wafer is followed through the floor, by a hand on the two years */
+    follow: {
+      hand: 'Move time, and follow one wafer', days: 'day {into} of {long}', into: 'Look into {kind}',
+      masks: { mine: 'Your masks', road: 'On the road', queue: 'They wait to be drawn', work: 'They are drawn' },
+      line: { mine: 'Your wafer', road: 'On its way to {kind}', queue: 'It waits before {kind}', box: 'In {kind}, it waits for the other {others}', work: '{kind} works on it' },
+      pack: { mine: 'Your chip', road: 'On the road', queue: 'It waits to be packed', work: 'It is packed and tried' },
+      lead: '{long} days, of {days} in a lap. Its {layers} rounds are drawn as one.', leadHouse: '{long} days, of {days} in a lap.'
+    },
     beside: 'Beside {next}, a wafer goes straight on, without its box.', joined: 'Joined. The wafer goes straight on, without its box. When one stops, both stop.',
     longest: '{wait} days of waiting', machine: 'Busy {busy}% of the time. {here} days of waiting before them. After it comes {next}: drag it beside one.', held: '{kind} can take no more. Whatever you add only waits.',
     exchange: 'Make it', back: 'The machine that does it',
@@ -50,7 +59,7 @@ export default {
     takes: '{days} days', far: '{days} days. Drag it closer',
     reset: 'The factory of today',
     keeps: 'The law of queues, and how much is learned in each lap. The strip shows two years, every lap as long as it takes.',
-    guess: 'How long masks, packages and roads take, how uneven a line runs, what handling a box costs, how often a machine stops, how many layers a film of memory takes, that it could be read as fast as other memory on top, and how busy each kind is today. A real floor has hundreds of machines of many more kinds. One box stands for many, and two rounds for a hundred.'
+    guess: 'How long masks, packages and roads take, how uneven a line runs, what handling a box costs, how often a machine stops, how many layers a film of memory takes, that it could be read as fast as other memory on top, and how busy each kind is today. A real floor has hundreds of machines of many more kinds. One box stands for many, and one round for a hundred.'
   },
   /* each layer as it is made: how much, and of what, in the column; and the same told in the caption */
   layers: {

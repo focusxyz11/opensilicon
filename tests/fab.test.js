@@ -18,7 +18,7 @@ import { WAY as adds, ALONE } from '../places/fab/adds.js';
 import made, { madeAs, START, MOST as WAYS_MOST, FEWEST } from '../engines/made.js';
 import { WAY as mind, readAt } from '../places/fab/mind.js';
 import { TEXT, WORDS, LAST, BEST, rightAt, saysFrom } from '../engines/learn.js';
-import lap, { lapOf, linksOf, fasterBy, holdsOf, layersOf, FILMS, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
+import lap, { lapOf, whereAt, linksOf, fasterBy, holdsOf, layersOf, FILMS, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
 import { making } from '../engines/data/making.js';
 import * as printer from '../engines/tools/print.js';
 import * as carver from '../engines/tools/carve.js';
@@ -223,6 +223,20 @@ test('a lap of the factory: near what is published, one kind sets the pace, and 
   const says = more => { const s = { ...TODAY, ...more }; return runEngine(lap, { ...s, floor: floorCode(s.floor) }).why; };
   for (const o of [{}, { masks: 0, pack: 0 }, { together: 1 }, { together: 8 }, { start: 0.6 }, { floor: put([4, 'print']) }]) assert.notEqual(says(o), 'works', JSON.stringify(o));
   for (const o of [{ start: 0.7, masks: 0, pack: 0 }, { start: 0.55, together: 8, pack: 0 }, { start: 0.55, together: 8, masks: 0 }, { start: 0.8, together: 12, masks: 0, pack: 0, floor: put([4, 'print']) }]) assert.equal(says(o), 'works', JSON.stringify(o));
+});
+
+test('one wafer meets its lap in order: all of the days are in it, each wait as long as it is said to be, and it goes on without a gap', () => {
+  const rows = [...NAMES, ...NAMES, ...NAMES, ...NAMES];
+  for (const s of [TODAY, { ...TODAY, floor: rows, together: 4, masks: 0 }, { ...TODAY, together: 1, start: 1.2, pack: 0 }]) {
+    const l = lapOf(s), days = (does, kind) => l.course.filter(q => q.does === does && (!kind || q.kind === kind)).reduce((a, q) => a + q.days, 0);
+    for (const k of ['work', 'box', 'queue', 'road']) assert.ok(Math.abs(days(k) - l[k]) < 1e-6, k);
+    for (const k of NAMES) assert.ok(Math.abs(days('queue', k) - l.waits[k]) < 1e-9);
+    /* a hand that goes through time goes through all of it, once, and the next lap is as this one */
+    let was = -1; for (let d = 0; d < l.days; d += 0.05) { const q = whereAt(l, d); assert.ok(q.i === was || q.i === was + 1, `${d}: from ${was} to ${q.i}`); was = q.i; assert.ok(q.into >= 0 && q.into <= q.days); }
+    assert.equal(was, l.course.length - 1); assert.equal(whereAt(l, l.days * 2 + 20).i, whereAt(l, 20).i);
+  }
+  /* each part of the way has its words */
+  for (const q of lapOf(TODAY).course) assert.ok(W.line.follow[q.at][q.does], `${q.at} ${q.does}`);
 });
 
 test('the same machines, standing another way, are another factory: joined ones need no box, and stop together', () => {
