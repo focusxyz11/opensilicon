@@ -6,13 +6,14 @@
 import { createLine, farOf, houseAt, standAt } from '../places/fab/line.js';
 import run, { lapOf, whereAt, sameIn, PLACES, codeOf, NAMES, goodAfter, holdsOf, fasterBy, FILMS, TODAY, GOAL, YEAR, BOX, GOOD, FIRST, yearsToGood } from '../engines/lap.js';
 import { runEngine } from '../engines/contract.js';
-import { ACCENT, FLOWS, INK } from '../kit/styles.js';
+import { ACCENT, INK } from '../kit/styles.js';
 import { first } from '../kit/touch.js';
 import { THINGS, meet } from './things.js';
 import { TOOLS } from './tools.js';
+import { speedAt, breaksAt } from '../engines/tools/print.js';
 
 const FEWER = 0.75, PACE = 6, EDGE = 11, SPAN = GOAL.years * YEAR;   // days that go by in a second; and those of the strip
-const HAND = '#3b73e8', KIND = { work: ACCENT, box: '#e0dbcd', queue: '#bbb5a6', road: FLOWS.heat };
+const HAND = '#3b73e8', KIND = { work: ACCENT, box: '#e0dbcd', queue: '#bbb5a6', road: '#dcc9a0' };
 const el = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
 const put = (e, k, v) => { if (e[k] !== v) e[k] = v; }, round = v => String(Math.round(v)), in100 = v => round(100 * v);
 
@@ -21,6 +22,9 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
   /* what is looked at closely: { id, i: its place, if it is a machine, part: a part of that machine, n: which one of several, at: the point that was meant };
      near, 0 to 1: how close the view has come. looks: how it is looked at, eased, so that the view goes over from one thing to the next */
   let focus = null, want = 0, near = 0, looks = null;
+  /* the light is set in the machine that prints, and is the same number here: what a hand does there reaches the factory. last: what was changed last */
+  Object.defineProperty(state, 'light', { enumerable: true, get: () => scene.inside.hands.print.light, set: v => { scene.inside.hands.print.light = v; } });
+  let last = null, had = { ...state };
   const panel = el('section', 'knobs'), strip = el('section', 'laps'), canvas = el('canvas'), legend = el('p'), houses = {};
   const knob = (id, min, max, step) => {
     const row = el('label'), head = el('span', 'knob-head'), name = el('b', '', say(`line.${id}`)), value = el('output'), input = el('input');
@@ -121,7 +125,7 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
   /* two years of laps, drawn as long as they take */
   let drawnAs = '';
   function draw2(l, now) {
-    const W = strip.clientWidth, H = 74, D = Math.min(2, devicePixelRatio || 1), key = [W, D, l.days.toFixed(2), l.work.toFixed(1), l.box.toFixed(1), l.road.toFixed(1), l.waits.print.toFixed(1), l.films.toFixed(1), now.toFixed(2), trail.toFixed(2)].join();
+    const W = strip.clientWidth, H = 74, D = Math.min(2, devicePixelRatio || 1), key = [W, D, l.days.toFixed(2), l.work.toFixed(1), l.box.toFixed(1), l.road.toFixed(1), l.waits.print.toFixed(1), l.films.toFixed(1), l.broken, now.toFixed(2), trail.toFixed(2)].join();
     if (!W || key === drawnAs) return;
     drawnAs = key;
     if (canvas.width !== W * D) { canvas.width = W * D; canvas.height = H * D; canvas.style.height = `${H}px`; }
@@ -138,7 +142,7 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
     const wide = (W - 22) * l.days / SPAN, r = Math.max(4, Math.min(10, wide * 0.42)), all = Math.floor(SPAN / l.days);
     let had = false;
     for (let n = 0; n <= all; n++) {
-      const good = goodAfter(n, l.films), cx = x(n * l.days), cy = y - 15, enough = good >= GOOD;
+      const good = l.broken ? 0 : goodAfter(n, l.films), cx = x(n * l.days), cy = y - 15, enough = good >= GOOD;
       g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
       g.fillStyle = enough ? ACCENT : INK; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * good); g.closePath(); g.fill();
       g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
@@ -220,11 +224,13 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
     follows: () => follows, whole() { follows = false; goal = null; }, to: moveTo, me: () => me,
     away() { near = want = 0; focus = null; follows = false; trail = 0; for (const b of [...Object.values(houses), ...Object.values(kinds), ...parts_.values(), mine]) { b.style.opacity = 0; b.style.visibility = 'hidden'; } },
     /* the same factory beside a picture of the chip: guide says where the wafer is */
-    beside(dt, guide) { shown.floor = state.floor; for (const k of ['start', 'together', 'masks', 'pack', 'films']) shown[k] = state[k]; const l = lapOf(shown); return { l, ...scene.update(shown, { dt, still: still(), guide }), looks: null }; },
+    beside(dt, guide) { shown.floor = state.floor; for (const k of ['start', 'together', 'masks', 'pack', 'films', 'light']) shown[k] = state[k]; const l = lapOf(shown); return { l, ...scene.update(shown, { dt, still: still(), guide }), looks: null }; },
     /* the picture, for so many seconds more; it says how it wants to be looked at */
     update(dt) {
       const soft = still() ? 1 : 1 - Math.exp(-dt / 0.14);
       for (const k of ['start', 'together', 'masks', 'pack', 'films']) { shown[k] += (state[k] - shown[k]) * soft; if (Math.abs(state[k] - shown[k]) < 0.001) shown[k] = state[k]; }
+      /* a change of the light waits until one is back among the machines, and then goes through the factory as one wave, slowly enough to be seen */
+      if (near < 0.3) { shown.light += (state.light - shown.light) * (still() ? 1 : 1 - Math.exp(-dt / 0.8)); if (Math.abs(state.light - shown.light) < 0.05) shown.light = state.light; }
       shown.floor = state.floor;
       const l = lapOf(shown), pace = still() ? 9 : dt / 1.5;
       near = Math.max(0, Math.min(1, near + Math.max(-pace, Math.min(pace, want - near))));
@@ -267,7 +273,7 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
       put(full.value, 'textContent', `${in100(state.start)}%`); put(together.value, 'textContent', round(state.together)); put(films.value, 'textContent', state.films ? say('line.holds', { held: round(holdsOf(state.films)), mind: round(holdsOf(FILMS)) }) : say('line.none'));
       put(told, 'textContent', l.held ? say('line.held', { kind: say(`line.kinds.${l.worst}.name`) }) : state.together <= 3 ? say(small ? 'line.aloneShort' : 'line.alone', { share: in100(l.wafers) }) : say('line.wafers', { share: in100(l.wafers) }));
       for (const k of Object.keys(KIND)) put(parts[k], 'textContent', round(l[k]));
-      draw2({ ...l, films: shown.films }, day);
+      draw2({ ...l, films: shown.films, broken: breaksAt(Math.round(shown.light)) > 0 }, day);
     },
     /* how much the open machine is slowed, under its picture */
     tick(on) { const c = on ? scene.inside.clock(state.floor[focus.i]) : null; clock.style.opacity = c ? Math.max(0, near * 3 - 2) : 0; clock.hidden = !c; if (c) put(clock, 'textContent', TOOLS[state.floor[focus.i]].clock(c, focus.part, say)); },
@@ -284,12 +290,13 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
       const r = runEngine(run, { ...state, floor: codeOf(state.floor) }), key = JSON.stringify(state);
       if (key === was) return judged;
       was = key;
-      const l = lapOf(state), way = `${state.masks ? '' : 'm'}${state.pack ? '' : 'p'}${state.together < 13 ? 's' : ''}${state.start < 0.75 ? 'e' : ''}${state.films ? state.films > FILMS / 2 ? 'F' : 'f' : ''}${state.floor.join() === TODAY.floor.join() ? '' : 'x'}`;
+      for (const k of Object.keys(state)) if (JSON.stringify(state[k]) !== JSON.stringify(had[k])) { last = k; had[k] = state[k]; }
+      const l = lapOf(state), way = `${state.masks ? '' : 'm'}${state.pack ? '' : 'p'}${state.together < 13 ? 's' : ''}${state.start < 0.75 ? 'e' : ''}${state.films ? state.films > FILMS / 2 ? 'F' : 'f' : ''}${state.light === TODAY.light ? '' : 'l'}${state.floor.join() === TODAY.floor.join() ? '' : 'x'}`;
       const years = yearsToGood(l.days, state.films), before = ways.size;
       if (r.passes && !drag && !held) ways.add(way);
       const longest = longestOf(l), named = k => say(`line.kinds.${k}.name`);
-      const f = { days: round(l.days), work: round(l.work), good: round(r.values.good), share: in100(l.wafers), years: years < 10 ? years.toFixed(1) : round(years), longest: named(longest), wait: round(l.waits[longest]), missing: l.missing.map(named).join(', '), layers: round(l.layers), faster: fasterBy(state.films).toFixed(1), films: round(state.films) };
-      const said = { why: r.why, name: say('line.name', f), lead: say(state.films ? 'line.leadOn' : 'line.lead', f), note: say(state.films && r.why !== 'missing' ? `line.${r.why}On` : `line.${r.why}`, f), dare: say(!r.passes ? 'line.dare' : ways.size > 1 ? 'line.moreToo' : 'line.more', { first: in100(FIRST), good: in100(GOOD) }), changed: JSON.stringify(state) !== JSON.stringify(TODAY) };
+      const f = { days: round(l.days), work: round(l.work), good: round(r.values.good), share: in100(l.wafers), years: years < 10 ? years.toFixed(1) : round(years), longest: named(longest), wait: round(l.waits[longest]), missing: l.missing.map(named).join(', '), layers: round(l.layers), faster: fasterBy(state.films).toFixed(1), films: round(state.films), hour: round(speedAt(state.light).hour), usual: round(speedAt(TODAY.light).hour), here: round(l.waits.print), before: round(lapOf({ ...state, light: TODAY.light }).waits.print) };
+      const said = { why: r.why, name: say('line.name', f), lead: say(state.films ? 'line.leadOn' : 'line.lead', f), note: say(r.why === 'ragged' ? 'line.ragged' : last === 'light' && state.light !== TODAY.light && !l.missing.length ? state.light < TODAY.light ? 'line.lit' : 'line.litMore' : state.films && r.why !== 'missing' ? `line.${r.why}On` : `line.${r.why}`, f), dare: say(!r.passes ? 'line.dare' : ways.size > 1 ? 'line.moreToo' : 'line.more', { first: in100(FIRST), good: in100(GOOD) }), changed: JSON.stringify(state) !== JSON.stringify(TODAY) };
       if (drag || held) was = '';
       strip.setAttribute('aria-label', `${say('line.follow.hand')}. ${said.name}. ${said.note}`);
       return (judged = said);

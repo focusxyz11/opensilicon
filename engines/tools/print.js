@@ -45,6 +45,13 @@ export function spotAt(light) {
   for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) { let s = 0; for (let i = -r; i <= r; i++) s += k[i + r] * half[turn(y + i, high) * wide + x]; out[y * wide + x] = s / (mean / 2); }
   return out;
 }
+/* how many of its lines are broken through: somewhere along one no cell has got enough to stay. Kept, for the factory asks again and again */
+const broken = new Map();
+export function breaksAt(light) {
+  if (broken.has(light)) return broken.get(light);
+  const { wide, high, pitch } = SPOT, s = spotAt(light), holds = n => { for (let y = 0; y < high; y++) { let on = false; for (let d = -pitch / 4; d <= pitch / 4; d++) on ||= s[y * wide + (n * pitch + d + wide) % wide] >= 1; if (!on) return false; } return true; }, list = Array.from({ length: wide / pitch }, (_, n) => holds(n)).filter(ok => !ok).length;
+  broken.set(light, list); return list;
+}
 /* how far the edges of its lines stray, in nm: three times the usual distance, as it is always given */
 export function straysAt(light) {
   const { wide, high, pitch } = SPOT, s = spotAt(light), off = [];
