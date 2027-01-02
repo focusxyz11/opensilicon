@@ -131,7 +131,7 @@ const drawn = H.draw((g, o, say, i, h) => {
     g.line([[x0, ys], [bar + 4, ys]], flag, 1.6, [6, 5], S.said ? 0.9 : 0.4);
   }
   g.box(bar - 2.5, top, 5, yd - top, P.ink, 0.7);
-  for (const n of tall > 250 ? [100, 200, 300, 400, 500, LIMIT] : [100, 300, 500, LIMIT]) { const y = Y(n); g.line([[bar + 3, y], [bar + 8, y]], P.quiet, 1); if (Math.abs(y - yf) > 27 || !(S.said || open)) lab(bar + 12, y - 8, n === 100 ? say('labels.which', { n: 100 }) : n === LIMIT ? say('labels.never') : whole(n)); }
+  for (const n of tall > 250 ? [100, 200, 300, 400, 500, LIMIT] : [100, 300, 500, LIMIT]) { const y = Y(n); g.line([[bar + 3, y], [bar + 8, y]], P.quiet, 1); if (Math.abs(y - yf) > 27 || !(S.said || open)) lab(bar + 12, y - 8, n === 100 ? say('labels.which', { n: 100 }) : whole(n)); }
 
   /* a row came back: both of them, and the way it went from the one to the other, once round or more */
   const name = (x, y, text, tone, align = 'left') => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; c.textAlign = align; c.textBaseline = 'middle'; c.lineWidth = 5; c.lineJoin = 'round'; c.strokeStyle = '#fffef9'; c.globalAlpha = 0.92; c.strokeText(text, x, y); c.globalAlpha = 1; c.fillStyle = tone; c.fillText(text, x, y); c.restore(); };
@@ -157,11 +157,11 @@ const drawn = H.draw((g, o, say, i, h) => {
     if (!open) { if (!never) g.line([[bar + 4, ys], [x1 + 3, clamp(ys, yf - 14, yf + 14)]], flag, 2); }   // once the rows run it stands as it was said, and is no more to be pulled
     else { const lit = S.said || S.urged; c.fillStyle = lit ? flag : '#fffef9'; c.strokeStyle = flag; c.lineWidth = 2; c.beginPath(); c.moveTo(bar + 4, ys); c.lineTo(x1, clamp(ys - 7, yf - 19, yf + 4)); c.lineTo(x1, clamp(ys + 7, yf - 4, yf + 10)); c.closePath(); c.fill(); if (!S.said) c.stroke(); c.beginPath(); c.roundRect(x1, yf - 19, grip, 38, 9); c.fill(); if (!S.said) c.stroke(); }
     const ink = open ? '#fff' : flag, ask = S.urged ? '#fff' : P.accent;
-    if (never) lab(x1 + grip / 2, yf - 7, say('labels.never'), 'c', true, ink); else if (S.said) two(say('labels.again'), whole(S.said), ink); else two(say('labels.again'), say('labels.where'), ask);
+    if (never) two(say('labels.never'), whole(LIMIT), ink); else if (S.said) two(say('labels.again'), whole(S.said), ink); else two(say('labels.again'), say('labels.where'), ask);
   }
   /* the dot runs the rows, once something was said: before that it is only a ring, and a press on it asks for the flag */
   const ready = !!S.said || !!S.ran || o.ended, dot = h.ease('ready', ready ? 1 : 0);
-  if (!ready) h.hold('ran', { at: [bar, yd], press: st => { st.urged = true; } });
+  if (!ready) h.hold('ran', { at: [bar, yd], to: (_, st) => { st.urged = true; } });
   else if (!o.ended || h.held === 'ran') h.hold('ran', { at: [bar, yd], on: [bar - 20, top - 8, 33, tall + 24], by: [0, tall / 60], to: ([, y], st) => {
     let row = Math.round(rowAt(y)); if (y >= end - 3) row = LIMIT; row = clamp(row, Math.min(PAGE, o.end), o.end);
     st.now = row; st.ran = Math.max(st.ran, row); if (row <= PAGE && !o.ended && st.ran < o.end) st.ran = 0;   // back at the top, before it has ended, it is as if it was not run
@@ -177,6 +177,6 @@ export default {
   engine, two: true, better: null,
   get start() { const kept = H.begin(); if (kept) return kept; H.s.known = {}; return [ORDER.indexOf(FIRST[H.s.turn % FIRST.length]) / 255]; },
   input: (u, v) => { const s = H.state(u, v); return { rule: s.rule, one: oneAt(s.turn), from: s.from, said: s.said, met: metOf(s), ran: Math.min(LIMIT, Math.max(PAGE, s.ran)) }; },
-  read: (o, say, i) => { const s = H.s; return { reads: [[whole(Math.max(PAGE, Math.min(s.ran, o.end))), 'ran'], ...(s.said ? [[s.said >= NEVER ? say('labels.never') : whole(s.said), 'said', o.ended && !o.right]] : [])], score: null, said: o.back ? cameBack(o.back, say) : say('labels.none') }; },
+  read: (o, say, i) => { const s = H.s; return { reads: [[whole(Math.max(PAGE, Math.min(s.ran, o.end))), 'ran'], ...(s.said ? [[s.said >= NEVER ? `${say('labels.never')} ${whole(LIMIT)}` : whole(s.said), 'said', o.ended && !o.right]] : [])], score: null, said: o.back ? cameBack(o.back, say) : say('labels.none') }; },
   draw: drawn
 };
