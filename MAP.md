@@ -160,8 +160,8 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 24 sour
 | `package/stack~analog` | How thick each floor is drawn: a real piece is thousands of times as wide as it is high. And a whole piece as large as today’s big chip, which nobody has made. |
 | `chip/stack~analog` | How many fields there are, and how the next floor is chosen. Only a few of each are drawn. |
 | `blocks/stack~analog` | How few they are here, how slow it is, and how much it trembles: far more than a real one does, so that you see it. And that each number stands a little beside its wire. |
-| `blocks/larger~analog` | That the numbers are whole ones from 1 to 9 and none takes away; in a real mind about half of them do. That the same comes in for all. How the wire branches. That the door’s marks reach to the largest sum there could be. And that these numbers tremble as those in another kind of memory do. |
-| `blocks/idea~analog` | That no number takes away, so that the row only ever goes forward. That the marks reach to the largest sum there could be. And how much each piece trembles: carried over from another kind of memory, a month after it was written. |
+| `blocks/larger~analog` | That the numbers are whole ones from 1 to 9 and none takes away; in a real mind about half of them do. That the same comes in for all. How the wire branches. That the door’s marks reach to the largest sum there could be. That these numbers tremble as those in another kind of memory do. And that too far begins at one number of usual size. |
+| `blocks/idea~analog` | That no number takes away, so that the row only ever goes forward. That the marks reach to the largest sum there could be. And how much each piece trembles: carried over from another kind of memory, a month after it was written. Where red begins is our choice too. |
 | `gate/stack~analog` | That an empty place is the best picture for that. |
 | `switch/stack~analog` | How many electrons there are: a few dozen stand for them. And the shape: a real one goes all round a thin tube. |
 | `atom/stack~analog` | How many come, and that about half of them turn round: it is drawn far more uneven than it is, so that you see it. That this shaking is what counts most. In a real wire there are more things that tremble, and some of them fade. |
@@ -172,7 +172,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 24 sour
 | `chip/stack~taught` | How large it would be here. |
 | `blocks/stack~taught` | At which crossings the lamps are joined, and how unfair each piece is. That a hand pulls at it: in the laboratory another circuit did. |
 | `gate/stack~taught` | What we left out: around the net there are gates that say when to learn and what to show. |
-| `switch/stack~taught` | How the parts lie, how much charge is drawn, and which of the 32 pieces it is. |
+| `switch/stack~taught` | How the parts lie, how much charge is drawn, and which of the 32 pieces it is: we took the one that costs answers most surely when it is emptied. |
 | `atom/stack~taught` | That such matter will ever learn as well as the net. |
 
 ## Where each big question waits

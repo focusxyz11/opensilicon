@@ -1,14 +1,14 @@
 /* The Block of physics that adds, looked into: one wire on which currents meet, and the door that reads it. Two ways of drawing the same sum (engines/meet.js), and one hand on both: how many
-   numbers meet (lab/sliders.js, meet).
-   Larger than life: every number is a cream piece at its wire and lets through as much as it is long; what comes in switches all of them on at once; the currents run together and fill the bar
-   in front, which is the end of the sum, seen close. There the door reads it: a bead falls on the mark it takes it for. The last readings lie where they fell: a narrow heap, or a wide
-   scatter. The line is where all of them should be, and the cream pieces beside it show how far off they are: each is as long as one number. Under it, what a sum takes here and by an adder.
-   Idea: the pieces lie end to end, each as long as what it lets through, a little longer or shorter every time. So where they end is the sum, and the beads fall from there.
-   By hand: a number is taken out by a click and put back; its share is missing from then on. The line goes to the sum that is left, and where it stood a pale one stays:
-   whether the beads tell the two apart depends on how many there are.
-   Nothing is played but the time a current takes. Cyan is electrons, cream remembers, blue is what the door has read. */
+   numbers meet.
+   Larger than life: every number is a cream piece at its wire and lets through as much as it is long. What comes in switches all of them on at once; the currents run together and fill the bar
+   in front, the end of the sum, seen close. There the door reads it: a bead falls on the mark it takes it for, and lies there for some rounds; red, if it is more than one number off. The line is
+   where all should be, and the cream pieces beside it, each as long as one number, show how far off they are. Under it, what a sum takes here and by an adder.
+   Idea: the pieces lie end to end, each a little longer or shorter every time. Where they end is the sum, and the beads fall from there.
+   By hand: a number is taken out by a click and put back. The line goes to the sum that is left, and where it stood a pale one stays: whether the beads tell the two apart depends on how many
+   there are. The slider then says how many are left.
+   Nothing is played but the time a current takes. Cyan is electrons, cream remembers, blue is read. */
 
-import { chance, createBuilder, createBalls, middle, mix, smooth, within } from '../stack/parts.js';
+import { TONES, chance, createBuilder, createBalls, middle, mix, smooth, within } from '../stack/parts.js';
 import meet, { LARGEST, MEETS, NUMBERS, STEPS, USUAL, offOf, reading, sharesAt, stepOf } from '../../engines/meet.js';
 import { MACHINES, PLACES } from '../../lab/atlas.js';
 import { meetNumbers } from '../../lab/numbers.js';
@@ -17,7 +17,7 @@ import { first, onLevel } from '../../kit/touch.js';
 import { labelsOf, part, word } from '../../words/index.js';
 
 const K = 6.4e5, UP = 5e5, HERE = PLACES.find(p => p.id === 'blocks').zoom, MADE = MACHINES.findIndex(m => m.id === 'analog');
-const TONED = { bed: '#cdcac2', door: '#bdbab1', lane: '#b5b2a9', dull: '#c3bfb3', mark: '#8b887f', ink: '#33363d', paper: '#ffffff', faint: '#ece8de', read: '#8fa9e6', adder: '#9d9a92' };
+const TONED = { bed: '#cdcac2', door: '#bdbab1', lane: '#b5b2a9', dull: '#c3bfb3', mark: '#8b887f', ink: '#33363d', paper: '#ffffff', faint: '#ece8de', read: '#8fa9e6', wrong: '#eb9f80', adder: '#9d9a92' };
 const HALF = 7.5, LEFT = -HALF, FIELD = 5.6, TRUNK = 0.55, DOOR = [1.75, 4.55], FILL = [2.0, 2.45], ONE = [2.5, 2.66], MARKS = [2.74, 3.06], BEADS = 3.24, CHAIN = [1.75, 2.55], COST = [5.0, 5.7], FRONT = 5.98, BACK = TRUNK - 0.3 - FIELD;
 const GRID = [[4, 1], [8, 1], [8, 2], [8, 4], [16, 4], [16, 8], [32, 8], [32, 16]], MOST = MEETS.at(-1), ROWS = 16, COLS = 32, KEPT = 16, RULE = 168, BALLS = 150, ONES = Math.ceil(offOf(MOST));
 const T = 7, FLOW = [0.3, 2.1], PACE = 9.5, FULL = [0.9, 4.6], FALL = [4.7, 5.5], SHIFT = [0.3, 1.7];   // drawn: seconds of a round, and of what happens in it
@@ -49,19 +49,19 @@ export function createMeet(stage, kit) {
   b.done();
   /* at Idea a line of ink goes round what lies there: the same box, a little larger, seen from inside */
   const inks = kit.copy('oxide'), hull = kit.mesh(group, MOST, inks, false), ink = new THREE.Color(TONED.ink); inks.side = THREE.BackSide; for (let i = 0; i < MOST; i++) hull.setColorAt(i, ink);
-  const balls = createBalls(stage, group, BALLS, 'electron', 0.35), beads = createBalls(stage, group, KEPT + 1, 'work', 0.12), blue = new THREE.Color(), [strong, soft] = ['#3b74e6', TONED.read].map(c => new THREE.Color(c));
+  const balls = createBalls(stage, group, BALLS, 'electron', 0.35), beads = createBalls(stage, group, KEPT + 1, 'work', 0.12), tone = new THREE.Color(), [strong, soft, hot, warm] = ['#3b74e6', TONED.read, TONES.moves, TONED.wrong].map(c => new THREE.Color(c));
   beads.mesh.material.color.set('#fff'); beads.mesh.material.emissive.set('#000'); for (let k = 0; k <= KEPT; k++) beads.mesh.setColorAt(k, soft);
 
-  let n = MOST, round = KEPT, u = 5.8, by_ = 0, level_ = 2, small = false, low = false, stretch = 1, fresh = true, half = reachOf(n), R = 0.15, costing = [1, 1], stands = false, moving = false, law = null, fell = 0, far = 0, scale = 80, heap = [], came = null, back = BACK, turned = [0, 0], tilt = 1;
-  const out = new Set(), eased = { x0: new Float32Array(MOST), x1: new Float32Array(MOST), z0: new Float32Array(MOST), z1: new Float32Array(MOST), up: new Float32Array(MOST) }, rests = list(KEPT, () => [0, 0]);
+  let n = MOST, round = KEPT, u = 5.8, by_ = 0, level_ = 2, small = false, low = false, stretch = 1, fresh = true, half = reachOf(n), R = 0.15, costing = [1, 1], stands = false, moving = false, law = null, fell = 0, far = 0, scale = 80, heap = [], late = null, came = null, back = BACK, turned = [0, 0], tilt = 1;
+  const out = new Set(), eased = { x0: new Float32Array(MOST), x1: new Float32Array(MOST), z0: new Float32Array(MOST), z1: new Float32Array(MOST), up: new Float32Array(MOST) }, rests = list(KEPT + 1, () => [0, 0]);
   const grid = () => { const [cols, rows] = GRID[MEETS.indexOf(n)], cw = (2 * HALF - 1.1) / cols, deep = Math.min(2.9, FIELD / rows); return { cols, rows, cw, deep, wire: Math.min(0.2, cw * 0.13), x: c => LEFT + 0.75 + (c + 0.86) * cw, z: r => TRUNK - 0.35 - (r + 0.5) * deep }; };
   const judge = () => (law ??= meet.run({ meet: n }).values), total = () => reading(n, 0).meant, gone_ = () => [...out].reduce((a, i) => a + NUMBERS[i], 0), X = v => (v - total_) / half * HALF;
   let total_ = total();
-  /* the last readings, the newest first, each where it fell; where two would lie on each other the later one lies in front */
+  /* the last readings, the newest first, each where it fell; where two would lie on each other the later lies in front. late: the one that goes as the newest comes */
   function read() {
-    const all = list(KEPT, k => reading(n, round - k, out)), down = []; came = all[0];
-    for (const q of [...all.slice(1), all[0]]) { const x = (q.read - total_) / reachOf(n) * HALF; let row = 0; while (down.some(d => d.row === row && Math.abs(d.x - x) < 2 * R)) row++; down.push({ x, row }); }
-    heap = [down.at(-1), ...down.slice(0, -1)];
+    const all = list(KEPT + 1, k => reading(n, round - k, out)), down = []; came = all[0];
+    for (const q of [...all.slice(1, -1), all[0], all[KEPT]]) { const x = (q.read - total_) / reachOf(n) * HALF; let row = 0; while (down.some(d => d.row === row && Math.abs(d.x - x) < 2 * R)) row++; down.push({ x, row, wrong: q.wrong }); }
+    late = down.pop(); heap = [down.pop(), ...down];
   }
   const rows = () => Math.max(...heap.map(q => q.row)), pitch = () => Math.min(2 * R / stretch, (DOOR[1] - 0.1 - R / stretch - BEADS) / Math.max(1, rows()));   // a high heap is pressed together: it stays on the board
   const changed = () => { law = null; total_ = total(); came = null; };
@@ -136,14 +136,14 @@ export function createMeet(stage, kit) {
 
     /* the readings. The newest falls from where the sum has ended */
     const fall = smooth(...FALL, u), up = pitch();
-    heap.forEach((q, k) => {
+    [...heap, late].forEach((q, k) => {
       const p = rests[k]; let x = q.x, z = BEADS + q.row * up;
       if (k === 0) { const sx = mix(Math.max(LEFT, Math.min(HALF, X(came.sum))), q.x, smooth(0.3, 1, fall)); x = sx; z = mix(mix(FILL[1], CHAIN[1], t), z, fall); p[0] = x; p[1] = z; }
       else if (Number.isNaN(p[0]) || fresh) { p[0] = x; p[1] = z; } else { p[0] += (x - p[0]) * ease; p[1] += (z - p[1]) * ease; }
-      const r = (k === 0 ? smooth(0, 0.15, fall) : k === KEPT - 1 ? 1 - fall : 1) * (Math.abs(p[0]) > HALF - R ? 0 : 1);
-      beads.put(k, p[0] * K, (0.05 + R * 0.7) * K, p[1] * stretch * K, R * r * K); beads.mesh.setColorAt(k, blue.copy(soft).lerp(strong, k === 0 ? 1 : k === 1 ? 1 - fall : 0));
+      const r = (k === 0 ? smooth(0, 0.15, fall) : k === KEPT ? 1 - fall : 1) * (Math.abs(p[0]) > HALF - R ? 0 : 1);
+      beads.put(k, p[0] * K, (0.05 + R * 0.7) * K, p[1] * stretch * K, R * r * K); beads.mesh.setColorAt(k, tone.copy(q.wrong ? warm : soft).lerp(q.wrong ? hot : strong, k === 0 ? 1 : k === 1 ? 1 - fall : 0));
     });
-    beads.put(KEPT, 0, 0, 0, 0); beads.send(); beads.mesh.instanceColor.needsUpdate = true;
+    beads.send(); beads.mesh.instanceColor.needsUpdate = true;
     /* the currents */
     balls.mesh.visible = there;
     if (there) for (let k = 0; k < BALLS; k++) {
@@ -158,7 +158,8 @@ export function createMeet(stage, kit) {
   const holds = (zoom, level, made) => made === MADE && Math.abs(zoom - HERE) < 0.004 && level > 1.35, idea = () => level_ > 2.5;
 
   const say = (id, more) => word(`analog.meets.${id}`, more), fillOf = () => meetNumbers(n, out.size);
-  const telling = () => ({ on: moving && u > FALL[0], text: say(out.size ? 'out' : 'all', { ...fillOf(), s: String(out.size) }) });
+  const wrong = () => [u < FALL[1] ? late : heap[0], ...heap.slice(1)].filter(q => q.wrong).length;   // of the beads that lie there
+  const telling = () => ({ on: moving && u > FALL[0], text: say(out.size ? 'out' : 'all', { ...fillOf(), wrong: String(wrong()), beads: String(KEPT) }) });
 
   const lies = box => { const q = at(box); return [q[0], q[1], q[2] + UP, q[3] + UP, q[4] * stretch, q[5] * stretch]; };
   const pieceBox = i => { const q = b.box(pieces[i]); return q && [q[0], q[1], q[2] + UP, q[3] + UP, q[4] * stretch, q[5] * stretch]; };
@@ -202,7 +203,7 @@ export function createMeet(stage, kit) {
     const one = names.one.replace('{off}', fillOf().meetsOff), dear = costing[0] > 1, ends = LEFT + costing[0] * adds() + 0.15, costs_ = [moved(l('price', small ? Math.min(LEFT + 9.3, ends) : ends, COST[0], { beside: true, on: true }), dear ? 0 : clear(COST[1] - COST[0], names.price)), moved(l('adder', LEFT + adds() + 0.15, COST[1], { beside: true, on: true }), dear ? clear(COST[0] - COST[1], names.adder) : 0)];
     return [...own, ...(small ? named() : [moved(l('one', oneEnds() + 0.1, (ONE[0] + ONE[1]) / 2, { text: one, beside: true, on: true }), clear(BEADS - R - ONE[1], one) / 2), l('reads', beads_, BEADS + 0.6, { beside: true, on: true })]), ...costs_];
   }
-  const place = { group, update, holds, pick, labels, bars: () => [], telling, spots, values: fillOf,
+  const place = { group, update, holds, pick, labels, bars: () => [], telling, spots, values: () => ({ ...fillOf(), ...(out.size && { meet: say('left', fillOf()) }) }),
     /* for the look check and the tests */
     after(s) { for (let k = 0; k < s; k += 0.05) step(0.05); }, flip, now: () => ({ n, round, u, out: [...out], heap, came, ...judge() }) };
   group.name = 'meet'; group.userData.place = place;
