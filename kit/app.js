@@ -1106,7 +1106,7 @@ function tick(now) {
   if (served?.met && settled_ && visit.helped.at(-1) !== need.who) { visit.helped = again(visit.helped, need.who); save(visit); }
   const yours_ = which === BENEATH ? { own: 1, ...experiment(), ways: set.ways, answers: set.answers, high: set.high } : null;
   const begins = building && !wrong_ && !whole && !served.met && !moved(which).length;   // whoever builds for somebody and has set nothing yet: where they come to, it is said and shown what a hand can take hold of. Said until what the hand did stands in its place
-  words.hand(begins || (building && !wrong_ && !served.met && move?.at === c.address) ? handAt(need.who, c.address) : (MACHINES[which].job && (setIn(which).turn ? said.turns : !lesson.taught && said.fresh)) || '');   // and shown by turns, or not taught at all, it asks for something else
+  words.hand(((begins || (building && !wrong_ && !served.met && move?.at === c.address)) && handAt(need.who, c.address)) || (MACHINES[which].job && (setIn(which).turn ? said.turns : !lesson.taught && said.fresh)) || '');   // and shown by turns, or not taught at all, it asks for something else
   const brings = ill && !ill.left && !need.taken && (wrong_ || (whole && comes && !didTell)) ? { who: caller(), wrong: ill.id, fresh: wrong_ && !ill.seen.length, open: wrong_ && wonders(), ...(wrong_ && complaint(ill.id, ill.tried)) } : null;
   words.probe(wrong_ && !whole ? readingAt(c.place) : null);
   words.need(brings ? (whole ? brings : null) : whole && comes && (building || !didTell) ? { who: need.who, ...served, ...(building && { sent: !!need.sent, link: yours_ }) } : null, brings ? (!whole && settled_ ? brings : null) : !whole && building && settled_ ? { who: need.who, ...served } : null);

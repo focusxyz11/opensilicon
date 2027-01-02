@@ -57,7 +57,7 @@ export default {
     mind: {
       name: 'Which lamp is brighter?',
       lead: 'Pull the knob to four of them, and it is shown those.',
-      turns: 'It is shown the one four, then the other.',
+      turns: 'It is shown the left four, then the right four.',
       body: [
         'Here lies all that this mind can be asked. On every tile are two lamps, and a needle that points to the one the net takes for brighter. On one side are the four where it is [[the left one|left]], on the other the four where it is [[the right one|right]]. A tile in the colour of the problem is one that it gets wrong.',
         'A net that nobody has taught says nothing: all needles stand in the middle.',

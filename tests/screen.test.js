@@ -439,3 +439,13 @@ test('in a low window the plate has the room there is, a pull does not move it, 
   } finally { await page.close(); server.close(); }
   assert.deepEqual(wrong, []);
 });
+
+test('a machine that writes no words is judged by its own job and by nothing else; and inside a layer, at a desk, one other machine stands beside the one in view', { skip }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), until = f => page.waitForFunction(f, null, { timeout: 120000 });
+  try {
+    await page.goto(`${server.url}?batch=1#blocks-stack~taught`); await until(() => window.__lab?.ready); await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+    await until(() => document.querySelector('.judge').disabled); assert.equal(await page.textContent('.judge'), word('taught.job.of'));
+    await page.evaluate(() => { window.__lab.be('chip/larger~flows'); window.__lab.pull('answers', 2); }); await until(() => !document.querySelector('.judge').disabled && document.body.matches(':not(.stack, .whole)'));
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('.run')].filter(e => getComputedStyle(e).display !== 'none').length), 2);
+  } finally { await page.close(); server.close(); }
+});

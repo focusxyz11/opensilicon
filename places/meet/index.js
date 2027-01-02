@@ -69,6 +69,7 @@ export function createMeet(stage, kit) {
   function step(dt) { u += dt; if (u > T) { u -= T; round++; came = null; const last = rests.pop(); rests.unshift(last); rests[0] = [NaN, 0]; } }
 
   /* state: places/own.js */
+  const adds = () => (small ? 3.6 : 5.2);   // how long an adder's sum is drawn: on a phone shorter, so that the name of the longer bar stands behind its end
   function update({ zoom, level, made, style, dt, still, held, room, unit, set, small: narrow, size, wider = 1 }) {
     const by = made === MADE && Math.abs(zoom - HERE) < 0.004 ? smooth(1.25, 1.9, level) : 0;
     by_ = by; level_ = level; small = narrow; if (R !== (small ? 0.19 : 0.15)) { R = small ? 0.19 : 0.15; came = null; }
@@ -129,7 +130,7 @@ export function createMeet(stage, kit) {
     b.set(meant, line(left, Math.max(0.028, 0.65 * px), mix(0.26, 0.17, t))); b.set(all_, fell > 0.01 ? line(0, Math.max(0.02, 0.65 * px), 0.1) : null);
     { const x = X(from); b.set(end, t > 0.9 && Math.abs(x) < HALF ? at([x - 0.014, x + 0.014, 0.02, 0.06, CHAIN[1], MARKS[0]]) : null); }
     /* what a sum takes, here and by an adder */
-    const { takes } = judge(), wide = 5.2; costing[0] += (takes - costing[0]) * ease;
+    const { takes } = judge(), wide = adds(); costing[0] += (takes - costing[0]) * ease;
     [costing[0], 1].forEach((v, k) => b.set(costs[k], there ? at([LEFT, LEFT + v * wide, 0.0, h(0.12), COST[k] - 0.14, COST[k] + 0.14]) : null));
     b.send();
 
@@ -165,7 +166,7 @@ export function createMeet(stage, kit) {
   const mine = () => { if (!idea()) return Math.min(1, n - 1); let far = n - 1; for (let i = n - 1; i >= 0; i--) { const q = b.box(pieces[i]); if (q && !out.has(i) && NUMBERS[i] > 3) { far = i; if (q[1] < (small ? -3.2 : -1.4) * K) break; } } return far; };
   const things = () => {
     const g = grid(), all = { piece: [pieceBox(mine())].filter(Boolean), reads: [lies([...spread(), 0.02, 0.3, BEADS - R, BEADS + rows() * pitch() + R])], scale: [lies([Math.max(LEFT, X(0)), Math.min(HALF, X(n * LARGEST)), 0.02, 0.06, ...MARKS])], meant: lines().map(x => lies([x - 0.05, x + 0.05, 0.02, 0.2, FILL[0] - 0.1, DOOR[1] - 0.1])) };
-    return idea() ? all : { ...all, wire: [lies([LEFT + 0.1, g.x(g.cols - 1) + 0.1, 0.02, 0.2, TRUNK - 0.14, TRUNK + 0.14]), lies([LEFT + 0.1, LEFT + 0.34, 0.02, 0.2, TRUNK, FILL[1]])], one: [lies([lines()[0], oneEnds(), 0.02, 0.14, ONE[0] - 0.05, ONE[1] + 0.05])], price: [lies([LEFT, LEFT + judge().takes * 5.2, 0, 0.14, COST[0] - 0.16, COST[0] + 0.16])], adder: [lies([LEFT, LEFT + 5.2, 0, 0.14, COST[1] - 0.16, COST[1] + 0.16])] };
+    return idea() ? all : { ...all, wire: [lies([LEFT + 0.1, g.x(g.cols - 1) + 0.1, 0.02, 0.2, TRUNK - 0.14, TRUNK + 0.14]), lies([LEFT + 0.1, LEFT + 0.34, 0.02, 0.2, TRUNK, FILL[1]])], one: [lies([lines()[0], oneEnds(), 0.02, 0.14, ONE[0] - 0.05, ONE[1] + 0.05])], price: [lies([LEFT, LEFT + judge().takes * adds(), 0, 0.14, COST[0] - 0.16, COST[0] + 0.16])], adder: [lies([LEFT, LEFT + adds(), 0, 0.14, COST[1] - 0.16, COST[1] + 0.16])] };
   };
   /* the sum that is left, if it is in the picture, and that of all */
   const lines = () => (out.size ? [X(total_ - fell), 0].filter(x => x > LEFT) : [0]), oneEnds = () => Math.min(HALF, Math.max(LEFT + 0.1, X(total_ - fell) + far * USUAL / half * HALF));
@@ -198,7 +199,7 @@ export function createMeet(stage, kit) {
     /* on a phone the beads have their name on the side where there is room for it, for the next name under them is the cost's */
     const named = () => { const [from, to] = spread(), wide = names.reads.length * 7 / scale + 0.5; return to + wide < HALF ? [l('reads', to + 0.1, BEADS + 0.55, { beside: true, on: true })] : from - wide > LEFT ? [l('reads', from - wide, BEADS + 0.55, { beside: true, on: true })] : []; };
     if (idea() || low) return [...own, l('reads', beads_, BEADS + 0.5, { beside: true, on: true })];
-    const one = names.one.replace('{off}', fillOf().meetsOff), dear = costing[0] > 1, ends = LEFT + costing[0] * 5.2 + 0.15, costs_ = [moved(l('price', small ? Math.min(LEFT + 9.3, ends) : ends, COST[0], { beside: true, on: true }), dear ? 0 : clear(COST[1] - COST[0], names.price)), moved(l('adder', LEFT + 5.35, COST[1], { beside: true, on: true }), dear ? clear(COST[0] - COST[1], names.adder) : 0)];
+    const one = names.one.replace('{off}', fillOf().meetsOff), dear = costing[0] > 1, ends = LEFT + costing[0] * adds() + 0.15, costs_ = [moved(l('price', small ? Math.min(LEFT + 9.3, ends) : ends, COST[0], { beside: true, on: true }), dear ? 0 : clear(COST[1] - COST[0], names.price)), moved(l('adder', LEFT + adds() + 0.15, COST[1], { beside: true, on: true }), dear ? clear(COST[0] - COST[1], names.adder) : 0)];
     return [...own, ...(small ? named() : [moved(l('one', oneEnds() + 0.1, (ONE[0] + ONE[1]) / 2, { text: one, beside: true, on: true }), clear(BEADS - R - ONE[1], one) / 2), l('reads', beads_, BEADS + 0.6, { beside: true, on: true })]), ...costs_];
   }
   const place = { group, update, holds, pick, labels, bars: () => [], telling, spots, values: fillOf,

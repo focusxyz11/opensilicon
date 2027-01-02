@@ -107,7 +107,7 @@ test('turned as far as it goes, its bars stay clear of the words, and each name 
     const bars = Object.fromEntries(a.spots().filter(q => ['price', 'adder'].includes(q.id)).map(({ id, boxes: [b] }) => [id, Array.from({ length: 41 }, (_, k) => b[0] + (b[1] - b[0]) * k / 40).map(x => [px(x, b[3], b[4]), px(x, b[2], b[5])])])), on = (bar, b) => bar.some(([p, q]) => p[0] > b[0] && p[0] < b[1] && q[1] > b[2] && p[1] < b[3]);
     for (const [id, other] of [['price', 'adder'], ['adder', 'price']]) {
       assert.ok(bars[id].flat().every(([x, y]) => y < room[3] - 4 && x > 0), `${where}: the bar of ${id} runs under the words`); assert.ok(named[id][3] < room[3] && named[id][1] < size[0] - 4, `${where}: no room for ${id}`);
-      assert.ok(!on(bars[other], named[id]), `${where}: ${id} lies on the other bar`); const end = bars[id].at(-1)[0], [x0, x1, y0, y1] = named[id]; assert.ok(Math.hypot(Math.max(x0 - end[0], 0, end[0] - x1), Math.max(y0 - end[1], 0, end[1] - y1)) < 24, `${where}: ${id} is far from its bar`);
+      assert.ok(!on(bars[other], named[id]), `${where}: ${id} lies on the other bar`); const end = bars[id].at(-1)[0], [x0, x1, y0, y1] = named[id]; assert.ok(Math.hypot(Math.max(x0 - end[0], 0, end[0] - x1), Math.max(y0 - end[1], 0, end[1] - y1)) < 24, `${where}: ${id} is far from its bar`); if (!round && !down) assert.ok(x0 > end[0] - 8, `${where}: ${id} hides the end of its bar`);
     }
     const [p, q] = [named.price, named.adder]; assert.ok(p[0] > q[1] || p[1] < q[0] || p[2] > q[3] - 1 || p[3] < q[2] + 1, `${where}: the two names lie on each other`);
   }
