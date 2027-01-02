@@ -20,7 +20,7 @@ export default {
     charge: { is: 'Electricity that lies still. In the laboratory it was a small part that one can buy, with {tnStore} millionths of a farad.', now: 'How high it stands was made by the last lesson.', without: '[[The metal|pull]] would let go, and the way would shut.', try: 'Pull it up and down, and watch how many things the net still says rightly.', guess: 'How many balls stand for it.' },
     way: { is: 'The silicon that the current runs through. Under the metal there is more or less room.', now: 'As much passes as [[the charge|charge]] allows.', without: 'The net would have a gap.', guess: 'How many electrons are drawn.' },
     pull: { is: 'A piece of metal over the way, joined to [[the store|charge]] by a wire.', now: 'The more charge, the more electrons it draws into the way below.', without: 'What was learned would lie in the store, and nobody would notice.' },
-    asked: { is: 'Eight pairs of lamps. Each needle points to the one the net takes for brighter.', now: 'Once it was taught, pull [[the charge|charge]], and some of the needles move.', without: 'You would see that one piece changes, and not what the net loses by it.' },
+    asked: { is: 'Eight pairs of lamps. Each needle points to the one the net takes for brighter.', now: 'Once it was taught, pull [[the charge|charge]], and some of the needles move.', without: 'You would see that one piece changes, and not what the net loses by it.', try: 'Show the net both lamps, by turns. How many come right?' },
     atoms: { is: 'Ordinary silicon.', now: 'There is nothing in it that learns. That lies in how it is joined.', without: 'There would be no [[way|way]].' }
   }
 };

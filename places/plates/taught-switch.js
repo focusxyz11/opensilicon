@@ -25,7 +25,7 @@ export function switch_(stage, group, b) {
   const things = createThings(stage, group, b, list(8, i => [i < 4 ? 27 : 41.2, -15.6 + (i % 4) * 10.4]), [6.4, 4.5], 1.25, y); b.done();
   const ACROSS = 12, DEEP = 4, UP = 7, HOLDS = ACROSS * DEEP * UP, PASS = 44, charge = createBalls(stage, group, HOLDS, 'electron', 0.35), run = createBalls(stage, group, PASS, 'electron', 0.4), room = (x, o) => mix(1, mix(0.1, 0.95, o), smooth(MID - HALF - 7, MID - HALF + 2, x) * smooth(MID + HALF + 7, MID + HALF - 2, x));
   let is = null, by = null;
-  const on = v => [C[1] - 3.9, levelOf((v - LEAST) / (MOST - LEAST)) + 0.1, CZ[1] + 0.2], hold = { k: 'holds', at: () => on(by ?? mix(LEAST, MOST, is ?? 0.35)), on, hold(v) { by = v; lesson.pin = v === null ? null : [SHOWS, v]; } };
+  const on = v => [C[1] - 3.9, levelOf((v - LEAST) / (MOST - LEAST)) + 0.1, CZ[1] + 0.2], hold = { k: 'charge', at: () => on(by ?? mix(LEAST, MOST, is ?? 0.35)), on, hold(v) { by = v; lesson.pin = v === null ? null : [SHOWS, v]; } };
   return {
     update(t, { set = {}, real = 0, still } = {}) {
       const l = lesson.step('switch', real, set), o = opened(l.net.open[SHOWS]); is = is === null || still || by !== null ? o : is + (o - is) * (1 - Math.exp(-Math.min(0.05, real) / 0.1));

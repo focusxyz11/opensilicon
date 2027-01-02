@@ -375,7 +375,7 @@ export default {
     again: { do: 'Make every sum more often', name: 'How often every sum is made, where currents add', with: 'Every sum {again}' },
     turn: { do: 'Show both lamps, by turns', name: 'How long each kind is shown before the other', with: 'Shown both by turns', tells: 'Quick enough: it keeps both. Seen {slower} times slower', slow: 'Too slow: it loses the one while it is shown the other' },
     lesson: { name: 'What you show it' },
-    holds: { name: 'The charge of one piece' },
+    charge: { name: 'The charge of one piece' },
     meet: { do: 'How many meet', name: 'How many numbers meet on one wire' },
     daring: { do: 'Make it daring', name: 'How daring it chooses' },
     carries: { do: 'Change the cooler', name: 'What the cooler carries' },
