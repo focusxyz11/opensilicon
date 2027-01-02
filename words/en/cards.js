@@ -21,10 +21,10 @@ export default {
     reads: { rarely: 'as steady', often: 'as shaky', flips: 'as many wrong bits', lost: 'as many words lost' }, against: { hand: 'Compared with one leg alone', chip: 'Compared with one wrong bit in 200' }, guess: 'In the first picture, we assume that each leg gives way one time in ten, by itself, and that the table stands as long as most of its seven legs hold. Twice as steady means that it falls half as often. In the chip, bits go wrong far more often than real ones do. The group of bits you see is an unlucky one: four in five do better. The marks round both pictures are a hundred tries, and the red ones went wrong.'
   },
   trust: {
-    do: 'Add longer numbers', day: 'sums tried in a day', dark: 'not tried', low: 'Even short numbers are too much for a day.', mid: 'Far more machines try now. The dark grew faster.', high: 'Nearly all is still dark. And people lean on it.',
+    do: 'Add longer numbers', day: 'sums tried in a day', dark: 'not tried', low: 'Even short numbers are too much for a day.', mid: 'Far more is tried now. The dark grew faster.', high: 'Nearly all is still dark. And people lean on it.',
     chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft: lit is what you checked', checked: 'checked', who: 'and this one?',
     does: { chip: 'Test more of it', ai: 'Add one more checker', beyond: 'Check more of it' },
-    reads: { long: 'as long to try them all', tries: 'the tries' }, against: { hand: 'Even with more machines', chip: 'Compared with a day of 10,000 machines' }, guess: 'In the first picture, each step makes the numbers one bit longer, and we chose how many machines are added. The share that is lit is true, if you count the pieces inside the block too. How much the block grows is not true: it would have to grow far more. In the chip there is one adder, for numbers of 35 bits.'
+    reads: { all: 'what a day tries', tries: 'the tries' }, against: { hand: 'The whole block', chip: 'Compared with a day of 10,000 machines' }, guess: 'In the first picture, each step makes the numbers one bit longer, and we let more machines try. The share that is lit is true, if you count the pieces inside the block too. How much the block grows is not true: it would have to grow far more. In the chip there is one adder, for numbers of 35 bits.'
   },
   nature: {
     do: 'Push the first', low: 'Eleven and five, in ones and noughts. One push.', mid: 'Each stone pushes the next, and a one is carried on.', high: 'Sixteen. No stone knows what it did.',
