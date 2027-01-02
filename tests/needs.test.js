@@ -2,13 +2,13 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AGAIN, NEEDS, KINDS, lookAt, needOf, serves, whoComes, whoIs } from '../lab/needs.js';
+import { AGAIN, NEEDS, KINDS, lookAt, needOf, serves, wantsOf, whoComes, whoIs } from '../lab/needs.js';
 import { MACHINES } from '../machines/index.js';
 import { PULL, changes, valueAt } from '../lab/sliders.js';
 import { CASES, complaint, drawnAt } from '../lab/cases.js';
 import { waitAt } from '../lab/numbers.js';
 import { lowestWith } from '../engines/copies.js';
-import { word } from '../words/index.js';
+import { part, storyOf, word } from '../words/index.js';
 
 const some = k => PULL[k].among ?? [0, 0.25, 0.5, 0.75, 1].map(t => valueAt(k, t)), low = new Map(), lowest = g => low.get(g) ?? low.set(g, lowestWith(g)).get(g);
 /* whether these changes leave chips that live: what the engine of the copies says (kit/app.js asks it for all of them) */
@@ -97,4 +97,9 @@ test('each of them stands beside the Mind on their own sheet, with one thing tha
 test('the same change saves one machine and spoils another: for the old library an old line has to be piled high, and the finest one must not be', () => {
   const met = (own, high) => serves('library', waitAt(needOf('library').n, 2, { ways: 544, own, high })).met;
   assert.deepEqual([met(0, 4), met(0, 8), met(1, 4), met(1, 8)], [false, true, true, false]);
+});
+
+test('whoever stands beside the Mind can be asked who they are, and says what they need; where a machine writes no words, that is said once', () => {
+  for (const x of NEEDS) { const s = storyOf('mind', x.id), at = part('mind', x.id); assert.equal(at.name, word(`lab.needs.who.${x.id}.is`)); assert.ok(at.line && s.is.includes('{wants}') && s.guess, x.id); for (const [kind] of x.asks) assert.ok(wantsOf(x.id).includes(word(`lab.needs.who.${x.id}.${kind}`))); }
+  const net = MACHINES.findIndex(m => m.job), s = serves('farm', waitAt(1, net)); assert.equal(s.asks.length, 1); assert.equal(s.asks[0].now, word('lab.needs.now.none')); assert.equal(s.asks[0].want, wantsOf('farm')); assert.ok(!s.met);
 });
