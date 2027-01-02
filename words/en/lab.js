@@ -341,7 +341,7 @@ export default {
     judged: 'One package:',
     judgedAll: 'By:',
     mark: 'A small mark shows how far the line has to go.',
-    judgedAt: 'One package, {n} answers:',
+    judgedAt: 'One package, {n} answers:', atOnce: '{n} answers at once:',
     altered: '{name}, changed', older: '{name}, older',
     another: 'Click to judge by something else',
     none: 'no words',

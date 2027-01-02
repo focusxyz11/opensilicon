@@ -3,7 +3,7 @@
    another machine in its own). Where a thing lies is said by its place, in its `spots` (kit/things.js). On the stack a machine
    lists only the layers it changes. What is followed changes nothing: it is the same things */
 export const THINGS = {
-  'mind/stack': 'words layers looks next machine',
+  'mind/stack': 'words layers looks next machine caller',
   'mind/larger': 'words looks chances next',
   'machine/stack': 'cooler supply between package',
   'machine/real': 'cooler loose supply between package fans board computer',
@@ -86,6 +86,7 @@ export const LINKS = {
   'mind.looks': { asks: 'compute' },
   'mind.chances': { tries: 'daring', asks: 'humans' },
   'mind.next': { also: ['mind/larger.chances'], asks: 'trust' },
+  'mind.caller': { asks: 'humans' },
   'mind.machine': { also: ['machine/real.package'], asks: 'copy' },
   'machine.cooler': { tries: 'answers', at: ['real', 'cutaway'], asks: 'geometry' },
   'machine.air': { tries: 'answers', asks: 'geometry' },

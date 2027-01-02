@@ -236,7 +236,7 @@ test('looked at closely nothing on the plate gets smaller, on a wide page or on 
   try {
     for (const [W, H, unit, room, span] of [[1440, 900, 803, [230, 96, 930, 830], 103], [1100, 800, 677, [190, 96, 680, 730], 130], [390, 844, 240, [10, 60, 380, 363], 92]]) {
       globalThis.innerWidth = W;
-      const { p, tile, row } = plate(); p.update(2, {}); assert.equal(row().length, W > 900 ? 8 : 5); assert.ok(tile(0)[1] - tile(0)[0] > (W > 900 ? 9 : 17));
+      const { p, tile, row } = plate(); p.update(2, { need: { id: 'farm' } }); assert.equal(row().length, W > 900 ? 8 : 5); assert.ok(tile(0)[1] - tile(0)[0] > (W > 900 ? 9 : 17));
       for (const s of p.spots) { const boxes = s.now?.() ?? s.boxes, to = leanTo({ ...eye, span }, pieceOf(boxes, [], s.at, s.entire), room, W, H, unit); assert.ok(to.span < span, `${s.id} at ${W}: ${to.span}`); }
     }
   } finally { if (was === undefined) delete globalThis.innerWidth; else globalThis.innerWidth = was; }

@@ -1,7 +1,7 @@
 /* The people who need a machine (lab/needs.js), in English. Of each: is, how they are called; comes, the invitation; take, to take it up; then what
    they ask for, one line a kind; has and thanks, once they have it; but, in the place of thanks, what that costs them. now: how the machine does, beside each of them. look: where to look, once it is quick enough and still not what they need. */
 export default {
-  for: 'For {is}', sent: 'Built for {is}, and sent to you.', all: '{n} at once', but: 'But ≈\u00a0{n} in 100 words are changed.', stays: 'But nothing it knows will ever change.', quiet: 'But of 100 hard sums it gets ≈\u00a0{n} wrong, and nobody hears it.', dear: 'But a million words cost ≈\u00a0{costs}.', leave: 'Not now', next: 'Who else?',
+  for: 'For {is}', sent: 'Built for {is}, and sent to you.', all: '{n} at once', and: ', and ', but: 'But ≈\u00a0{n} in 100 words are changed.', stays: 'But nothing it knows will ever change.', quiet: 'But of 100 hard sums it gets ≈\u00a0{n} wrong, and nobody hears it.', dear: 'But a million words cost ≈\u00a0{costs}.', leave: 'Not now', next: 'Who else?',
   look: { warm: 'Quick enough. What warms it most is {part}.', power: 'Quick enough. What takes the most power is {part}.', on: 'being on, busy or not', changed: 'Quick enough. The words change where its numbers are rounded.', where: 'Look at:', none: 'No slider here changes that much.' },
   now: { answer: '{v} s', changed: '{v} in 100', same: 'none', warm: '{v} °C', power: '{v} W', cost: '{v} {unit}', cents: 'cents', dollars: 'dollars', all: '{v} now', none: 'no words', dies: 'its chips fail', unknown: 'nobody knows' },
   who: {
