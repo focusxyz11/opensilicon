@@ -25,19 +25,20 @@ export function createGlows(stage, group, n) {
   return { put(i, x, y, z, r, t, tone = null) { m.setMatrixAt(i, m4.makeScale(r, r, r).setPosition(x, y, z)); m.setColorAt(i, tone ? c.set(tone) : c.copy(a).lerp(b, t)); }, send() { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } };
 }
 
-/* the eight things it can be asked, each on a tile: two lamps, and a needle that says what the net says to them. Where that is wrong the tile has the colour of the problem, and the needle leans to the darker lamp.
+/* the eight things it can be asked, each on a tile: two lamps, and a needle that says what the net says to them. Where that is wrong the tile has the colour of the problem, and the needle leans to the darker lamp;
+   those that it is shown just now have the blue of what is at work.
    at: [x, z] for each; half: how wide and how deep; big: how large its lamps are */
 export function createThings(stage, group, b, at, [w, d], big, y) {
-  const tiles = at.map(([x, z]) => b.add('board', x - w, x + w, y, y + 0.5, z - d, z + d)), lamps = createGlows(stage, group, 16), needles = createNeedles(stage, group, 8), says = at.map(() => 0), wrong = at.map(() => 0), top = y + 0.5;
+  const tiles = at.map(([x, z]) => b.add('board', x - w, x + w, y, y + 0.5, z - d, z + d)), lamps = createGlows(stage, group, 16), needles = createNeedles(stage, group, 8), says = at.map(() => 0), wrong = at.map(() => 0), shown = at.map(() => 0), top = y + 0.5;
   at.forEach(([x, z], i) => ALL[i].reads.forEach((v, j) => lamps.put(2 * i + j, x + (j ? 1 : -1) * w * 0.62, top + big * 0.8, z - d * 0.42, big, brightOf(v)))); lamps.send();
   return {
     boxes: at.map(([x, z]) => [x - w, x + w, y, top + big * 1.8, z - d, z + d]),
-    update(knows, real, still) {
+    update({ knows, shows, silent, says: right }, real, still) {
       const soft = still ? 1 : 1 - Math.exp(-Math.min(0.1, real) / 0.14);
       at.forEach(([x, z], i) => {
-        const s = knows.each[i], says_ = s * ALL[i].kind, bad = s < -0.04 ? 1 : 0; says[i] += (says_ - says[i]) * soft; wrong[i] += (bad - wrong[i]) * soft;
-        b.tint(tiles[i], 'board', 'moves', 0.62 * wrong[i]);
-        needles.put(i, [x, z + d * 0.72], top + 0.4, d * 0.95, big * 0.42, says[i], Math.abs(s) < 0.04 ? '#9b978c' : INK);
+        const s = knows.each[i], says_ = s * ALL[i].kind, bad = silent || right(i) ? 0 : 1; says[i] += (says_ - says[i]) * soft; wrong[i] += (bad - wrong[i]) * soft; shown[i] += ((ALL[i].kind === shows ? 1 : 0) - shown[i]) * soft;
+        if (wrong[i] > 0.15) b.tint(tiles[i], 'board', 'moves', 0.62 * wrong[i]); else b.tint(tiles[i], 'board', 'work', 0.3 * shown[i]);
+        needles.put(i, [x, z + d * 0.72], top + 0.4, d * 0.95, big * 0.42, says[i], silent ? '#9b978c' : INK);
       });
       needles.send();
     }

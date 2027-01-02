@@ -373,9 +373,9 @@ export default {
     chips: { do: 'Lay it over more chips', name: 'How many chips the mind lies on', with: 'Over {chips}', tells: '≈ ${price} million for the chips alone', idle: 'On average, {idle} of {all} chips wait' },
     months: { do: 'Move the months on', name: 'Months since the mind was cast in metal', with: 'Cast {months} ago', tells: '{n} better minds have come since', one: 'A better mind has come already' },
     again: { do: 'Make every sum more often', name: 'How often every sum is made, where currents add', with: 'Every sum {again}' },
-    turn: { do: 'Show both, by turns', name: 'How long each kind is shown before the other', with: 'Shown both by turns', tells: 'Quick enough: it keeps both', slow: 'Too slow: it loses the one while it is shown the other' },
-    lesson: { name: 'Where you hold the needle' },
-    lamps: { name: 'Which lamp is brighter' },
+    turn: { do: 'Show both lamps, by turns', name: 'How long each kind is shown before the other', with: 'Shown both by turns', tells: 'Quick enough: it keeps both. Seen {slower} times slower', slow: 'Too slow: it loses the one while it is shown the other' },
+    lesson: { name: 'What you show it' },
+    charge: { name: 'The charge of one piece' },
     meet: { do: 'How many meet', name: 'How many numbers meet on one wire' },
     daring: { do: 'Make it daring', name: 'How daring it chooses' },
     carries: { do: 'Change the cooler', name: 'What the cooler carries' },
@@ -563,6 +563,6 @@ export default {
     few: { 2: 'two', 4: 'four' },
     once: 'once', pieces: '{n} pieces',
 
-    byHand: 'by your hand', each: '{n} s each', leftLamp: 'the left lamp', rightLamp: 'the right lamp', neitherLamp: 'neither',    justCast: 'just made', oneMonth: '1 month', months: '{n} months', sinceNow: 'the chips have just come', sinceOne: 'the chips are a month old', since: 'the chips are {n} months old', newerOne: 'one better mind has', newer: '{n} better minds have'
+    byHand: 'by your hand', each: '{n} s each', leftLamp: 'the left lamp', rightLamp: 'the right lamp', neitherLamp: 'neither', charged: '{n} charged',    justCast: 'just made', oneMonth: '1 month', months: '{n} months', sinceNow: 'the chips have just come', sinceOne: 'the chips are a month old', since: 'the chips are {n} months old', newerOne: 'one better mind has', newer: '{n} better minds have'
   }
 };
