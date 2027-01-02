@@ -21,7 +21,7 @@ test('copper grows as quickly as Faraday’s law says: two charges for every ato
 });
 
 test('the more current, the quicker; too much, and the trenches shut with a hole in them', () => {
-  const way = [CURRENT.least, 2, CURRENT.usual, 5, 8, 14, CURRENT.most].map(fillAt);
+  const way = [CURRENT.least, 2, CURRENT.usual, 5, 8, 14, CURRENT.most].map(c => fillAt(c));
   way.slice(1).forEach((d, i) => assert.ok(d.seconds < way[i].seconds));
   for (const d of way.slice(0, 3)) assert.ok(d.holed === 0 && d.shut === null && d.empty === 0, 'at the current that makers name every trench is full');
   for (const d of way.slice(4)) assert.ok(d.holed >= 3 && d.empty > 0.05 && d.shut < d.seconds);
