@@ -67,11 +67,13 @@ export function createPolish(stage) {
   box(M.shell, X(0) - 0.15, X(wide) + 0.15, -0.08, PIECE.y, BACK_ - 0.15, FRONT + 0.15);
   const spot = new THREE.Group(), sheet_ = createSheet(stage, 3600, { roughness: 0.55 }), { quad } = sheet_; group.add(spot); spot.add(sheet_.mesh);
   const paints = { copper: new THREE.Color(PAINT.copper), glass: new THREE.Color('#cfe0ea'), wire: new THREE.Color('#b98263'), hole: new THREE.Color('#23272f') }, Z1 = [0, 0, 1], SIDES = Array.from({ length: wide / pitch + 1 }, (_, n) => [Math.max(0, n * pitch - (pitch - open) / 2), Math.min(wide, n * pitch + (pitch - open) / 2)]);
-  let drawn = '', under = null, holes = [];
-  /* the holes that Fill has left: where no copper lies above the lowest and below the highest of each column */
+  let drawn = '', under = null, holes = null;
+  const HX = wide, HY = deep + 2;
+  /* the holes that Fill has left, as a picture of how much of each nanometre is empty, its edge made even */
   function below(current) {
-    if (under === current) return; under = current; holes = []; const d = fillAt(current), s = d.shots.at(-1); if (!d.holed) return;
-    for (let y = sky; y < sky + deep; y++) { let from = -1; for (let x = 0; x <= wide; x++) { const is = x < wide && isWire(x) && s[y * wide + x] < 0.5; if (is && from < 0) from = x; if (!is && from >= 0) { holes.push([from, x, sky - y - 1]); from = -1; } } }
+    if (under === current) return; under = current; holes = null; const d = fillAt(current), s = d.shots.at(-1); if (!d.holed) return;
+    const raw = (x, y) => (x < 0 || x >= wide || y < sky || y >= sky + deep || !isWire(x) ? 0 : 1 - s[y * wide + x]); holes = new Float32Array(HX * HY);
+    for (let j = 0; j < HY; j++) for (let x = 0; x < wide; x++) { let m = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) m += (2 - Math.abs(u)) * (2 - Math.abs(v)) * raw(x + u, sky + j - 1 + v); holes[j * HX + x] = m / 16; }
   }
   /* so much of it from x0 to x1, from a floor up to its top, which is given at every nanometre: its front, its top, and its two ends. mean: the top between two columns */
   function block(x0, x1, floors, tops, c, z = FRONT, joins = () => false) {
@@ -88,7 +90,7 @@ export function createPolish(stage) {
     block(0, wide, -FOOT, Array(wide).fill(-deep), paints.wire);
     for (const [a, b] of SIDES) { block(a, b, -deep, glass, paints.glass, FRONT + 0.004); let any = false; for (let x = a; x < b; x++) any ||= covered(x); if (any) block(a, b, glass, copper.map((h, x) => (covered(x) || isWire(x) ? h : glass[x])), paints.copper, FRONT + 0.002, joins); }
     for (let n = 1; n < SIDES.length; n++) block(SIDES[n - 1][1], SIDES[n][0], -deep, copper, paints.copper, FRONT, joins);
-    for (const [a, b, h] of holes) { const roof = Math.min(h + 1.04, copper[a]); if (roof > h) quad([X(a), Y(h), FRONT + 0.005], [X(b), Y(h), FRONT + 0.005], [X(b), Y(roof), FRONT + 0.005], [X(a), Y(roof), FRONT + 0.005], Z1, Z1, paints.hole); }
+    if (holes) sheet_.patch(holes, HX, HY, (i, j) => [X(i + 0.5), Y(Math.min(0.5 - j, copper[i]))], FRONT + 0.005, paints.hole);
     sheet_.end();
   }
   /* the pad over it, as it gives way just now, with pores that show that it slides; and the grains between the two, which it drags along */
