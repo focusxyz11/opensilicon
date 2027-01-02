@@ -86,7 +86,6 @@ export const LINKS = {
   'mind.looks': { asks: 'compute' },
   'mind.chances': { tries: 'daring', asks: 'humans' },
   'mind.next': { also: ['mind/larger.chances'], asks: 'trust' },
-  'mind.caller': { asks: 'humans' },
   'mind.machine': { also: ['machine/real.package'], asks: 'copy' },
   'machine.cooler': { tries: 'answers', at: ['real', 'cutaway'], asks: 'geometry' },
   'machine.air': { tries: 'answers', asks: 'geometry' },
