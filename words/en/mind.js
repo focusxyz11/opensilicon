@@ -27,7 +27,7 @@ export default {
     },
     larger: {
       name: 'One word being chosen',
-      lead: 'Click a word to change it, its line to cover it.',
+      lead: 'Click words to change them, lines to cover them.',
       body: [
         'This is a whole mind, only a very small one: {tinyNumbers} numbers of {bits}, and {tinyWords} words. It read sentences we made for it until it could go on by itself.',
         'A word alone says little: after “the” almost anything could come. So the last word [[looks back|looks]] at [[the others|words]], most at those that fit it. Cover one, and you see what it gave.',
