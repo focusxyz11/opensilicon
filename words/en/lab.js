@@ -418,7 +418,7 @@ export default {
     alone: 'A word still takes {ms} ms.', still: 'Each waits {ms} ms for a word, not {was}, but {n} are served.', alike: 'Each still waits {ms} ms for a word, and {n} are served.', only: 'Only {now} of {n} answers find room here. Each waits {ms} ms for a word.',
     room: '{now} of {n} answers find room now, not {was}.', saves: 'But {now} joules a word, not {was}.',
     each: 'Each answer needs its own work here: a word takes {ms} ms, not {was}.',
-    fewer: 'With {n} at once a word takes {ms} ms, not {was}.',
+    fewer: 'With {n} at once each waits {ms} ms for a word, not {was}.',
     onlyAlone: 'As the only change it helps: {alone} times as fast. Beside {by} it does not.', hardly: 'As the only change it makes a word {alone} times as fast. Beside {by} it brings hardly anything.', onlyWith: 'It helps only beside {by}: {here} times as fast.',
     moreWith: 'Beside {by} this brings more: {here} times as fast. As the only change, {alone}.', lessWith: 'Beside {by} this brings less: {here} times as fast. As the only change, {alone}.',
     beside: { road: 'your road', bits: 'your coarser numbers', share: 'your packages', stacks: 'your piles', keeps: 'your memory on the chip', serves: 'your memories', broad: 'your gates', supply: 'your voltage', guests: 'your guests', reach: 'your switch', glass: 'your glass', ways: 'your ways', high: 'your pile', chips: 'your chips', months: 'your months', again: 'your sums made again' },

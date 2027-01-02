@@ -864,7 +864,7 @@ if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.fr
     if (w > 0.02) {
       const names = labelsOf(id, MACHINES[m].id);
       /* while one looks for what is wrong, on a small page, no name lies on the words: they are what there is to read */
-      for (const n of stack.names(i)) if (!(sick() && small() && ['layers', 'looks'].includes(n.name))) labels.push(n.name === 'caller' ? { id: 'caller', text: whoIs(), at: n.at, w } : n.door ? { id: n.id, text: word(`${LAYERS[i + 1].id}.rail`), is: 'door', at: n.at, w } : { id: n.name, text: names[n.name].replace(/\{(\w+)\}/g, (_, k) => numbers[k]), at: n.at, down: n.down, w });
+      for (const n of stack.names(i)) if (!(sick() && small() && ['layers', 'looks'].includes(n.name))) labels.push(n.name === 'caller' ? { id: 'caller', text: whoIs(), ...(sick() && { is: 'does', do: () => go(HOME) }), at: n.at, w } : n.door ? { id: n.id, text: word(`${LAYERS[i + 1].id}.rail`), is: 'door', at: n.at, w } : { id: n.name, text: names[n.name].replace(/\{(\w+)\}/g, (_, k) => numbers[k]), at: n.at, down: n.down, w });
     }
     const pins = labels.map(l => ({ ...l, px: stage.project(...l.at) })), ends = LAYERS.map((_, k) => stack.cornersOf(k).map(c => stage.project(...c) ?? [0, 0]));
     /* the plates change where they lie: the pile with the old ones, and over it the pile with the new, down to where the wave is */
@@ -1112,7 +1112,7 @@ function tick(now) {
   const yours_ = which === BENEATH ? { own: 1, ...experiment(), ways: set.ways, answers: set.answers, high: set.high } : null;
   const begins = building && !wrong_ && !whole && !served.met && !moved(which).length;   // whoever builds for somebody and has set nothing yet: where they come to, it is said and shown what a hand can take hold of. Said until what the hand did stands in its place
   const came = said.pulled && lesson.came();   // or what came of the hand that held a piece of it
-  words.hand(((begins || (building && !wrong_ && !served.met && move?.at === c.address)) && handAt(need.who, c.address)) || (came && word(`${MACHINES[which].id}.says.${c.place}.pulled.${came.id}`, { n: String(came.n), p: String(came.p) })) || (MACHINES[which].job && (setIn(which).turn ? said.turns : !lesson.taught && said.fresh)) || '');   // and shown by turns, or not taught at all, it asks for something else
+  words.hand(((begins || (building && !wrong_ && !served.met && move?.at === c.address)) && handAt(need.who, c.address)) || (came && word(`${MACHINES[which].id}.says.${c.place}.pulled.${came.id}`, { n: String(came.n), m: String(8 - came.n), p: String(came.p) })) || (MACHINES[which].job && (setIn(which).turn ? said.turns : !lesson.taught && said.fresh)) || '');   // and shown by turns, or not taught at all, it asks for something else
   const brings = ill && !ill.left && !need.taken && (wrong_ || (whole && comes && !didTell)) ? { who: caller(), wrong: ill.id, fresh: wrong_ && !ill.seen.length, open: wrong_ && wonders(), ...(wrong_ && complaint(ill.id, ill.tried)) } : null;
   words.probe(wrong_ && !whole ? readingAt(c.place) : null);
   words.need(brings ? (whole ? brings : null) : whole && comes && (building || !didTell) ? { who: need.who, ...served, ...(building && { sent: !!need.sent, link: yours_ }) } : null, brings ? (!whole && settled_ ? brings : null) : !whole && building && settled_ ? { who: need.who, ...served } : null);

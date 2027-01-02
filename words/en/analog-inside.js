@@ -3,7 +3,7 @@
 export default {
   larger: {
     name: 'How many can meet?',
-    lead: 'Click a number away. Watch the beads.',
+    lead: 'Click a number away. A red bead is off by more than one.',
     body: [
       'Here is one wire. [[Every cream piece|piece]] at it is a number of the mind, and lets through a current as large as itself. All the currents run together into [[the same wire|wire]], and what comes out in front is their sum. The blue bar shows the end of it, seen close.',
       'Then the door has to say how much that is. [[A bead|reads]] falls on the mark the door takes it for. Every bead is the same sum, read once more. [[The line|meant]] is where all of them should lie. A red one is too far off: by more than one number.',
@@ -54,7 +54,7 @@ export default {
   /* what the picture says just now, and what a hand can do */
   meets: {
     all: '{meets} meet: {wrong} of {beads} beads too far off',
-    out: '{meetsLeft} of {meets} meet: do the beads show it?',
+    out: '{meetsLeft} of {meets} meet: {wrong} of {beads} beads too far off',
     left: '{meetsLeft} of {meets}',
     with: 'with all {meets}',
     without: 'without {s}',

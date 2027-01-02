@@ -139,13 +139,13 @@ export default {
         costs: 'That costs {n} of 8 answers. Show both again, by turns.',
         holds: 'That costs {n} of 8 answers. Now hold it still.',
         goesOn: 'That cost {n} of 8 answers. Now it is taught on.',
-        found: 'It found another way: {n} of 8 again, with this piece held.',
-        without: 'The others make up for it: {n} of 8, with this piece held.',
-        yet: 'No other way yet: {n} of 8 right, with this piece held.',
-        slips: 'It found another way, then lost it: {n} of 8 with it held.',
+        found: 'It found another way, round this piece: {n} of 8 again.',
+        without: 'The others make up for this piece: {n} of 8.',
+        yet: 'No other way yet: now and then it still loses {m}.',
+        slips: 'It found another way, then lost it: now and then it loses {m}.',
         slow: 'So slowly it forgets by itself, too. Show both quicker.',
         back: 'Right again: {n} of 8. It has set this piece to {p}%.',
-        notBack: 'Not right again yet: {n} of 8.'
+        notBack: 'Not right again yet: now and then it loses {m}.'
       },
       body: [
         'This is one of the {tnPieces} pieces, and the net leans on it. Under [[the metal|pull]] runs [[the current|way]]. How deep it may go depends on how much [[charge|charge]] lies in the store behind it. At the right stand [[the eight answers|asked]] of the whole net.',

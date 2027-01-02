@@ -52,7 +52,7 @@ test('what is seen first is no lucky sample: the first sixteen beads lie as far 
 test('the row ends where the sum ends, what is taken out counts in what is said, and a heap stays on the board', () => {
   for (const n of [4, 64, 512]) { const a = make({ level: 3, set: { meet: n } }), { came, n: m } = a.now(), end = [...Array(m).keys()].reduce((s, i) => s + sharesAt(i, a.now().round), 0); assert.ok(Math.abs(end - came.sum) < 1e-9); }
   const a = make({ set: { meet: 4 } }), said = () => a.telling().text; assert.match(said(), /^4 meet: \d+ of 16 beads too far off$/); for (let i = 0; i < 4; i++) a.flip(i); a.update({ ...STATE, set: { meet: 4 } });
-  assert.match(said(), /^0 of 4 meet: .*\?$/); assert.equal(a.values().meetsOff, meetNumbers(4, 4).meetsOff);
+  assert.match(said(), /^0 of 4 meet: 0 of 16 beads too far off$/); assert.equal(a.values().meetsOff, meetNumbers(4, 4).meetsOff);
   const box = a.spots().find(s => s.id === 'reads').boxes[0], door = a.spots().find(s => s.id === 'meant').boxes[0]; assert.ok(box[5] < door[5] + 2e5, 'no bead runs off its board');
   assert.ok(Math.abs(Math.hypot(at(512).off, 1) - at(512).off) < 0.1, 'and among 512 one more or less is not heard');
 });
