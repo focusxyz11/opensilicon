@@ -72,7 +72,7 @@ export function fillAt(current) {
     for (const [u, v] of RING) if (y + v >= high || (y + v >= 0 && solid(at(x + u, y + v)))) held++;
     return weight[i] = (1 + (HELPS - 1) * Math.min(1, m / Math.max(1, n) / ROOMS) ** STEEP) * Math.max(0.15, Math.min(2, (held / RING.length / 0.4) ** 2));
   };
-  const shots = [], when = [], kept = [], keep = t => { shots.push(copper.slice()); when.push(t); kept.push(Int16Array.from(helpers.flatMap((h, n) => (n % ONE_IN ? [] : h.i < 0 || where[h.i] < 0 ? [-1, -1] : [h.i % wide, Math.floor(h.i / wide)])))); };
+  const shots = [], when = [], kept = [], keep = t => { shots.push(copper.slice()); when.push(t); kept.push(Int16Array.from(helpers.flatMap((h, n) => (n % ONE_IN ? [] : h.i < 0 || solid(h.i) ? [-1, -1] : [h.i % wide, Math.floor(h.i / wide)])))); };
   const a_second = rateAt(current) * wide / BIT, room = copper.reduce((a, v, i) => a + (hard[i] || i < sky * wide ? 0 : 1 - v), 0), every = Math.round((room + OVER * wide) / BIT / (SHOTS - 2)), most = (room + (OVER + 14) * wide) / BIT;
   const over = () => Array.from({ length: wide }, (_, x) => { let y = 0; while (y < high && !solid(y * wide + x)) y++; return sky - y + (y ? copper[(y - 1) * wide + x] : 0); });
   let laid = 0, t = 0, owed = 0, shut = null; keep(0);
