@@ -9,7 +9,8 @@
      hollow, nobody has drawn. */
 
 import { making } from '../data/making.js';
-import { CUT, MIDDLES, fillAt } from './fill.js';
+import { VOLTS } from './carve.js';
+import { CUT, fillAt } from './fill.js';
 
 const g = k => making('pressed-and-turned', k);
 export const PRESS = { least: 3, most: 70, usual: g('press') };   // kPa
@@ -30,31 +31,31 @@ export const unevenAt = waferTurns => { const all = Array.from({ length: 72 }, (
 /* guesses, all of them: nanometres of copper that go in a second for each kPa, at that speed; how many times harder glass is to take; nanometres the pad gives way for each kPa; and for how many nanometres of copper one goes on when the glass is bare here, for elsewhere on the wafer there is some left */
 const TAKES = 0.5, HARDER = 30, GIVES = 0.1, MORE = 11;
 const BIT = 0.25, STEP = 1 / 60, GRAIN = [0.25, 0.5, 0.25];   // what a grain takes along, in nm; the part of the time there is that goes by between two looks at the pad; and how it is spread under a grain
-const memory = new Map(), { wide, pitch, open } = CUT;
-export const isWire = x => Math.abs(x % pitch + 0.5 - pitch / 2) < open / 2;
+const memory = new Map(), { wide } = CUT;
 /* how hard the pad presses on each nanometre, where it stands so high: together as much as the whole is pressed */
 export function pressed(high, press) {
   let low = Math.min(...high) - GIVES * press - 1, top = Math.max(...high);
   for (let n = 0; n < 40; n++) { const at = (low + top) / 2, sum = high.reduce((a, h) => a + Math.max(0, h - at), 0) / GIVES / high.length; if (sum > press) low = at; else top = at; }
   return { at: top, on: high.map(h => Math.max(0, h - top) / GIVES) };
 }
-/* polished so hard, what Fill has left at so much current: { seconds, when: at which second each picture was taken, high: how high each nanometre stands over the first glass, for each picture, pad: how low the pad hangs there, hollow: how far
+/* polished so hard, what Fill has left at so much current in the trenches that so many volts have dug: { seconds, when: at which second each picture was taken, high: how high each nanometre stands over the first glass, for each picture, pad: how low the pad hangs there, hollow: how far
    the copper lies below the glass beside it, in nm, worn: how much of the glass is gone, bare: at which second no copper was left on the glass } */
-export function polishAt(press, current) {
-  press = Math.round(press * 10) / 10; const key = `${press}|${current}`; if (memory.has(key)) return memory.get(key);
-  const from = fillAt(current).over, high = Float64Array.from(from), stand = v => Array.from(v);
+export function polishAt(press, current, volts = VOLTS.usual) {
+  press = Math.round(press * 10) / 10; const key = `${press}|${current}|${volts}`; if (memory.has(key)) return memory.get(key);
+  const { over: from, wire } = fillAt(current, volts), high = Float64Array.from(from), stand = v => Array.from(v);
   let s = 2027; const dice = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const soft = x => (isWire(x) || high[x] > 0 ? 1 : 1 / HARDER), dt = (Math.max(...from) + MORE) / (TAKES * press) * STEP, when = [], shots = [], pad = [];
+  const soft = x => (wire[x] || high[x] > 0 ? 1 : 1 / HARDER), dt = (Math.max(...from) + MORE) / (TAKES * press) * STEP, when = [], shots = [], pad = [];
   let t = 0, bare = null, owed = 0;
   for (let n = 0; n < 4000; n++) {
     const p = pressed(stand(high), press), want = p.on.map((v, x) => v * soft(x)), all = want.reduce((a, b) => a + b, 0);
     when.push(t); shots.push(stand(high)); pad.push(p.at);
-    if (bare === null && !high.some((h, x) => !isWire(x) && h > 0.3)) bare = t;
+    if (bare === null && !high.some((h, x) => !wire[x] && h > 0.3)) bare = t;
     if (bare !== null && t >= bare + MORE / (TAKES * press)) break;
     for (owed += all * TAKES * dt / BIT; owed >= 1; owed--) { let r = dice() * all, x = 0; while (x < wide - 1 && (r -= want[x]) > 0) x++; GRAIN.forEach((part, k) => { const i = (x + k - 1 + wide) % wide; high[i] -= BIT * part * (soft(i) < 1 && soft(x) === 1 ? 1 / HARDER : 1); }); }
     t += dt;
   }
-  const wires = MIDDLES.map(c => { let m = 0; for (let x = c - 3; x < c + 3; x++) m += high[x] / 6; return m; }), glass = stand(high).filter((_, x) => !isWire(x)), level = glass.reduce((a, b) => a + b, 0) / glass.length;
-  const out = { seconds: t, when, high: shots, pad, hollow: level - wires.reduce((a, b) => a + b, 0) / wires.length, worn: -level, bare };
+  /* the copper a little away from the glass, which holds the pad up beside it */
+  const mean = all => all.reduce((a, b) => a + b, 0) / all.length, last = stand(high), copper = last.filter((_, x) => [-4, 0, 4].every(d => wire[(x + d + wide) % wide])), level = mean(last.filter((_, x) => !wire[x]));
+  const out = { seconds: t, when, high: shots, pad, hollow: level - mean(copper), worn: -level, bare };
   memory.set(key, out); return out;
 }

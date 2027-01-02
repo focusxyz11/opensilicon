@@ -4,8 +4,8 @@
    goes first. All of it is from engines/tools/polish.js. Kept: how the sizes of pad and wafer go together, how quickly both turn, what becomes of the spot and in what time, both
    clocks said. Given up: how high things are; how many grains there are; how long a grain stays on the pad. Drawn round its own middle, its open side toward +z. */
 
-import { PRESS, TURNS, WIDE, APART, SLIDES, polishAt, isWire } from '../../../engines/tools/polish.js';
-import { CUT, fillAt } from '../../../engines/tools/fill.js';
+import { PRESS, TURNS, WIDE, APART, SLIDES, polishAt } from '../../../engines/tools/polish.js';
+import { CUT, fillAt, trenchesAt } from '../../../engines/tools/fill.js';
 import { PAINT } from '../look.js';
 import { createSheet } from './sheet.js';
 
@@ -63,33 +63,39 @@ export function createPolish(stage) {
   const put = (q, n, x, y, z, r, k = 0) => { q.setMatrixAt(n, m4.makeScale(r, r, r).setPosition(x, y, z)); q.setColorAt(n, c3.copy(clean).lerp(laden, k)); };
 
   /* one spot of the wafer, cut through. It goes pale with its wafer, and is the next one */
-  const { wide, high, sky, deep, pitch, open } = CUT, FOOT = high - sky, left = PIECE.x - wide * U / 2, X = x => left + x * U, Y = h => PIECE.y + (FOOT + h) * U, FRONT = PIECE.z, BACK_ = PIECE.z - PIECE.deep;   // h: nanometres over the glass as it was
+  const { wide, high, sky, deep } = CUT, FOOT = high - sky, left = PIECE.x - wide * U / 2, X = x => left + x * U, Y = h => PIECE.y + (FOOT + h) * U, FRONT = PIECE.z, BACK_ = PIECE.z - PIECE.deep;   // h: nanometres over the glass as it was
   box(M.shell, X(0) - 0.15, X(wide) + 0.15, -0.08, PIECE.y, BACK_ - 0.15, FRONT + 0.15);
   const spot = new THREE.Group(), sheet_ = createSheet(stage, 3600, { roughness: 0.55 }), { quad } = sheet_; group.add(spot); spot.add(sheet_.mesh);
-  const paints = { copper: new THREE.Color(PAINT.copper), glass: new THREE.Color('#cfe0ea'), wire: new THREE.Color('#b98263'), hole: new THREE.Color('#23272f') }, Z1 = [0, 0, 1], SIDES = Array.from({ length: wide / pitch + 1 }, (_, n) => [Math.max(0, n * pitch - (pitch - open) / 2), Math.min(wide, n * pitch + (pitch - open) / 2)]);
-  let drawn = '', under = null, holes = null;
+  const paints = { copper: new THREE.Color(PAINT.copper), glass: new THREE.Color('#cfe0ea'), wire: new THREE.Color('#b98263'), hole: new THREE.Color('#23272f') }, Z1 = [0, 0, 1];
+  const BARE = 0.3;   // so much copper on the glass, in nm, and no more, counts as none: engines/tools/polish.js counts so too
+  let drawn = '', under = null, holes = null, glassy = null, wire = [], runs = [];
   const HX = wide, HY = deep + 2;
-  /* the holes that Fill has left, as a picture of how much of each nanometre is empty, its edge made even */
-  function below(current) {
-    if (under === current) return; under = current; holes = null; const d = fillAt(current), s = d.shots.at(-1); if (!d.holed) return;
-    const raw = (x, y) => (x < 0 || x >= wide || y < sky || y >= sky + deep || !isWire(x) ? 0 : 1 - s[y * wide + x]); holes = new Float32Array(HX * HY);
-    for (let j = 0; j < HY; j++) for (let x = 0; x < wide; x++) { let m = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) m += (2 - Math.abs(u)) * (2 - Math.abs(v)) * raw(x + u, sky + j - 1 + v); holes[j * HX + x] = m / 16; }
+  /* the glass as Carve has left it, and the holes that Fill has left, as pictures of how much there is of them in each nanometre, their edges made even; and where at the top a wire ends and glass begins */
+  function below(current, volts) {
+    if (under === `${current}|${volts}`) return; under = `${current}|${volts}`; const d = fillAt(current, volts), s = d.shots.at(-1), g = trenchesAt(volts), clip = (v, a, b) => Math.max(a, Math.min(b, v));
+    const even = raw => Float32Array.from({ length: HX * HY }, (_, k) => { let m = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) m += (2 - Math.abs(u)) * (2 - Math.abs(v)) * raw(clip(k % HX + u, 0, wide - 1), sky + Math.floor(k / HX) - 1 + v); return m / 16; });
+    glassy = even((x, y) => g[clip(y, sky, sky + deep - 1) * wide + x]); holes = d.holed ? even((x, y) => (y < sky || y >= sky + deep || g[y * wide + x] >= 0.5 ? 0 : 1 - s[y * wide + x])) : null;
+    wire = d.wire; runs = []; for (let x = 0, from = 0; x < wide; x++) if (x === wide - 1 || wire[x + 1] !== wire[x]) { runs.push([from, x + 1, wire[x]]); from = x + 1; }
   }
   /* so much of it from x0 to x1, from a floor up to its top, which is given at every nanometre: its front, its top, and its two ends. mean: the top between two columns */
-  function block(x0, x1, floors, tops, c, z = FRONT, joins = () => false) {
+  function block(x0, x1, floors, tops, c, z = FRONT, joins = () => false, face = c) {
     const between = all => x => (x <= x0 ? (x > 0 && joins(x) ? (all[x - 1] + all[x]) / 2 : all[x0]) : x >= x1 ? (x < wide && joins(x) ? (all[x - 1] + all[x]) / 2 : all[x1 - 1]) : (all[x - 1] + all[x]) / 2), mean = between(tops), floor = typeof floors === 'number' ? () => floors : between(floors), way = x => { const g = (mean(Math.min(x1, x + 1)) - mean(Math.max(x0, x - 1))) / (Math.min(x1, x + 1) - Math.max(x0, x - 1)), l = Math.hypot(g, 1); return [-g / l, 1 / l, 0]; };
-    for (let x = x0; x < x1; x++) { const a = mean(x), b = mean(x + 1), f0 = floor(x), f1 = floor(x + 1); if (a - f0 < 0.02 && b - f1 < 0.02) continue; quad([X(x), Y(f0), z], [X(x + 1), Y(f1), z], [X(x + 1), Y(b), z], [X(x), Y(a), z], Z1, Z1, c); quad([X(x), Y(a), z], [X(x + 1), Y(b), z], [X(x + 1), Y(b), BACK_], [X(x), Y(a), BACK_], way(x), way(x + 1), c); }
+    for (let x = x0; x < x1; x++) { const a = mean(x), b = mean(x + 1), f0 = floor(x), f1 = floor(x + 1); if (a - f0 < 0.02 && b - f1 < 0.02) continue; quad([X(x), Y(f0), z], [X(x + 1), Y(f1), z], [X(x + 1), Y(b), z], [X(x), Y(a), z], Z1, Z1, face); quad([X(x), Y(a), z], [X(x + 1), Y(b), z], [X(x + 1), Y(b), BACK_], [X(x), Y(a), BACK_], way(x), way(x + 1), c); }
     for (const [x, w] of [[x0, -1], [x1, 1]]) if (mean(x) - floor(x) > 0.02) quad([X(x), Y(floor(x)), z], [X(x), Y(floor(x)), BACK_], [X(x), Y(mean(x)), BACK_], [X(x), Y(mean(x)), z], [w, 0, 0], [w, 0, 0], c);
   }
   function show(high_, key) {
     if (key === drawn) return; drawn = key; sheet_.begin();
     /* grains leave it a little rough, much finer than a nanometre: that is evened out, each stuff for itself */
-    const even = (x, same) => { let m = 0, n = 0; for (let k = -2; k <= 2; k++) { const i = x + k; if (i < 0 || i >= wide || !same(i)) continue; const w = 3 - Math.abs(k); m += w * high_[i]; n += w; } return m / n; }, covered = x => high_[x] > 0.15 && !isWire(x);
-    const glass = high_.map((h, x) => (isWire(x) ? 0 : covered(x) ? Math.min(0, h) : Math.min(0, even(x, i => !isWire(i))))), copper = high_.map((h, x) => even(x, i => isWire(i) === isWire(x) || (high_[i] > 0.15 && h > 0.15)));
-    const joins = x => high_[x - 1] > 0.15 && high_[x] > 0.15;   // copper on both sides of it: one surface
+    const even = (x, same) => { let m = 0, n = 0; for (let k = -2; k <= 2; k++) { const i = x + k; if (i < 0 || i >= wide || !same(i)) continue; const w = 3 - Math.abs(k); m += w * high_[i]; n += w; } return m / n; }, covered = x => high_[x] > BARE && !wire[x];
+    const glass = high_.map((h, x) => (wire[x] ? 0 : covered(x) ? Math.min(0, h) : Math.min(0, even(x, i => !wire[i])))), copper = high_.map((h, x) => even(x, i => wire[i] === wire[x] || (high_[i] > BARE && h > BARE)));
+    const joins = x => high_[x - 1] > BARE && high_[x] > BARE;   // copper on both sides of it: one surface
     block(0, wide, -FOOT, Array(wide).fill(-deep), paints.wire);
-    for (const [a, b] of SIDES) { block(a, b, -deep, glass, paints.glass, FRONT + 0.004); let any = false; for (let x = a; x < b; x++) any ||= covered(x); if (any) block(a, b, glass, copper.map((h, x) => (covered(x) || isWire(x) ? h : glass[x])), paints.copper, FRONT + 0.002, joins); }
-    for (let n = 1; n < SIDES.length; n++) block(SIDES[n - 1][1], SIDES[n][0], -deep, copper, paints.copper, FRONT, joins);
+    for (const [a, b, metal] of runs) {
+      if (metal) { block(a, b, -deep, copper, paints.copper, FRONT, joins); continue; }
+      block(a, b, -deep, glass, paints.glass, FRONT, undefined, paints.copper); let any = false; for (let x = a; x < b; x++) any ||= covered(x); if (any) block(a, b, glass, copper.map((h, x) => (covered(x) || wire[x] ? h : glass[x])), paints.copper, FRONT + 0.002, joins);
+    }
+    /* the front of the glass, which is not as wide everywhere; at the two sides and at the top it ends with the piece */
+    sheet_.patch(glassy, HX, HY, (i, j) => [X(i === 0 ? 0 : i === HX - 1 ? wide : i + 0.5), Y(j >= HY - 1 ? -deep : Math.min(0.5 - j, wire[i] ? copper[i] : glass[i]))], FRONT + 0.004, paints.glass);
     if (holes) sheet_.patch(holes, HX, HY, (i, j) => [X(i + 0.5), Y(Math.min(0.5 - j, copper[i]))], FRONT + 0.005, paints.hole);
     sheet_.end();
   }
@@ -99,10 +105,10 @@ export function createPolish(stage) {
   let done = 1, last = '', held = 0, out = LOOK, lift = 1, lean = 1, flow = 0, clock = 2.2, slid = 0, off = 1;
   return {
     group, onDark: ['slurry', 'head'],
-    /* hand: { press, after: what Fill has been set to } */
+    /* hand: { press, after: what Fill has been set to, and Carve before it } */
     update(dt, { hand, still = false }) {
-      const { press } = hand, current = hand.after.current, d = polishAt(press, current), go = still ? 0 : Math.min(dt, 0.1), strong = Math.log(press / PRESS.least) / Math.log(PRESS.most / PRESS.least), key = `${press}|${current}`;
-      below(current);
+      const { press } = hand, current = hand.after.current, volts = hand.after.after.volts, d = polishAt(press, current, volts), go = still ? 0 : Math.min(dt, 0.1), strong = Math.log(press / PRESS.least) / Math.log(PRESS.most / PRESS.least), key = `${press}|${current}|${volts}`;
+      below(current, volts);
       /* while the hand pulls, the wafer is out, and one sees at once what comes of it; then the next one is polished from the beginning */
       if (key !== last) { held = last ? 1.4 : 0; last = key; done = 1; out = LOOK; }
       if (held > 0) held -= go; else if (out > 0) { out += go / CHANGE; if (out >= 1) out = 0; if (out > 0.6 || !out) done = 0; } else if (done < 1) { done = Math.min(1, done + go / SLOWER / d.seconds); if (done >= 1) out = 1e-6; }
@@ -141,7 +147,7 @@ export function createPolish(stage) {
       pores.instanceMatrix.needsUpdate = pores.instanceColor.needsUpdate = true;
       for (let n = 0; n < ROLLS; n++) {
         const x = ((n + 0.5 * (chance(n + 7) - 0.5)) * wide / ROLLS + slid / 2 + wide) % wide, r = ROLL / 2 * (0.82 + 0.3 * chance(n + 31)), mine = rolls.userData[n] ??= { x: 0, k: 0 }; if (x < mine.x) mine.k = 0; mine.x = x;
-        const i = Math.floor(x), over = tops[i] > 0 || isWire(i); if (works && over && tops[i] >= rests) mine.k = Math.min(1, mine.k + go * 0.9);
+        const i = Math.floor(x), over = tops[i] > 0 || wire[i]; if (works && over && tops[i] >= rests) mine.k = Math.min(1, mine.k + go * 0.9);
         let lies = -99; for (let j = Math.max(0, Math.ceil(x - r)); j < Math.min(wide, x + r); j++) lies = Math.max(lies, tops[j] + Math.sqrt(Math.max(0, r * r - (j + 0.5 - x) ** 2)));   // it lies on what is under it
         put(rolls, n, X(x), Y(mix(lies, HOVERS - r, lets)), PIECE.z + r * U * 0.9, r * U * smooth(0, r * 0.9, Math.min(x, wide - x)), mine.k);   // they stay with the pad
       }
