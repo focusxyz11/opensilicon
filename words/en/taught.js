@@ -134,8 +134,21 @@ export default {
       lead: 'Pull its charge up and down. What does the net still know?',
       turns: 'It is being taught. Hold its charge: does the net find another way?',
       fresh: 'It knows nothing yet. Show it both lamps, by turns.',
+      pulled: {
+        none: 'That costs no answer: the others make up for it.',
+        costs: 'That costs {n} of 8 answers. Show both again, by turns.',
+        holds: 'That costs {n} of 8 answers. Now hold it still.',
+        goesOn: 'That cost {n} of 8 answers. Now it is taught on.',
+        found: 'It found another way: {n} of 8 again, with this piece held.',
+        without: 'The others make up for it: {n} of 8, with this piece held.',
+        yet: 'No other way yet: {n} of 8 right, with this piece held.',
+        slips: 'It found another way, then lost it: {n} of 8 with it held.',
+        slow: 'So slowly it forgets by itself, too. Show both quicker.',
+        back: 'Right again: {n} of 8. It has set this piece to {p}%.',
+        notBack: 'Not right again yet: {n} of 8.'
+      },
       body: [
-        'This is one of the {tnPieces} pieces. Under [[the metal|pull]] runs [[the current|way]]. How deep it may go depends on how much [[charge|charge]] lies in the store behind it. At the right stand [[the eight answers|asked]] of the whole net.',
+        'This is one of the {tnPieces} pieces, and the net leans on it. Under [[the metal|pull]] runs [[the current|way]]. How deep it may go depends on how much [[charge|charge]] lies in the store behind it. At the right stand [[the eight answers|asked]] of the whole net.',
         'A lesson puts a little charge in, or takes a little out. That is all that learning is here. Do it with your own hand, and the net says other things, though nobody has taught it.',
         'In truth there are two of each piece, side by side: one feels the net as it is, the other as it should be. What lies between them moves the charge.',
         'The store is not quite tight, and what it knows runs out. How fast, nobody has said. In today’s machine the same is true of every bit of memory, and there it is written anew all the time.'
@@ -143,7 +156,7 @@ export default {
       turn: 'Teach it all eight, then empty this one piece. Show it both by turns again: does it find another way?',
       asks: ['What is the charge?', 'And one that keeps it for years?', 'How does today’s switch work?'],
       keeps: 'That a piece is a switch, held open by a charge on a store of its own, and that a lesson changes only this.',
-      guess: 'How the parts lie, how much charge is drawn, and which of the {tnPieces} pieces it is.'
+      guess: 'How the parts lie, how much charge is drawn, and which of the {tnPieces} pieces it is: we took the one that costs answers most surely when it is emptied.'
     },
     atom: {
       name: 'The same silicon',
@@ -180,7 +193,7 @@ export default {
       lamps: { name: 'two lamps', line: 'The one you pull the needle to becomes the brighter.' },
       needle: { name: 'the needle', line: 'What the net says. Pull it, and you teach.' },
       asked: { name: 'its eight answers', line: 'What it says to each just now.' },
-      piece: { name: 'one piece', line: 'Nearly every lesson moves this one.' }
+      piece: { name: 'one piece', line: 'The net leans on this one.' }
     },
     gate: { empty: { name: 'an empty place', line: 'Gates stand here in other machines.' }, speck: { name: 'one piece', line: 'A switch that is never only on or off.' } },
     switch: {

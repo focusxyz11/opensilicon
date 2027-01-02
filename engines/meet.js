@@ -26,12 +26,12 @@ export const sharesAt = (i, r) => NUMBERS[i] + TREMBLES * USUAL * Math.sqrt(-2 *
 export const stepOf = n => n * LARGEST / STEPS;
 /* and how far off a reading is, in numbers of usual size, with so many of the n taken out: what trembles, and the step of the door */
 export const offOf = (n, gone = 0) => Math.hypot(TREMBLES * Math.sqrt(n - gone), stepOf(n) / USUAL / Math.sqrt(12));
-/* one reading of n numbers, without those in `out`: what arrives, what the door makes of it, and what the sum should be */
+/* one reading of n numbers, without those in `out`: what arrives, what the door makes of it, what the sum of all should be, and whether it misses what is left by more than one number: beyond that the law calls it dim (run) */
 export function reading(n, r, out = new Set()) {
-  let sum = 0, meant = 0;
-  for (let i = 0; i < n; i++) { meant += NUMBERS[i]; if (!out.has(i)) sum += sharesAt(i, r); }
-  const step = stepOf(n);
-  return { sum, meant, read: Math.max(0, Math.min(STEPS, Math.round(sum / step))) * step };
+  let sum = 0, meant = 0, left = 0;
+  for (let i = 0; i < n; i++) { meant += NUMBERS[i]; if (!out.has(i)) { sum += sharesAt(i, r); left += NUMBERS[i]; } }
+  const step = stepOf(n), read = Math.max(0, Math.min(STEPS, Math.round(sum / step))) * step;
+  return { sum, meant, read, wrong: Math.abs(read - left) > USUAL };
 }
 
 export default {
