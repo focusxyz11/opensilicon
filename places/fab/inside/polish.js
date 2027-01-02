@@ -104,14 +104,14 @@ export function createPolish(stage) {
       /* while the hand pulls, the wafer is out, and one sees at once what comes of it; then the next one is polished from the beginning */
       if (key !== last) { held = last ? 1.4 : 0; last = key; done = 1; out = LOOK; }
       if (held > 0) held -= go; else if (out > 0) { out += go / CHANGE; if (out >= 1) out = 0; if (out > 0.6 || !out) done = 0; } else if (done < 1) { done = Math.min(1, done + go / SLOWER / d.seconds); if (done >= 1) out = 1e-6; }
-      if (still) { done = 1; out = LOOK; }
+      if (still) { done = 1; out = 0; }
       /* it comes up, tips, and is looked at; it goes pale, and is the next one, with copper all over it; that is set down on the pad */
       const works = done < 1 && !out, soon = still ? 1 : 1 - Math.exp(-go / 0.1);
       lift += (smooth(0, 0.16, out) * (1 - smooth(0.86, 1, out)) - lift) * soon; lean += (smooth(0.1, 0.24, out) * (1 - smooth(0.74, 0.88, out)) - lean) * soon; const pale = smooth(0.5, 0.58, out) * (1 - smooth(0.62, 0.7, out));
       flow += ((lift < 0.04 ? 1 : 0) - flow) * (still ? 1 : 1 - Math.exp(-go / 0.14)); clock += go; slid += go * SHOWN * (1 - off);
-      off = smooth(0, 1, lift); sheet_.pale(pale); M.face.color.setScalar(1 - 0.9 * pale); M.face.emissiveIntensity = 0.4 + 0.6 * pale; M.face.emissiveMap = pale > 0.3 ? null : chips; M.coat.emissiveIntensity = 0.45 + 0.55 * pale; M.coat.emissive.set('#e79a5f').lerp(c3.set('#f4f1ea'), pale);
+      off = still ? 1 : smooth(0, 1, lift); sheet_.pale(pale); M.face.color.setScalar(1 - 0.9 * pale); M.face.emissiveIntensity = 0.4 + 0.6 * pale; M.face.emissiveMap = pale > 0.3 ? null : chips; M.coat.emissiveIntensity = 0.45 + 0.55 * pale; M.coat.emissive.set('#e79a5f').lerp(c3.set('#f4f1ea'), pale);
       /* the turning: both the same way round, seen from above */
-      map.rotation = -TURN('pad') * clock; inner.rotation.y = TURN('wafer') * clock; shaft.position.y = lift * UP; tip.rotation.x = -LEAN * lean;
+      map.rotation = TURN('pad') * clock; inner.rotation.y = TURN('wafer') * clock; shaft.position.y = lift * UP; tip.rotation.x = -LEAN * lean;
       { const on = Math.max(flow, held > 0 ? 1 : 0); M.air.emissiveIntensity = on * (0.05 + 0.55 * strong); M.air.color.set('#c9cedb').lerp(c3.set(PAINT.blue), on * (0.3 + 0.7 * strong)); }
       coat.material.opacity = 1 - smooth(0.25, 0.75, done); coat.visible = coat.material.opacity > 0.01;
 
