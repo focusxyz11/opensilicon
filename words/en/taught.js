@@ -136,13 +136,13 @@ export default {
       fresh: 'It knows nothing yet. Show it both lamps, by turns.',
       pulled: {
         none: 'That costs no answer: the others make up for it.',
-        costs: 'That costs {n} of 8 answers. Show both lamps again, by turns.',
+        costs: 'That costs {n} of 8 answers. Show both again, by turns.',
         holds: 'That costs {n} of 8 answers. Now hold it still.',
         goesOn: 'That cost {n} of 8 answers. Now it is taught on.',
-        found: 'It found another way: {n} of 8 right again, with this piece held.',
-        without: 'The others make up for it: {n} of 8 right, with this piece held.',
+        found: 'It found another way: {n} of 8 again, with this piece held.',
+        without: 'The others make up for it: {n} of 8, with this piece held.',
         yet: 'No other way yet: {n} of 8 right, with this piece held.',
-        slips: 'It found another way, then lost it: {n} of 8, with this piece held.',
+        slips: 'It found another way, then lost it: {n} of 8 with it held.',
         slow: 'So slowly it forgets by itself, too. Show both quicker.',
         back: 'Right again: {n} of 8. It has set this piece to {p}%.',
         notBack: 'Not right again yet: {n} of 8.'
