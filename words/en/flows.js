@@ -37,7 +37,7 @@ export default {
       lead: 'Nothing is fetched. Words pass by.',
       body: [
         'Every machine before this one does the same thing over and over: it fetches a number from the memory, uses it, and fetches the next. But why fetch at all? What the mind has learned does not change while it speaks. So let it lie still, right among the adders, and let what is being worked out pass by.',
-        'That is this machine. The mind lies on the chips themselves, each of its layers in a group of its own, and a word goes from group to group until it is written. With {answers} asked for, it writes {eachFlows} words a second for each that finds room. In today\'s machine it would be {eachToday}.',
+        'That is this machine. The mind lies on the chips themselves, each of its layers on chips of its own, and a word goes from chip to chip until it is written. With {answers} asked for, it writes {eachFlows} words a second for each that finds room. In today\'s machine it would be {eachToday}.',
         'Now the price. A chip holds only {flowHolds}, so one mind takes {flowLeast} at the least. A word is only ever in one place, so most of them wait while few people ask: just now {flowWaits}, on average. They are switched on all the same, and all of them have to be paid for. A word takes {takesFlows} here, and {takesToday} in today\'s machine. A million words cost {costFlows}, and there {costToday}.',
         'The more people ask, the better it gets, for then there is a word at every step of the way. But what each answer has said has to lie on the chips as well, and beside the mind there is hardly any room. No road and no slow switch holds this machine up. Too little to do does, or too little room for answers.',
         'Machines like this are built, and used every day. One wrote about {rowWords} words a second for a single reader, with a mind twice as large as ours. From that one we worked out how fast ours would be. The next of its kind was measured with a mind of just our size, and wrote far more, {nextWords}. Its chips hold twice as much, and packages of another kind help it. How much each of that does, nobody has said.'
@@ -61,17 +61,17 @@ export default {
     },
     machine: {
       name: 'A long row of chips',
-      lead: 'A word goes from group to group.',
+      lead: 'A word goes from chip to chip.',
       body: [
-        'Where eight large packages stood there are {chips} now, and every one of them is drawn. [[A group|group]] of {flowEach} holds one layer of the mind. [[A light|answer]] is a word on its way: its group works, hands on what it has found, and waits for the next.',
-        'Is the way not too long? From one chip to the next takes {flowHop}, and each layer needs only a few such steps. All the handing on together, from the first group to the last, is {flowWay} of the time a word takes. That does not hold this machine up.',
+        'Where eight large packages stood there are {chips} now, and every one of them is drawn. Each layer has {flowEach} [[of its own|group]]. [[A light|answer]] is a word on its way: its chips work, hand on what they have found, and wait for the next.',
+        'Is the way not too long? From one chip to the next takes {flowHop}, and each layer needs only a few such steps. All the handing on together, from the first chip to the last, is {flowWay} of the time a word takes. That does not hold this machine up.',
         'The waiting does, while few people ask. In the other machines, adders wait because their numbers have not arrived. Here the numbers have been lying there all along, and it is the work that is missing. With {flowNow} in it, {flowWaits} have nothing to do, on average.',
         'So ask for more, and a new light enters for every answer. That goes on until there is no room for what they have said: beside the mind, these chips can keep {flowRoom}. Whoever else asks stands in line at the edge. More chips bring more room, and more chips that wait when it gets quiet.'
       ],
       turn: 'Lay it over {chips}, and ask for more than {answers}, until no more find room. Then let all but one reader go home. What does it look like now?',
       asks: ['What is one of these chips like?', 'Why is it laid out like this?', 'What about eight packages that share a word?'],
       keeps: 'How many chips there are, that each layer has its own, and how many words are on their way at once.',
-      guess: 'Where each chip stands, and how often a group hands on. The lights are slowed down very far: a real word is through in {flowMs}.'
+      guess: 'Where each chip stands, and how often a chip hands on. The lights are slowed down very far: a real word is through in {flowMs}.'
     },
     package: {
       name: 'One chip, and nothing beside it',
@@ -150,7 +150,7 @@ export default {
     machine: { chips: 'every chip', group: 'one layer', answer: 'a word' },
     package: { chip: 'the chip', empty: 'no memory here', links: 'to the next chip' },
     chip: { memory: 'memory', adders: 'adders', lanes: 'straight across', ...inside.labels.chip },
-    blocks: { learned: 'learned, and stays', adder: 'an adder', passes: 'passed on', out: 'to the next group', ...inside.labels.blocks }
+    blocks: { learned: 'learned, and stays', adder: 'an adder', passes: 'passed on', out: 'to the next strip', ...inside.labels.blocks }
   },
   inside: { chip: { larger: inside.chip }, blocks: { larger: inside.blocks } },
   field: inside.field,
@@ -159,7 +159,7 @@ export default {
     machine: {
       chips: { name: 'every chip', line: 'There are {flowChips}, all switched on. Blue ones work, pale ones wait.' },
       group: { name: 'the chips for one layer', line: '{flowEach} of them hold one layer of the mind.' },
-      answer: { name: 'a word on its way', line: 'It is only ever in one group. There are {realLayers} to go through.' },
+      answer: { name: 'a word on its way', line: 'It is only ever in one layer. There are {realLayers} to go through.' },
       chip: { name: 'one chip', line: 'It holds {flowHolds} of the mind, and nothing else.' }
     },
     package: {
@@ -179,7 +179,7 @@ export default {
       learned: { name: 'what was learned', line: 'It lies behind its adder and never leaves.' },
       adder: { name: 'an adder', line: 'It takes what comes, adds its share, and hands it on.' },
       passes: { name: 'what is passed on', line: 'The sum so far. It goes one step at a time.' },
-      out: { name: 'the way out', line: 'From here to the next group of adders.' },
+      out: { name: 'the way out', line: 'From here to the next strip of adders.' },
       gate: { name: 'a few gates', line: 'An adder here is made of the same gates as anywhere.' },
       ...inside.parts.blocks
     }

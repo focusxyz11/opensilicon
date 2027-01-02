@@ -136,10 +136,10 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 24 sour
 | `atom/stack~beneath` | That there are only two recipes. There are many. |
 | `whole/stack~flows` | How fast it is: that comes from one that was measured, with another mind. That a chip takes as much while it waits as at work. And its price: what a shop once asked for a single one. |
 | `mind/stack~flows` | That its layers can be shared out evenly. Real ones are not all alike. |
-| `machine/stack~flows` | Where each chip stands, and how often a group hands on. The lights are slowed down very far: a real word is through in 3 ms. |
+| `machine/stack~flows` | Where each chip stands, and how often a chip hands on. The lights are slowed down very far: a real word is through in 3 ms. |
 | `package/stack~flows` | How the ways to its neighbours run, and that it has as good a cooler as today's package. |
 | `chip/stack~flows` | How many strips there are, how wide each is, and so how much of the chip is memory. Nobody publishes that. |
-| `chip/larger~flows` | How wide each strip is, that the numbers go in one direction only, and that each group is done before the next begins. The chip is drawn less deep than it is, ten numbers for hundreds, and once they have left it all goes much faster. |
+| `chip/larger~flows` | How wide each strip is, that the numbers go in one direction only, and that each layer is done before the next begins. The chip is drawn less deep than it is, ten numbers for hundreds, and once they have left it all goes much faster. |
 | `blocks/stack~flows` | How the lanes lie, how many adders stand in one, and the time: slowed down very far. A real adder has many learned numbers in reach, not one. |
 | `blocks/larger~flows` | How it is laid out, and how few there are: 54 adders for tens of thousands. The numbers are small and whole. A beat is slowed down very far. And the next round is drawn to follow soon; in the whole machine a word has to go through every other chip first. |
 | `gate/stack~flows` | That it is no different from a gate in today's big chip. |
