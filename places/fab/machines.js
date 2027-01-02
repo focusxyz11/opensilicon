@@ -58,14 +58,14 @@ export const DRAW = {
       pen.round('dark', x, -0.9, 0.32 * k, y + 0.35, y + 2.2); pen.round('grey', x, -0.9, 1.12 * k, y + 0.15, y + 0.35); pen.round(u > 0.3 ? 'copper' : 'wafer', x, -0.9, 1.05 * k, y, y + 0.15);
     }
   },
-  /* pressed on a turning pad until it is flat again: what stands too high is gone */
+  /* three pads, each with a head that presses a wafer on it; open, all of it sinks, and what stands on one of them is drawn by places/fab/inside/polish.js */
   polish(pen, { open, t, busy }) {
-    front(pen, busy);
-    pen.box('grey', -5.9, 5.9, 0, 1.2, -5.2, -3.3); pen.box('dark', 1.4, 5.4, 1.2, mix(2.3, 1.3, open), -5, -3.8);
+    if (open > 0.97) return;
+    front(pen, busy, open); pen.box('grey', -5.9, 5.9, 0, mix(1.2, 0.1, open), -5.2, -3.3);
     for (let n = 0; n < 3; n++) {
-      const x = -3.9 + n * 3.9, z = -0.8; pen.round('shell', x, z, 1.85, 0, 1.7); pen.round('pad', x, z, 1.7, 1.7, 1.9);
-      const w = t * (busy || open > 0.5 ? 1.6 : 0) + n; for (let i = 0; i < 3; i++) pen.round('shell', x + Math.cos(w + i * 2.09) * 1.35, z + Math.sin(w + i * 2.09) * 1.35, 0.13, 1.9, 1.94);
-      const s = Math.sin(t * 0.7 + n * 2) * 0.35, up = 0.9 * open * smooth(0.82, 0.95, (t / 7 + n / 3) % 1); pen.round('wafer', x - 0.4 + s, z, 0.92, 1.95 + up, 2.05 + up); pen.round('dark', x - 0.4 + s, z, 0.98, 2.05 + up, 2.65 + up); pen.round('grey', x - 0.4 + s, z, 0.3, 2.65 + up, 3.6 + up);
+      const x = -3.9 + n * 3.9, z = -0.8, k = 1 - open, w = t * (busy ? 1.6 : 0) + n; pen.round('shell', x, z, 1.85, 0, mix(1.7, 0.1, open)); pen.round('pad', x, z, 1.7 * k, 1.7, 1.9);
+      for (let i = 0; i < 3; i++) pen.round('shell', x + Math.cos(w + i * 2.09) * 1.35, z + Math.sin(w + i * 2.09) * 1.35, 0.13 * k, 1.9, 1.94);
+      const s = Math.sin(t * 0.7 + n * 2) * 0.35; pen.round('wafer', x - 0.4 + s, z, 0.92 * k, 1.95, 2.05); pen.round('dark', x - 0.4 + s, z, 0.98 * k, 2.05, 2.65); pen.round('grey', x - 0.4 + s, z, 0.3 * k, 2.65, 3.6);
     }
   }
 };
