@@ -138,7 +138,7 @@ export function createFill(stage) {
       for (let n = 0; n < HELP; n++) {
         const a = n * 2, was = a < h.length && h[a] >= 0, will = a < i.length && i[a] >= 0;
         if (!was && !will) { put(helpers, n, 0, 0, 0, 0); continue; }
-        const p = was ? h : i, q = will ? i : h, r = was && will ? 1 : was ? 1 - f : f; put(helpers, n, X(mix(p[a], q[a], f) + 0.5), Y(mix(p[a + 1], q[a + 1], f) + 0.5), PIECE.z - 0.01, 0.036 * r * close);
+        const p = was ? h : i, q = will ? i : h, r = was && will ? 1 : was ? 1 - f : f; put(helpers, n, X(mix(p[a], q[a], f) + 0.5), Y(mix(p[a + 1], q[a + 1], f) + 0.5), PIECE.z - 0.01, 0.036 * r * close * (1 - pale));
       }
       helpers.instanceMatrix.needsUpdate = true;
       fall.forEach((r, n) => {
