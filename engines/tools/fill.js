@@ -30,7 +30,7 @@ export const MIDDLES = Array.from({ length: CUT.wide / CUT.pitch }, (_, n) => (n
 const carved = new Map();
 /* how much of each nanometre is glass, or the wire below, when so many volts have dug */
 export function trenchesAt(volts = VOLTS.usual) {
-  if (!carved.has(volts)) { const left = digAt(volts).shots.at(-1); carved.set(volts, Float32Array.from({ length: CUT.wide * CUT.high }, (_, i) => { const x = i % CUT.wide, y = Math.floor(i / CUT.wide); return y >= CUT.sky + CUT.deep ? 1 : y < CUT.sky ? 0 : left[y * CUT.wide + (x + CUT.wide - CUT.pitch / 2) % CUT.wide]; })); }
+  if (!carved.has(volts)) { const left = digAt(volts).shots.at(-1); carved.set(volts, Float32Array.from({ length: CUT.wide * CUT.high }, (_, i) => { const x = i % CUT.wide, y = Math.floor(i / CUT.wide); return y >= CUT.sky + CUT.deep ? 1 : y < CUT.sky ? 0 : left[Math.max(y, CUT.sky + 3) * CUT.wide + (x + CUT.wide - CUT.pitch / 2) % CUT.wide]; })); }   // right under its film it is worn in crumbs: there it is taken as it is a little lower
   return carved.get(volts);
 }
 
