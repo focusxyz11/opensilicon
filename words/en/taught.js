@@ -1,11 +1,13 @@
 /* The words of one machine, in English: a net that teaches itself. As in words/en/adds.js: `says` holds what the whole of it and each layer says; the rest only what is other than today's. `takes`, read from the
-   top, is one chain of reasons. `job`: what it is judged by, for it writes no words. Strings only. */
+   top, is one chain of reasons. `job`: what it is judged by, for it writes no words. `turns`: the lead
+   while no hand teaches it, `fresh`: before anybody has. Strings only. */
 export default {
   rail: 'A net that teaches itself',
   line: 'it is only shown, and learns in what it is made of',
   anew: 'Take a new net',
   whatIf: 'What if it kept learning?',
   wanders: 'It cannot stop learning, so it forgets.',
+  lost: 'It has forgotten {n} that it knew.',
   small: 'It knows one thing only: which lamp is brighter.',
   job: { of: 'things it says rightly', said: '{n} of 8', name: 'The net now' },
   lines: {
@@ -24,7 +26,7 @@ export default {
     chip: { much: 'no fields', of: 'only one net' },
     blocks: { much: '{tnPieces} pieces', of: 'learn, and also answer' },
     gate: { much: 'no gate', of: 'is needed to learn' },
-    switch: { much: 'partly open', of: 'and that is what it knows' },
+    switch: { much: 'how far open', of: 'is what it knows' },
     atom: { much: 'a charge', of: 'holds it open, and fades' }
   },
   down: {
@@ -54,14 +56,15 @@ export default {
     },
     mind: {
       name: 'Which lamp is brighter?',
-      lead: 'Eight things to ask it, and what it says.',
+      lead: 'Pull the knob to the four you show it.',
+      turns: 'It is shown the left four, then the right four.',
       body: [
-        'Here lies all that this mind can be asked. On every tile are two lamps, and a needle that points to the one the net takes for brighter. Behind are the four where it is [[the left one|left]], in front the four where it is [[the right one|right]]. A tile in the colour of the problem is one that it gets wrong.',
+        'Here lies all that this mind can be asked. On every tile are two lamps, and a needle that points to the one the net takes for brighter. On one side are the four where it is [[the left one|left]], on the other the four where it is [[the right one|right]]. A tile in the colour of the problem is one that it gets wrong.',
         'A net that nobody has taught says nothing: all needles stand in the middle.',
-        'Nobody ever shows it all eight by hand. It is shown one, and the others move along, for they all share the same {tnPieces} pieces. That is why it learns so fast. And that is why it can lose so much at once.',
+        'Show it four, and the other four move along, for they all share the same {tnPieces} pieces. That is why it learns so fast. And that is why it can lose so much at once.',
         'It is very little for a mind. Today’s has {wordNumbers} numbers, and this one has {tnPieces}. But the large one was taught by others, once, and since then it has learned nothing.'
       ],
-      turn: 'Teach it at the Block and come back. Which of the eight did you never show it?',
+      turn: 'Show it the one four, then the other. Can you bring it to eight, and how long may you stay?',
       asks: ['Where does it learn?', 'What does it run on?', 'And a mind that can never change?'],
       keeps: 'That the net is asked two readings and says which is larger, and that each lesson moves all of its answers.',
       guess: 'That the readings are lamps. In the laboratory they were two voltages.'
@@ -101,17 +104,18 @@ export default {
     },
     blocks: {
       name: 'Teach it',
-      lead: 'Pull the needle to the brighter lamp, hold it, let go.',
+      lead: 'Hold the needle at each lamp. Can it learn both?',
+      turns: 'The needle is pulled for it, to the one lamp, then the other.',
       body: [
         'Two [[lamps|lamps]] send a voltage into [[the net|net]], the brighter the more. The current finds its way through all pieces, more of it where they stand wide open. Between the two dark crossings one reads the answer, and [[the needle|needle]] shows it.',
-        'To teach it, pull the needle to where it should be, and hold it there. You pull at the answer, and the whole net feels it. Each piece compares its own two ends, before and now, and opens or shuts a little. When you let go, it stays.',
-        'Then make the other lamp brighter and show it that one too. At the right lie [[the eight things|asked]] it can be asked. After two short lessons it may know them all.',
-        'But hold it a little longer. No piece compares quite fairly: each goes on moving, also when all is right. The answer that you hold keeps its place, and everything else slips. That is no accident of ours. It was measured, and its makers looked long for the reason.',
+        'To teach it, pull the needle to a lamp and hold it there. That lamp becomes the brighter one, and the net is shown the four things where it is. Each piece compares its own two ends, before and now, and opens or shuts a little. When you let go, it stays.',
+        'Then pull it to the other. After two short lessons it knows nearly all of [[the eight things|asked]] it can be asked.',
+        'But hold it for some seconds. No piece compares quite fairly: each goes on moving, also when all is right. What you show keeps its place, and the other four slip, until it calls everything by the one name. That was measured, and its makers looked long for the reason.',
         'There are ways out. One is to show it everything by turns, quickly, so that nothing has time to slip. Another was built as well: always to pull equally hard, and for a shorter time the nearer it is. Then it comes to rest.'
       ],
-      turn: 'Teach it all eight with your own hand. Then let both be shown by turns: how quick is quick enough?',
+      turn: 'Bring it to eight with your own hand. Then let both be shown by turns: how quick is quick enough?',
       asks: ['What moves in a piece?', 'What does it know now?', 'And where are the gates?'],
-      keeps: 'The law of a piece, how fast it learns, and how the net moves on when it is right: all from nets that were built. You see it {tnSlower} times slower than it is.',
+      keeps: 'The law of a piece, how fast it learns, and how the net moves on when it is right: all from nets that were built. You see it at least {tnSlower} times slower than it is.',
       guess: 'At which crossings the lamps are joined, and how unfair each piece is. That a hand pulls at it: in the laboratory another circuit did.'
     },
     gate: {
@@ -126,15 +130,17 @@ export default {
       guess: 'What we left out: around the net there are gates that say when to learn and what to show.'
     },
     switch: {
-      name: 'How far open is what it knows',
-      lead: 'Teach the net, and this one stands otherwise.',
+      name: 'One piece of the net',
+      lead: 'Pull its charge up and down. What does the net still know?',
+      turns: 'It is being taught. Hold its charge: does the net find another way?',
+      fresh: 'It knows nothing yet. Show it both lamps, by turns.',
       body: [
-        'This is one of the {tnPieces} pieces. Under [[the metal|pull]] lies [[the way|way]] of the current. How high it is depends on how much [[charge|charge]] lies in the store behind it.',
-        'A lesson puts a little charge in, or takes a little out. That is all that learning is here. When the needle is let go nothing moves any more, and the piece has another place than before.',
+        'This is one of the {tnPieces} pieces. Under [[the metal|pull]] runs [[the current|way]]. How deep it may go depends on how much [[charge|charge]] lies in the store behind it. At the right stand [[the eight answers|asked]] of the whole net.',
+        'A lesson puts a little charge in, or takes a little out. That is all that learning is here. Do it with your own hand, and the net says other things, though nobody has taught it.',
         'In truth there are two of each piece, side by side: one feels the net as it is, the other as it should be. What lies between them moves the charge.',
         'The store is not quite tight, and what it knows runs out. How fast, nobody has said. In today’s machine the same is true of every bit of memory, and there it is written anew all the time.'
       ],
-      turn: 'Go up, teach it something else, and come back. Does it stand further open, or less?',
+      turn: 'Teach it all eight, then empty this one piece. Show it both by turns again: does it find another way?',
       asks: ['What is the charge?', 'And one that keeps it for years?', 'How does today’s switch work?'],
       keeps: 'That a piece is a switch, held open by a charge on a store of its own, and that a lesson changes only this.',
       guess: 'How the parts lie, how much charge is drawn, and which of the {tnPieces} pieces it is.'
@@ -156,9 +162,9 @@ export default {
     machine: { empty: 'no packages', speck: 'the net' },
     package: { empty: 'no chip', speck: 'the net' },
     chip: { empty: 'no fields', speck: 'the net' },
-    blocks: { net: 'the net', lamps: 'two lamps', asked: 'what it says to eight' },
+    blocks: { net: 'the net', lamps: 'two lamps', asked: 'its eight answers' },
     gate: { empty: 'no gate', speck: 'a piece' },
-    switch: { charge: 'its charge', way: 'the way', pull: 'the metal' }
+    switch: { charge: 'its charge', way: 'the current', asked: 'the net’s eight answers', pull: 'the metal' }
   },
   parts: {
     mind: {
@@ -171,16 +177,17 @@ export default {
     chip: { empty: { name: 'an empty place', line: 'Fields of adders, in today’s machine.' }, speck: { name: 'the net', line: 'Go on into it.' } },
     blocks: {
       net: { name: 'the net', line: 'The wider a piece, the further it stands open.' },
-      lamps: { name: 'two lamps', line: 'Which is the brighter? Slide the knob in front.' },
+      lamps: { name: 'two lamps', line: 'The one you pull the needle to becomes the brighter.' },
       needle: { name: 'the needle', line: 'What the net says. Pull it, and you teach.' },
-      asked: { name: 'eight things to ask', line: 'What it says to each just now.' },
+      asked: { name: 'its eight answers', line: 'What it says to each just now.' },
       piece: { name: 'one piece', line: 'Nearly every lesson moves this one.' }
     },
     gate: { empty: { name: 'an empty place', line: 'Gates stand here in other machines.' }, speck: { name: 'one piece', line: 'A switch that is never only on or off.' } },
     switch: {
       charge: { name: 'its charge', line: 'What it has learned: the more, the further open.' },
-      way: { name: 'the way', line: 'What gets through, more or less.' },
+      way: { name: 'the current', line: 'The deeper the blue, the more gets through.' },
       pull: { name: 'the metal over the way', line: 'It pulls as hard as the charge tells it.' },
+      asked: { name: 'the net’s eight answers', line: 'They change with every piece, and with this one too.' },
       atoms: { name: 'the silicon', line: 'As in every switch.' }
     }
   }

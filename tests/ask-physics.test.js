@@ -4,41 +4,62 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runEngine } from '../engines/contract.js';
-import rule, { CELLS, HOW, NEVER, awayOf } from '../engines/rule.js';
+import rule, { CELLS, HOW, LEAST, LIMIT, NEAR, NEVER } from '../engines/rule.js';
 import sums, { COMMON, STREAMS, asInput } from '../engines/sums.js';
-import wafer, { WAFERS } from '../engines/wafer.js';
+import wafer, { CUT, FASTER, HELPS, HOT, THROWN, WAFERS } from '../engines/wafer.js';
 import { AT, GOOD, LIES, START, THROWS, heapOf, whyFar } from '../questions/physics.js';
 import signal from '../engines/signal.js';
 import { FIRST as WIRE, WIDEST, lineAt } from '../questions/digital.js';
-import { FIRST, HOME, madeOf, midOf, oneAt } from '../questions/nature.js';
+import { FIRST, HOME, PAGE, madeOf, make, metOf, midOf, oneAt } from '../questions/nature.js';
 
-test('warmer or colder: how many results the nearest rule that never comes back is away is counted from all 256, each of them run', () => {
-  const all = [...Array(256).keys()], bits = [...Array(8).keys()];
-  for (const one of [0, 1]) {
-    assert.deepEqual(NEVER[one ? 'one' : 'chance'], all.filter(r => runEngine(rule, { rule: r, one }).passes));
-    for (const r of all) { const away = awayOf(r, one), next = bits.map(b => awayOf(r ^ (1 << b), one)); assert.equal(away === 0, runEngine(rule, { rule: r, one }).passes); assert.ok(away === 0 || next.includes(away - 1), `rule ${r}: some press is warmer`); assert.ok(next.every(n => Math.abs(n - away) <= 1)); }
+/* what somebody says, and has run as far as it goes */
+const says = (r, one, said, ran = LIMIT) => runEngine(rule, { rule: r, one, said, ran });
+
+test('said before it is run: on both visits it is won by saying right what comes, of a rule that comes back and of one that never does; never untouched, nor by a word alone, nor before it has ended', () => {
+  for (const turn of [0, 1]) {
+    const one = oneAt(turn), at = FIRST[turn], { end, values } = says(at, one, 0);
+    assert.ok(values.rows > LEAST && !says(at, one, 0, PAGE).passes && !says(at, one, 0).passes, 'nothing was said');
+    for (const r of [at, ...(turn ? [194, 6] : [16, 58])]) { const { end } = says(r, one, 0); for (const off of [-NEAR, 0, NEAR]) assert.ok(says(r, one, end + off).passes && !says(r, one, end + off, end - 1).passes, `rule ${r}`); for (const off of [-NEAR - 1, NEAR + 1]) assert.ok(!says(r, one, end + off).passes); assert.ok(!says(r, one, NEVER).passes); }
+    for (const r of [30, 90, 110]) { assert.ok(says(r, one, NEVER).passes && !says(r, one, NEVER, LIMIT - 1).passes); assert.ok(!says(r, one, LIMIT).passes && !says(r, one, end).passes, 'the last row is not never'); }
+    for (const r of [0, 4, 255]) { const o = says(r, one, 0); assert.ok(o.end <= LEAST && !says(r, one, o.end).passes, `rule ${r} is too easy`); }
+    /* one word for all rules is right for few of them */
+    for (const said of [202, 402, 800, NEVER]) { let n = 0; for (let r = 0; r < 256; r++) n += says(r, one, said).passes; assert.ok(n < 256 / 3, `${said}: ${n}`); }
   }
-  assert.deepEqual([awayOf(FIRST[0], oneAt(0)), awayOf(FIRST[1], oneAt(1))], [2, 2]);
+});
+
+test('what slides can be foreseen on the first page: how many squares to the side in how many rows, and how large the ring is', () => {
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a); let all = 0, right = 0;
+  for (const one of [0, 1]) for (let r = 0; r < 256; r++) {
+    const { back, end, picture } = says(r, one, 0); if (back?.how !== 'slides') continue; all++;
+    /* near the middle, in the last rows of the page: after how many rows is a stretch there again, and how far to the side */
+    const AT = 31, mid = CELLS >> 1, same = (k, by) => Array.from({ length: 29 }, (_, c) => mid - 14 + c).every(c => [0, 1, 2].every(d => picture[AT - d][(c + by + CELLS) % CELLS] === picture[AT - d - k][c]));
+    let said = 0; for (let k = 1; k <= 12 && !said; k++) for (let by = 1; by <= 12 && !said; by++) if (same(k, by) || same(k, -by)) said = k * CELLS / gcd(CELLS, by);
+    if (said && says(r, one, said).passes) right++;
+  }
+  assert.ok(all > 200, `${all}`); assert.ok(right / all > 0.75, `${right} of ${all}`);
+});
+
+test('an end that was just seen is no foresight: said again of another rule it is right and does not count, and another end does', () => {
+  const at = (r, said, met) => runEngine(rule, { rule: r, one: 1, said, met }), s = { rule: 156, said: 200, known: { 30: { ran: LIMIT, ends: NEVER, met: 0 }, 2: { ran: 202, ends: 202, met: NEVER } } };
+  assert.ok(at(156, 200, 0).passes && !at(156, 200, 202).passes && at(156, 200, 202).again && at(156, 200, 402).passes && at(148, 400, 202).passes); assert.ok(at(30, NEVER, 202).passes && !at(30, NEVER, NEVER).passes && !at(30, 200, NEVER).again);
+  assert.equal(metOf(s), 202, 'the nearest to what is said'); assert.equal(metOf({ ...s, rule: 2 }), NEVER, 'a rule keeps what was seen before its own end'); assert.equal(metOf({ ...s, known: {} }), 0);
+});
+
+test('another rule begins at the top and with nothing said, and one whose end was seen is as it was then', () => {
+  const s = { rule: 156, from: 90, ran: 120, said: 200, known: { 30: { said: NEVER, ran: LIMIT } } };
+  make(s, 158); assert.deepEqual([s.rule, s.from, s.ran, s.said], [158, 0, 0, 0]); make(s, 30); assert.deepEqual([s.rule, s.from, s.ran, s.said], [30, 0, LIMIT, NEVER]);
 });
 
 test('a row that comes back is the one it is said to be again, and what is said of the rows from there on is what they do', () => {
   const met = new Set(), full = row => row.reduce((a, b) => a + b, 0) % CELLS === 0, same = (a, b, by = 0) => a.every((x, k) => x === b[(k + by + CELLS) % CELLS]);
   for (const one of [0, 1]) for (let r = 0; r < 256; r += 1) {
-    const { back, passes, values } = runEngine(rule, { rule: r, one }); assert.equal(!back, passes, `rule ${r}`); if (!back) continue;
-    const { was, again, how, row } = back, now = runEngine(rule, { rule: r, one, from: was }).picture, next = now[1], turns = again - was; met.add(how);
+    const { back, never, values } = runEngine(rule, { rule: r, one }); assert.equal(!back, never, `rule ${r}`); if (!back) continue;
+    const { was, again, how, rounds, row } = back, now = runEngine(rule, { rule: r, one, from: was }).picture, next = now[1], turns = again - was; met.add(how);
     assert.equal(values.rows, again); assert.ok(same(now[0], row) && same(runEngine(rule, { rule: r, one, from: again }).picture[0], row), `rule ${r}: row ${again} is row ${was}`);
     if (how === 'alike') assert.ok(turns === 1 && full(row)); if (how === 'still') assert.ok(turns === 1 && same(next, row) && !full(row)); if (how === 'turns') assert.ok(turns > 1 && turns <= 60);
-    if (how === 'slides') assert.ok(now.slice(1, 21).some(b => Array.from({ length: 41 }, (_, k) => k - 20).some(by => by && same(row, b, by))), `rule ${r} slides`);
+    if (how === 'slides') assert.ok(now.slice(1, 21).some(b => Array.from({ length: 41 }, (_, k) => k - 20).some(by => by && same(row, b, by))), `rule ${r} slides`); assert.equal(rounds > 0, how === 'slides');
   }
   assert.deepEqual([...met].sort(), [...HOW].sort());
-});
-
-test('a rule that settles: no single result turned over changes that, and two do, in more than one way', () => {
-  for (const turn of [0, 1]) {
-    const never = r => runEngine(rule, { rule: r, one: oneAt(turn) }).passes, bits = [...Array(8).keys()], at = FIRST[turn];
-    assert.ok(!never(at) && bits.every(b => !never(at ^ (1 << b))), `visit ${turn + 1}`);
-    assert.ok(bits.flatMap(a => bits.filter(b => b > a).map(b => at ^ (1 << a) ^ (1 << b))).filter(never).length >= 3, `visit ${turn + 1}: too few ways`);
-  }
 });
 
 test('the place that is shown at work tells the truth: every square is what the result of the three above it says; and it begins where three that are not all alike give a full one', () => {
@@ -82,12 +103,17 @@ test('the two heaps of tries say what the number says: as far off, black only wi
   }
 });
 
-test('every wafer: a faster tick, a faster crowd or a smaller cut alone is not enough; a little voltage and a cut, or much voltage, is', () => {
+test('every wafer: with the tick where it is asked for, neither voltage nor the cut is enough alone, however far it is pulled; both are, in more than one way, and a hand finds it', () => {
   for (let w = 0; w < WAFERS; w++) {
-    const wins = i => runEngine(wafer, { wafer: w, ...i }).passes;
-    for (let k = 0; k <= 30; k++) assert.ok(!wins({ clock: 1.15 + 0.01 * k }) && !wins({ volts: 0.8 + 0.55 * k / 30 }) && !wins({ cut: 0.25 + 0.025 * k }));
-    assert.ok(wins({ clock: 1.15, volts: 1.3 }) && wins({ clock: 1.15, volts: 1.23, cut: 0.8 }) && wins({ clock: 1.2, volts: 1.35, cut: 0.9 }));
+    const run = i => runEngine(wafer, { wafer: w, ...i }), wins = i => run(i).passes, at = { clock: FASTER }, span = (k, a, b, i) => { let n = 0; for (let x = a; x <= b; x += 0.001) if (wins({ ...i, [k]: x })) n++; return n / 1000; };
+    for (let k = 0; k <= 60; k++) { const volts = 0.8 + 0.55 * k / 60, cut = CUT[0] + (CUT[1] - CUT[0]) * k / 60; assert.ok(!wins({ clock: 1 + 0.45 * k / 60 }) && !wins({ volts }) && !wins({ cut }) && !wins({ ...at, volts }) && !wins({ ...at, cut }), `wafer ${w}, one pull`); }
+    /* at the most that may be burnt some have to go; at less, more of them */
+    const most = Math.sqrt(HOT), ways = [most, most - 0.012, most - 0.024].map(volts => { const o = run({ ...at, volts, cut: volts ** HELPS / FASTER }); assert.ok(o.passes, `wafer ${w} at ${volts}`); return o.values.thrown; });
+    assert.ok(ways[0] > 0 && ways[0] <= ways[1] && ways[0] < ways[2] && ways[2] <= THROWN, `wafer ${w}: ${ways}`);
+    assert.ok(span('cut', ...CUT, { ...at, volts: most }) > 0.015, `wafer ${w}: no room for the hand on the cut`);   // 9 pixels at a desk, 6 on a phone
   }
+  assert.ok([1.303, 1.306].map(e => runEngine(wafer, { clock: FASTER, volts: Math.sqrt(e), cut: 0.94 })).map(o => o.passes).join() === 'true,false', 'what is said as 130% is allowed as 130%');
+  const o = runEngine(wafer, { cut: 0.9 }); for (const k of o.copies) assert.equal(k.out, k.drawn > 0.9, 'the slowest go, wherever they lie'); assert.equal(o.values.thrown + o.values.all, o.copies.length);
 });
 
 test('a wire: no single pull mends it, on either visit, and every way that does has room for a hand', () => {
@@ -102,7 +128,7 @@ test('a wire: no single pull mends it, on either visit, and every way that does 
 });
 
 test('the three thousand rows are there from first to last: the picture is the same wherever it is opened, and it says how many are new', () => {
-  for (const r of [156, 30, 110]) { const a = runEngine(rule, { rule: r, one: 1 }), b = runEngine(rule, { rule: r, one: 1, from: 40 }), end = runEngine(rule, { rule: r, one: 1, from: 3000 }); assert.deepEqual(a.picture.slice(40), b.picture.slice(0, a.picture.length - 40)); assert.equal(end.picture.length, a.picture.length); assert.equal(b.values.rows, a.values.rows); assert.equal(a.passes, a.values.rows === 3000); }
+  for (const r of [156, 30, 110]) { const a = runEngine(rule, { rule: r, one: 1 }), b = runEngine(rule, { rule: r, one: 1, from: 40 }), end = runEngine(rule, { rule: r, one: 1, from: 3000 }); assert.deepEqual(a.picture.slice(40), b.picture.slice(0, a.picture.length - 40)); assert.equal(end.picture.length, a.picture.length); assert.equal(b.values.rows, a.values.rows); assert.equal(a.never, a.values.rows === 3000); }
   assert.ok(runEngine(rule, { rule: 170, one: 1 }).values.rows === 201, 'one cell that goes round the ring is back after a round');
 });
 

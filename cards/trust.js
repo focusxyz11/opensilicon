@@ -5,7 +5,7 @@ import exhaust, { MACHINES } from '../engines/exhaust.js';
 import { TAU, clamp, mix, ss, rnd, S, C, INK, WHITE, AMBER, BLUE, GLOW, slab, rods, boxes, balls, sign, hang } from './tools.js';
 
 /* a day of trying, by so many machines, at every pair of numbers an adder of so many bits could be given: the picture's own engine (questions/trust.js). The hand goes on by whole bits: with
-   each the adder is one wider, so there is four times as much to try, and more machines try it, up to as many as the engine goes: not quite four times as many each time, so ever less of all is lit, and it takes ever longer to try it all (who tries for a part of the day counts as that part). In the chip
+   each the adder is one wider, so there is four times as much to try, and more machines try it, up to as many as the engine goes: not quite four times as many each time, so ever less of all is lit (who tries for a part of the day counts as that part). Nobody sees who tries, so under the picture stands only what is seen: how many times what is lit the whole block is. In the chip
    the adder stays as it is, and only the machines grow */
 const FROM = 25, STEPS = 11, WIDE = 35, FEW = MACHINES / 100, step = u => Math.round(clamp(u) * STEPS);
 const day = (bits, machines) => { const { cases, day: share } = runEngine(exhaust, { bits, machines }).values; return { share, tried: cases * share, dark: cases * (1 - share) }; };
@@ -15,7 +15,7 @@ const HAND = [...Array(STEPS + 1)].map((_, k) => day(FROM + k, MACHINES ** (k / 
 const MORE = [0, 0.015, 0.45, 0.88];
 
 export default {
-  works: { hand: u => { const now = HAND[step(u)]; return { long: HAND[0].share / now.share }; }, chip: u => ({ tries: chip(u).tried / FIRST.tried }) },
+  works: { hand: u => ({ all: 1 / HAND[step(u)].share }), chip: u => ({ tries: chip(u).tried / FIRST.tried }) },
   look: { field: ['#15181e', '#252a33'], dark: true, night: true, zoom: 1, up: -2.5, tilt: 0.34, turn: 0.62, key: 1.7, rim: ['#ffb44a', 3.2], show: 0.55 },
   /* each piece of the block, seen or within it, stands for as much of all there is: as many are lit, from the corner on, as the day's share says. With each step two of its three sides get one row of pieces more,
      away from the lit corner, and it stands on the ground at every size: so what is lit stays lit, and a few more join it, while the dark outgrows it. From one step to the next it goes gently */

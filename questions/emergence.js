@@ -23,7 +23,7 @@ export default {
   engine, two: true, better: null,
   get start() { const kept = H.begin(); if (kept) return kept; H.s.moved = {}; shown = []; far = 0; wave = -1; there = !page; const w = visit(H.s.turn); return [(w.near - NEAR) / (w.far - NEAR), (w.few - LEAST) / (w.most - LEAST)]; },
   input: (u, v) => { const s = H.state(u, v), { across, field } = visit(s.turn); return { parts: s.parts, reach: s.reach, across, need: 1 + s.turn % 2, field, ...asInput(s.moved) }; },
-  read: (o, say, i) => ({ reads: [[whole(o.arrives && !there ? shown.filter(s => s.glow > 0.5).length : o.values.lit), 'lit', false, { n: whole(i.parts) }], [o.values.each.toFixed(1), 'links', o.values.each > EACH], o.arrives && there ? [whole(o.values.weak), o.values.weak === 1 ? 'one' : 'weak', o.values.weak > 0] : ['0', 'over', true]], score: null, said: say(o.values.moved ? 'labels.byHand' : 'labels.byChance', { parts: whole(i.parts), n: whole(o.values.moved) }) }),
+  read: (o, say, i) => ({ reads: [[whole(o.arrives && !there ? shown.filter(s => s.glow > 0.5).length : o.values.lit), 'lit', false, { n: whole(i.parts) }], [whole(o.pairs.length), 'links', o.pairs.length > EACH * o.at.length, { n: whole(EACH * o.at.length) }], o.arrives && there ? [whole(o.values.weak), o.values.weak === 1 ? 'one' : 'weak', o.values.weak > 0] : ['0', 'over', true]], score: null, said: say(o.values.moved ? 'labels.byHand' : 'labels.byChance', { parts: whole(i.parts), n: whole(o.values.moved) }) }),
   draw: H.draw((g, o, say, i, h) => {
     const { c, P, B, W, lab } = g, wide = B.w > 560, { most: all, far: FAR } = visit(h.turn), n = o.at.length, foot = 34, top = B.y + (wide ? 16 : 10), tall = B.y + B.h - foot - top, side = wide ? Math.max(56, B.x - 60) : B.x, S = Math.min((W - 2 * side) / i.across, i.across < LONG && wide ? tall / 0.6 : W), x0 = (W - S * i.across) / 2, tilt = Math.min(1, tall / S), y0 = top + (tall - S * tilt) / 2, X = x => x0 + x * S, Y = y => y0 + y * S * tilt;
     const now = performance.now(), dt = clamp((now - was) / 1000, 0.001, 0.05); was = now;
@@ -67,10 +67,11 @@ export default {
     if (h.over === 'reach') ring(m.x, m.y, FAR * S, 1.3, 0.55, [3, 5]);   // as far as they can reach
     ring(m.x, m.y, R, 2);
     for (let k = 0; k < n; k++) g.dot(...row(k), 1.5, P.faint, 0.8);
+    const atKnob = p => { const d = Math.hypot(p[0] - knob[0], p[1] - knob[1]); return d <= 24 && (d <= 12 || shown.slice(0, n).every(s => Math.hypot(p[0] - s.x, p[1] - s.y) > d)); };   // a dot that is nearer to the hand than the knob is the one that is meant
     h.hold('parts', { at: [gate, ry], on: [gate - 24, ry - 20, B.x + B.w - gate + 24, 40], by: [pitch, 0], to: ([x], s) => { s.parts = clamp(Math.round((x - rx) / pitch), LEAST, all); } });
-    h.hold('reach', { at: knob, by: [2, 0], to: ([x], s) => { s.reach = clamp((x - m.x) / S, NEAR, FAR); } });
+    h.hold('reach', { at: knob, near: atKnob, by: [2, 0], to: ([x], s) => { s.reach = clamp((x - m.x) / S, NEAR, FAR); } });
     /* a part is taken only on the water, where its disc is seen, and never where the knob of the ring or those that wait are found */
-    const to = p => { if (p[1] > low || p[1] < high || (Math.abs(p[0] - knob[0]) <= 24 && Math.abs(p[1] - knob[1]) <= 24)) return -1; let a = -1, d = Math.max(20, R); for (let k = 0; k < n; k++) { const q = Math.hypot(p[0] - shown[k].x, (p[1] - shown[k].y) / (R > 20 ? tilt : 1)); if (q < d) { d = q; a = k; } } return a; };
+    const to = p => { if (p[1] > low || p[1] < high || atKnob(p)) return -1; let a = -1, d = Math.max(20, R); for (let k = 0; k < n; k++) { const q = Math.hypot(p[0] - shown[k].x, (p[1] - shown[k].y) / (R > 20 ? tilt : 1)); if (q < d) { d = q; a = k; } } return a; };
     for (let k = 0; k < n; k++) h.hold(`part${k}`, { at: [shown[k].x, shown[k].y], near: p => to(p) === k, by: [S / 40, S * tilt / 40], to: ([x, y], s) => { s.moved = { ...s.moved, [k]: [clamp((x - x0) / S, 0, i.across), clamp((y - y0) / S / tilt, EDGE, 1 - EDGE)] }; } });
     if (n < all) lab(rx + all * pitch, ry + 13, say(all - n > 1 ? 'labels.more' : 'labels.last', { n: whole(all - n) }), 'r');
     g.knob(gate, ry); g.knob(...knob);

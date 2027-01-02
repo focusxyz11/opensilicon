@@ -33,7 +33,8 @@ import flows, { CHIPS } from '../engines/flows.js';
 import { LONGEST, guessed } from '../engines/cast.js';
 import { AGAIN } from '../engines/analog.js';
 import { MEETS } from '../engines/meet.js';
-import { KEEPS, OFTEN } from '../engines/taught.js';
+import { slowerAt } from './lessons.js';
+import { KEEPS, LEAST, MOST as OPEN, NEW, OFTEN } from '../engines/taught.js';
 import { visitorsOwn } from '../kit/visit.js';
 import { LIMIT, SMALLEST, LARGEST } from '../engines/dark.js';
 import { GOAL, lowestWith } from '../engines/copies.js';
@@ -95,11 +96,11 @@ export const SLIDERS = [
   { id: 'months', ages: true, at: ['mind/stack~cast'], min: 0, max: LONGEST, start: 0, grid: 1, steps: LONGEST, guess: guessed, show: n => (n === 0 ? say('justCast') : n === 1 ? say('oneMonth') : say('months', n)), tells: (w, a) => ({ text: word(`lab.sliders.months.${w.newer === 1 ? 'one' : 'tells'}`, { n: w.newer }), bad: w.newer > 1 }) },
   /* how often every sum is made, where currents add: the mistakes are others each time, and what comes out is the middle */
   { id: 'again', at: ['mind/stack~analog'], among: AGAIN, start: AGAIN[0], show: n => (n < 3 ? say(['once', 'twice'][n - 1]) : say('timesAsMuch', n)) },
-  /* who shows the net its two kinds of thing: the visitor, or both by turns, ever quicker. And the two things that a hand holds in its picture: the needle, which goes back to what the net says once it is let go, and what the lamps are set to.
+  /* who shows the net its two kinds of thing: the visitor, or both by turns, ever quicker. And what a hand holds in its pictures: the lesson, which ends when it lets go, and the charge of one piece, which stays as it is then.
      quiet: it is held in the picture only (kit/grip.js), and nothing else has to be worked out anew */
-  { id: 'turn', at: ['mind/stack~taught', 'switch/stack~taught', 'blocks/stack~taught'], among: OFTEN, start: OFTEN[0], show: v => (v ? say('each', Number((1 / v).toFixed(v > 10 ? 2 : 1))) : say('byHand')), tells: (w, a) => (a.turn ? { text: word(`lab.sliders.turn.${a.turn >= KEEPS ? 'tells' : 'slow'}`), bad: a.turn < KEEPS } : null) },
+  { id: 'turn', at: ['mind/stack~taught', 'switch/stack~taught', 'blocks/stack~taught'], among: OFTEN, start: OFTEN[0], show: v => (v ? say('each', Number((1 / v).toFixed(v > 10 ? 2 : 1))) : say('byHand')), tells: (w, a) => (a.turn ? { text: word(`lab.sliders.turn.${a.turn >= KEEPS ? 'tells' : 'slow'}`, { slower: slowerAt(a.turn) }), bad: a.turn < KEEPS } : null) },
   { id: 'lesson', quiet: true, springs: true, at: [], min: -1, max: 1, start: 0, steps: 20, show: v => say(Math.abs(v) < 0.25 ? 'neitherLamp' : v < 0 ? 'leftLamp' : 'rightLamp') },
-  { id: 'lamps', quiet: true, at: [], min: -1, max: 1, start: -1, steps: 20, show: v => say(Math.abs(v) < 0.12 ? 'neitherLamp' : v < 0 ? 'leftLamp' : 'rightLamp') },
+  { id: 'charge', quiet: true, springs: true, at: [], min: LEAST, max: OPEN, start: NEW, steps: 20, show: v => say('charged', `${Math.round(100 * v / OPEN)}%`) },
   /* inside one picture only: no machine is changed by them, so nothing races */
   { id: 'daring', at: ['mind/larger'], min: 0, max: 3, start: 1, grid: 0.1, steps: 30, show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
   { id: 'words', at: ['blocks/larger~flows'], min: 1, max: 60, start: 1, log: true, grid: 1, steps: 40, show: n => (n === 1 ? say('oneWord') : say('wordsOf', n)) },

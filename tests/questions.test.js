@@ -18,6 +18,7 @@ import rebound from '../engines/rebound.js';
 import foresee, { LAST } from '../engines/foresee.js';
 import moore from '../questions/moore.js';
 import trust, { click, clickAt } from '../questions/trust.js';
+import { word } from '../words/index.js';
 
 const run = (e, i) => runEngine(e, i), ok = (e, i) => assert.ok(run(e, i).passes, `${e.id} ${JSON.stringify(i)}`), no = (e, i) => assert.ok(!run(e, i).passes, `${e.id} ${JSON.stringify(i)}`);
 
@@ -29,9 +30,9 @@ test('every way out of a question\'s picture leads to a thing that is there', ()
   }
 });
 
-test('a wafer: more voltage, or fewer copies, and every wafer another', () => {
-  for (let w = 0; w < WAFERS; w++) { no(wafer, { wafer: w }); no(wafer, { wafer: w, clock: 1.15 }); ok(wafer, { wafer: w, clock: 1.15, volts: 1.35 }); }
-  ok(wafer, { clock: 1.15, volts: 1.1, cut: 0.7 });
+test('a wafer: more voltage burns too much, and throwing away costs too many; a little of both is enough, and every wafer is another', () => {
+  for (let w = 0; w < WAFERS; w++) { const at = { wafer: w, clock: 1.15 }; no(wafer, { wafer: w }); no(wafer, at); no(wafer, { ...at, volts: 1.35 }); no(wafer, { ...at, cut: 1 / 1.15 }); assert.equal(run(wafer, { ...at, volts: 1.35 }).values.late, 0, 'all in time, and far too warm'); }
+  ok(wafer, { clock: 1.15, volts: 1.12, cut: 0.94 });
 });
 
 const all = a => asInput(Array(STREAMS).fill(a)), some = (n, a) => asInput(Array.from({ length: STREAMS }, (_, k) => (k < n ? a : 0)));
@@ -95,6 +96,11 @@ test('what comes of trying says what it found, and a join that was tried is no l
   assert.deepEqual([0, 2, 3].map(n => !!said(n).reads[2][2]), [true, true, false]); assert.equal(trust.read(runEngine(exhaust, whole), k => k, whole).reads.length, 2, 'uncut, there is no join to speak of');
 });
 
+test('Trust: the task speaks of no join, for there is none before one has cut; then a cut is named one, and the line says what to press, in the word that stands there', () => {
+  const W = k => word(`questions.trust.${k}`); for (const k of ['dare', 'labels.long', 'labels.both', 'labels.narrow']) assert.ok(!/join/.test(W(k)), k);
+  assert.match(W('labels.holds'), /join/); assert.ok(/join/.test(W('labels.open')) && W('labels.open').includes(`“${W('labels.join')}”`));
+});
+
 test('no click on the adder is lost: three cut it, and with a fourth the nearest cut moves there, one that is not proved if there is one', () => {
   const s = { cuts: [], sent: [], last: null, moved: null }, at = k => { const does = clickAt(s, k, 2); click(s, does); return does; };
   for (const k of [32, 24, 48]) assert.deepEqual(at(k), { cut: k }); assert.deepEqual(s.cuts, [32, 24, 48]);
@@ -119,7 +125,7 @@ test('a cell turned over makes two worlds: what differs is only below it, and gr
 });
 
 test('both first rows have rules that settle and rules that do not, and neither begins with one that does not', () => {
-  for (const one of [0, 1]) { const never = [...Array(256).keys()].filter(r => runEngine(rule, { rule: r, one }).passes); assert.ok(never.length > 8 && never.length < 128, `${never.length}`); assert.ok(!never.includes(one ? 156 : 228)); assert.ok(never.some(r => !never.includes(r ^ 1))); }
+  for (const one of [0, 1]) { const never = [...Array(256).keys()].filter(r => runEngine(rule, { rule: r, one }).never); assert.ok(never.length > 8 && never.length < 128, `${never.length}`); assert.ok(!never.includes(one ? 156 : 20)); assert.ok(never.some(r => !never.includes(r ^ 1))); }
   assert.equal(nature.start.length, 1);
 });
 

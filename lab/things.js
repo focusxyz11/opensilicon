@@ -67,7 +67,7 @@ export const THINGS = {
   'chip/stack~taught': 'empty speck',
   'blocks/stack~taught': 'net lamps needle asked piece',
   'gate/stack~taught': 'empty speck',
-  'switch/stack~taught': 'charge way pull atoms',
+  'switch/stack~taught': 'charge way pull asked atoms',
   'switch/stack~analog': 'held stream pull atoms',
   'machine/stack~flows': 'chips group answer chip',
   'package/stack~flows': 'chip empty links die',
@@ -304,6 +304,7 @@ export const LINKS = {
   'taught.switch.charge': { tries: 'turn', asks: 'fluid', also: ['switch/stack~analog.held', 'switch/stack~adds.skin'] },
   'taught.switch.way': { asks: 'physics', also: ['switch/stack~analog.stream'] },
   'taught.switch.pull': { also: ['switch/stack.pull'] },
+  'taught.switch.asked': { tries: 'turn', also: ['blocks/stack~taught.asked'] },
   'taught.switch.atoms': { also: ['atom/stack.silicon'] }
 };
 
