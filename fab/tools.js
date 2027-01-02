@@ -1,7 +1,7 @@
 /* What is said of the machines that are cut open, and the one thing a hand changes in each. The numbers are from engines/tools/, the
    words from words/en/fab.js and words/en/stories/fab.js, the picture is in places/fab/inside/. For each kind:
    hand: what may be pulled, { name, min, max, step, value, set, says, why }, and at which of its parts (on); fill: the numbers its
-   stories name; clock: the line under the picture. */
+   stories name; clock: the line under the picture; wafer: the part on which the wafer lies, so that the one that is followed is named there. */
 
 import { making } from '../engines/data/making.js';
 import * as printer from '../engines/tools/print.js';
@@ -20,13 +20,13 @@ const once = (key, tell) => { let was, s; return () => { const k = key(); if (k 
 
 export const TOOLS = {
   print: {
-    on: ['print', 'spot'],
+    on: ['print', 'spot'], wafer: 'stage',
     hand: (h, say) => { const { LIGHT, GIVEN, speedAt, straysAt } = printer; return { name: say('line.light.name'), min: LIGHT.least, max: LIGHT.most, step: 1, value: () => h.light, set: v => { h.light = v; }, says: once(() => h.light, () => say('line.light.says', { hour: `${h.light < GIVEN[0] || h.light > GIVEN[1] ? '≈ ' : ''}${round(speedAt(h.light).hour)}`, strays: straysAt(h.light).toFixed(1) })), why: say('line.light.why') }; },
     fill: h => { const { DROPS, BACK, BOUNCES, ARRIVES, SMALLER, PLACES, SPOT, TAKEN, speedAt, grains } = printer, v = speedAt(h.light); return { each: long(DROPS), back: in100(BACK), bounces: round(BOUNCES), arrives: in100(ARRIVES), smaller: round(SMALLER), places: round(PLACES), lit: v.lit.toFixed(2), drops: long(Math.round(v.drops / 100) * 100), wide: round(SPOT.wide), taken: round(grains(h.light) * TAKEN) }; },
     clock: (c, part, say) => { const p = 10 ** Math.floor(Math.log10(c.slower)); return say(part === 'drop' ? 'line.clockDrop' : 'line.clock', { slower: long(c.steady ? c.slower : Math.round(c.slower / p) * p), place: round(c.place), places: round(printer.PLACES) }); }
   },
   carve: {
-    on: ['carve', 'glow', 'pull', 'trench'],
+    on: ['carve', 'glow', 'pull', 'trench'], wafer: 'pull',
     hand: (h, say) => { const { VOLTS, CUT, digAt } = carver; return { name: say('line.volts.name'), min: 0, max: BY, step: 1, value: () => toHand(h.volts, VOLTS), set: u => { h.volts = fromHand(u, VOLTS); }, says: once(() => h.volts, () => { const d = digAt(h.volts); return say('line.volts.says', { volts: long(h.volts), time: lasts(d.seconds, say), widest: round(d.widest), open: round(CUT.open) }); }), why: say('line.volts.why') }; },
     fill: h => { const { CUT, digAt, leanAt, speedAt } = carver, d = digAt(h.volts); return { lean: leanAt(h.volts).toFixed(1), fast: round(speedAt(h.volts)), open: round(CUT.open), deep: round(CUT.deep), film: round(d.film), filmAll: round(CUT.film), widest: round(d.widest) }; },
     clock: (c, part, say) => say('line.clockCarve', { slower: round(c.slower / 1e6), quicker: round(c.quicker) })

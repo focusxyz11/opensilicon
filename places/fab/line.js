@@ -3,17 +3,17 @@
    the houses that make the masks and pack and test, and before them where crystals
    are pulled, after them where machines are put together. The hall where a mind is taught stands by itself. Everything that can be counted comes from the engine
    (engines/lap.js): how many boxes wait before each kind, how full a box is, how busy a machine is, how far the houses lie, and
-   where the one wafer is that is followed. How large things are, that one box stands for many, and that a few rounds are shown
+   where the one wafer is that is followed. How large things are, that one box stands for many, and that one round is shown
    for a hundred, is drawn. */
 
 import { DRAW, HALF, TOP } from './machines.js';
 import { lookOf, PAINT } from './look.js';
 import { createInside, isCut } from './inside/index.js';
-import { lapOf, linksOf, holdsOf, FILMS, BOX, TODAY, LAYERS, NAMES, ROW, PLACES, trackAt } from '../../engines/lap.js';
+import { lapOf, linksOf, whereAt, holdsOf, FILMS, BOX, TODAY, NAMES, ROW, PLACES, trackAt } from '../../engines/lap.js';
 import { first } from '../../kit/touch.js';
 
 const FAB = [47, 31], HOUSE = [12, 13], BACK = -16, FRONT = 16, AWAY = 17, GAP = 3, AISLE = 15, SIDE = 43.5, HIGH = 9.2, BELOW = -8;   // drawn
-const ROUNDS = 2, COLS = 7, HOLDS = 42, BOXES = 2600, ROUND_ = 900;
+const PIN = HIGH + 7, COLS = 7, HOLDS = 42, BOXES = 2600, ROUND_ = 900;
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 export const houseAt = far => FAB[0] + HOUSE[0] + mix(0, AWAY, far) + (far > 0 ? GAP * Math.min(1, far * 8) : 0), farOf = x => Math.max(0, Math.min(1, (x - FAB[0] - HOUSE[0] - GAP) / AWAY));
 /* where a machine stands, and which way it looks; the track, from 0 to 1 round */
@@ -49,11 +49,6 @@ export function createLine(stage, kit) {
   /* where two machines are joined a wafer rides from one to the next; how far each belt has grown */
   const belts = new Map();
 
-  /* the way of the followed wafer through the line: from machine to machine, always the next one of the right kind on the track */
-  function wayOf(floor) {
-    const stops = stopsOf(Array.from({ length: ROUNDS * NAMES.length }, (_, n) => NAMES[n % NAMES.length]), floor).filter(q => q.slot !== null);
-    return { stops };
-  }
   /* from machine to machine: over the belt where the two are joined, else on the track to the next one of the right kind. belt: whether it goes so */
   function stopsOf(kinds, floor) {
     const links = linksOf(floor); let s = 0, was = null;
@@ -68,6 +63,12 @@ export function createLine(stage, kit) {
   }
   const onBelt = (q, u) => { const a = standAt(q.was), b = standAt(q.slot); return { x: mix(a.x, b.x, u), y: 1.4, z: a.z + a.to * 6.6 }; };
   const heldAt = {}; let quietNow = 0;
+  /* its box, open toward the visitor: the others wait in it while one is worked on. Each is drawn */
+  function cassette(x, y, z, others) {
+    const w = 1.06, high = 2.2;
+    pen.box('warm', x - w, x + w, y, y + 0.14, z - w, z + w); pen.box('warm', x - w, x + w, y + high - 0.14, y + high, z - w, z + w); pen.box('warm', x - w, x + w, y + 0.14, y + high - 0.14, z - w, z - w + 0.14); for (const s of [-1, 1]) pen.box('warm', x + s * (w - 0.06) - 0.06, x + s * (w - 0.06) + 0.06, y + 0.14, y + high - 0.14, z - w, z + w);
+    for (let n = 0; n < others; n++) { const at = y + 0.2 + (n + 0.25) * (high - 0.4) / BOX; pen.round('wafer', x, z + 0.06, 0.98, at, at + 0.045); }
+  }
   const person = (x, z) => { pen.round('suit', x, z, 0.46, 0, 1.35); pen.round('suit', x, z, 0.36, 1.35, 1.6); pen.round('face', x, z, 0.24, 1.6, 1.85); };
   /* what stands in the houses; t: the clock */
   const HOUSES = {
@@ -121,23 +122,28 @@ export function createLine(stage, kit) {
     const need = 6 * (1 - share); for (let i = 0; i < 6; i++) { const k = smooth(0, 1, need - i), x = i % 2 ? 8.4 : -8.4, z = (Math.floor(i / 2) - 1) * 5; pen.box('cream', x - 1.9, x + 1.9, 0.5, 0.5 + 3 * k, z - 2, z + 2, k > 0.01 ? 1 : 0); }
     for (let i = 0; i < films; i++) { const k = Math.min(1, films - i), y = 2.2 + i * 0.36; pen.box(i % 5 === 4 ? 'copper' : 'cream', -5, 5, y, y + 0.27 * k, -6, 6); }
   }
-  function follow(l, state, day, xM, xP) {
-    const { masks, line, pack } = l.parts, back = -FAB[1] - 7, half = r => r / 2;
-    let t = day % l.days;
-    if (t < masks.days) { const inside = masks.days - half(masks.road); if (t < half(masks.road)) return { x: mix(xP, xM, smooth(0, 1, t / half(masks.road))), y: 0.2, z: back, layer: 7, mask: true }; if (t < inside) return { x: xM, y: 2.6, z: BACK + 5, layer: 7, mask: true }; return { x: mix(xM + HOUSE[0], -FAB[0] + 2, (t - inside) / half(masks.road)), y: 0.2, z: -AISLE, layer: 7, mask: true }; }
-    t -= masks.days;
-    if (t < line.days) {
-      const u = t / line.days, { stops } = wayOf(state.floor), n = Math.min(stops.length - 1, Math.floor(u * stops.length)), f = u * stops.length - n, q = stops[n], layer = 7 - 4 * u;
-      if (!q) return { x: 0, y: 0, z: 0, layer };
-      const RIDE = 0.4, p = standAt(q.slot);
-      if (f < RIDE && q.belt) return { ...onBelt(q, smooth(0, 1, f / RIDE)), layer };
-      if (f < RIDE) { const [x, z] = onTrack(q.from + q.long * smooth(0, 1, f / RIDE)); return { x, y: HIGH - 2.5, z, layer, rides: true }; }
-      const drop = q.belt ? 1 - smooth(0.95, 1, f) : smooth(0.72, 0.82, f) * (1 - smooth(0.95, 1, f)), shelf = p.aisle + (p.z > p.aisle ? 1 : -1) * 2 * smooth(RIDE, RIDE + 0.06, f) * (1 - smooth(0.95, 1, f));
-      return { x: p.x, y: mix(HIGH - 2.5, 1.1, drop), z: mix(shelf, p.z + p.to * 5.3, drop), layer, at: q.slot, inside: drop > 0.9 };
+  /* where the followed one is on a day: first a set of masks, then the wafers that are printed with them, then a package. at: the machine it is before or in */
+  function follow(l, state, day, xM, xP, tall, queue) {
+    const q = whereAt(l, day), u = q.into / q.days, back = -FAB[1] - 7, on = { ...q, where: q.at, mask: q.at === 'masks', packed: q.at === 'pack' };
+    if (on.mask) return { ...on, layer: 7, ...(q.does !== 'road' ? { x: xM, y: 2.6, z: BACK + 5 } : q.out ? { x: mix(xM + HOUSE[0], -FAB[0] + 2, u), y: 0.2, z: -AISLE } : { x: mix(xP, xM, smooth(0, 1, u)), y: 0.2, z: back }) };
+    if (on.packed) return { ...on, layer: q.does === 'work' || q.out ? 1 : 2, ...(q.does === 'road' && !q.out ? { x: mix(FAB[0] - 2, xP - HOUSE[0], u), y: 0.2, z: -AISLE } : { x: xP, y: 1.7, z: BACK + 3 }) };
+    const n = NAMES.indexOf(q.kind), stop = stopsOf(NAMES, state.floor)[n], layer = 7 - 4 * (n + (q.does === 'work' ? 0.8 : 0.4)) / NAMES.length;
+    if (stop.slot === null) return { ...on, x: 0, y: 0, z: 0, layer };
+    const me = { ...on, slot: stop.slot, at: q.does === 'road' ? null : stop.slot, layer }, p = standAt(stop.slot);
+    if (q.does === 'road') { if (stop.belt) return { ...me, ...onBelt(stop, smooth(0, 1, u)) }; const [x, z] = onTrack(stop.from + stop.long * smooth(0, 1, u)); return { ...me, x, y: HIGH - 2.5, z, rides: true }; }
+    if (q.does === 'queue') {
+      if (stop.belt) return { ...me, ...onBelt(stop, 1) };
+      /* it hangs behind those that came before it, and moves up, place by place */
+      const far = (1 - u) * Math.max(0, Math.ceil(queue(stop.slot)) - 1), k = Math.floor(far), f = smooth(0.35, 0.65, far - k), a = shelfAt(stop.slot, k, tall), b = shelfAt(stop.slot, k + 1, tall);
+      return { ...me, x: mix(a.x, b.x, f), y: mix(a.y, b.y, f) - 0.15, z: mix(a.z, b.z, f) };
     }
-    t -= line.days;
-    const u = t / pack.days, r = half(pack.road) / pack.days;
-    return { x: u < r ? mix(FAB[0] - 2, xP - HOUSE[0], u / r) : xP, y: u < r ? 0.2 : 1.7, z: u < r ? -AISLE : BACK + 3, layer: u < 0.5 ? 2 : 1, packed: true };
+    /* beside a machine that is cut open its box stands where it can be looked into */
+    return { ...me, inside: true, ...(isCut(q.kind) ? { x: p.x + 7.1, y: 0.06, z: p.z + 3.5 } : { x: p.x, y: 1.1, z: p.z + p.to * 5.3 }) };
+  }
+  /* the n-th box that waits before machine i: first those that hang beside the track, then those that stand in the aisle */
+  function shelfAt(i, n, tall) {
+    const p = standAt(i), high = tall + 0.22, shelf = COLS * Math.max(1, Math.floor(4.4 / high)), side = p.z > p.aisle ? 1 : -1, up = n < shelf, lev = Math.floor((up ? n : n - shelf) / COLS);
+    return { up, lev, x: p.x + ((n % COLS) - 3) * 2.1, y: up ? HIGH - 1 - (lev + 1) * high : lev * high, z: p.aisle + side * (up ? 2.1 : 1) };
   }
 
   /* where the wafer is while a hand moves time: on its way to the machine, in it, or in a house */
@@ -177,12 +183,13 @@ export function createLine(stage, kit) {
     pick: (o, d) => first(o, d, hits)?.i ?? null, nameAt: i => { const p = standAt(i); return [p.x, 9.5, p.z]; },
     /* the machines a row of kinds goes to, one after another, always the next one on the track */
     route: stopsOf,
-    boxOf: i => hits[i], wholeOf, things, partsOf, inside, isCut,
+    boxOf: i => hits[i], wholeOf, boxNow: () => [[heldAt.x - 1.2, heldAt.x + 1.2, 0.03, 2.4, heldAt.z - 1.2, heldAt.z + 1.2]], things, partsOf, inside, isCut,
     /* carry the machine at place i, over x, z of the floor; null: set it down. trade: two machines change places */
     carry(i, x, z) { carried = i; hand = i === null ? null : [x, z]; }, trade,
     /* opened: the machine that stands open, or null; near: how far, 0 to 1. guide: when it stands beside a picture of the chip:
-       where that is being made, { slot, was, from, long, ride } or { house }; all else steps back */
-    update(state, { dt = 0, still = false, day = 0, opened = null, near = 0, guide = null, part: looked = null } = {}) {
+       where that is being made, { slot, was, from, long, ride } or { house }; all else steps back, as it does while one wafer is
+       followed by hand (trail, 0 to 1) */
+    update(state, { dt = 0, still = false, day = 0, opened = null, near = 0, guide = null, part: looked = null, trail = 0 } = {}) {
       clock += still ? 0 : dt;
       const l = lapOf(state), xM = -houseAt(state.masks), xP = houseAt(state.pack), xFar = houseAt(1), t = clock;
       nb = nr = 0;
@@ -191,7 +198,7 @@ export function createLine(stage, kit) {
       if (guide?.house === 'taught') { pen.fade = 0; at(0, 0, 0); HOUSES.taught(t); last(); return { l, broad: 1, high: 1, deep: 1, mid: 0, tilt: 0.7, turn: 0.17, at: {}, spots: {}, view: { x: 0, z: 0, broad: 64, deep: 44, high: 12, mid: 3 } }; }
       at(0, 0, 0);
       /* beside the picture of a chip all but the machine at work steps back; over an open machine the track is taken away */
-      const quiet = guide ? guide.calm : 0, gone = opened === null ? 1 : 1 - smooth(0.3, 0.9, near);
+      const quiet = guide ? guide.calm : 0.62 * trail * (1 - near), gone = opened === null ? 1 : 1 - smooth(0.3, 0.9, near);
       pen.fade = quiet;
       /* the ground it stands on; a house beside it stands on the same: one roof */
       const x0 = state.masks > 0 ? -FAB[0] : xM - HOUSE[0], x1 = state.pack > 0 ? FAB[0] : xP + HOUSE[0], back = -FAB[1] - 7;
@@ -214,7 +221,8 @@ export function createLine(stage, kit) {
       for (const z of [-AISLE, AISLE]) pen.box('dark', -SIDE - 0.2, SIDE + 0.2, HIGH, HIGH + 0.4, z - 0.2, z + 0.2, gone);
       for (const x of [-SIDE, SIDE]) pen.box('dark', x - 0.2, x + 0.2, HIGH, HIGH + 0.4, -AISLE, AISLE, gone);
 
-      const me = guide ? guided(guide, xP, xFar) : follow(l, state, day, xM, xP), tall = 0.5 + 1.2 * state.together / BOX;
+      const tall = 0.5 + 1.2 * state.together / BOX, queue = i => (l.missing.length ? 0 : Math.min(HOLDS, 9 * (l.waits[state.floor[i]] * l.wafers / l.count[state.floor[i]]) / ref * BOX / state.together));
+      const me = guide ? guided(guide, xP, xFar) : follow(l, state, day, xM, xP, tall, queue), mine = trail > 0.5 && !guide && me.at !== undefined ? me.at : null;
       /* the machines. Where they print the light is yellow, for the wafers would see any other */
       /* a machine that is cut open is looked into from the front: what stands between it and the visitor sinks away */
       const cutAt = opened !== null && isCut(state.floor[opened]) ? standAt(opened) : null; let cutOpen = null;
@@ -222,26 +230,26 @@ export function createLine(stage, kit) {
         const s = stands[i], p = standAt(i), want = state.floor[i];
         s.k += ((s.kind === want ? 1 : 0) - s.k) * (still ? 1 : 1 - Math.exp(-dt / 0.13));
         if (s.kind !== want && s.k < 0.03) s.kind = want;
-        if (s.kind === 'print') { at(0, 0, 0); pen.fade = i === opened ? 0.72 * smooth(0.2, 0.9, near) : quiet; pen.box('yellow', p.x - 8.6, p.x + 8.6, 0, 0.06, p.z - 6.2, p.z + 6.2 + (p.to > 0 ? 2.4 : 0), s.k); }
+        if (s.kind === 'print') { at(0, 0, 0); pen.fade = i === opened ? 0.72 * smooth(0.2, 0.9, near) : i === mine ? 0 : quiet; pen.box('yellow', p.x - 8.6, p.x + 8.6, 0, 0.06, p.z - 6.2, p.z + 6.2 + (p.to > 0 ? 2.4 : 0), s.k); }
         const soft = still ? 1 : 1 - Math.exp(-dt / (carried === i ? 0.05 : 0.16)), goes = carried === i ? [hand[0] - p.x, hand[1] - p.z, 3.4] : [0, 0, 0];
         s.x += (goes[0] - s.x) * soft; s.z += (goes[1] - s.z) * soft; s.up += (goes[2] - s.up) * soft;
         if (carried === i) { at(0, 0, 0); pen.box('blue', p.x - 7.6, p.x + 7.6, 0, 0.1, p.z - 6, p.z + 6); }
         const before = cutAt && p.z > cutAt.z && Math.abs(p.x - cutAt.x) < 19 ? 1 - smooth(0.1, 0.7, near) : 1;
         at(p.x + s.x, s.up, p.z + s.z, p.to, s.k * before);
-        s.o += ((guide && guide.slot === i && guide.ride >= 1 ? 1 : 0) - s.o) * (still ? 1 : 1 - Math.exp(-dt / 0.2));
+        s.o += (((guide && guide.slot === i && guide.ride >= 1) || (mine === i && me.inside) ? 1 : 0) - s.o) * (still ? 1 : 1 - Math.exp(-dt / 0.2));
         const open = Math.max(i === opened ? smooth(0.35, 1, near) : 0, s.o), on = (t / 3.1 + i * 0.37) % 1 < l.busy[s.kind] * (l.missing.length ? 0 : 1);
-        pen.fade = i === opened || guide?.slot === i ? 0 : quiet;
+        pen.fade = i === opened || guide?.slot === i || mine === i ? 0 : quiet;
         if (isCut(s.kind) && open > 0.02 && s.k > 0.03 && (!cutOpen || open > cutOpen.open)) cutOpen = { kind: s.kind, x: p.x + s.x, z: p.z + s.z, open, k: s.k };
         DRAW[s.kind](pen, { open, t, busy: on || (me?.at === i && me.inside) });
         pen.fade = quiet;
         /* what is being worked on stands at its front */
         if (on && open < 0.5 && before > 0.5 && !guide) { at(p.x, 0, p.z, p.to); pen.box('box', -0.8, 0.8, 1.1, 1.1 + tall, 4.6, 6); }
         /* and what waits hangs beside the track, and when that is full stands in the aisle: as many wafers as the law of queues says */
-        const many = l.missing.length ? 0 : Math.min(HOLDS, 9 * (l.waits[s.kind] * l.wafers / l.count[s.kind]) / ref * BOX / state.together) * gone, side = p.z > p.aisle ? 1 : -1, high = tall + 0.22, levels = Math.max(1, Math.floor(4.4 / high)), shelf = COLS * levels;
-        at(0, 0, 0);
+        const many = queue(i) * gone;
+        at(0, 0, 0); if (mine === i) pen.fade = 0;
         lies.shelves[i] = null;
         for (let n = 0; n < many; n++) {
-          const q = smooth(0, 1, Math.min(1, many - n)), up = n < shelf, c = (n % COLS) - 3, lev = Math.floor((up ? n : n - shelf) / COLS), x = p.x + c * 2.1, y = up ? HIGH - 1 - (lev + 1) * high : lev * high, z = p.aisle + side * (up ? 2.1 : 1);
+          const q = smooth(0, 1, Math.min(1, many - n)), { up, lev, x, y, z } = shelfAt(i, n, tall);
           pen.box('box', x - 0.85, x + 0.85, y, y + tall, z - 0.75, z + 0.75, q);
           { const w = lies.shelves[i], b = [x - 0.9, x + 0.9, y - 0.05, y + tall + 0.05, z - 0.8, z + 0.8]; lies.shelves[i] = w && up ? w.map((v, k) => (k % 2 ? Math.max(v, b[k]) : Math.min(v, b[k]))) : w ?? b; }
           if (up && lev === 0) pen.box('dark', x - 0.1, x + 0.1, HIGH - 1, HIGH, z - 0.1, z + 0.1, q);
@@ -271,11 +279,20 @@ export function createLine(stage, kit) {
       if (!guide) { quietNow = quiet; chip(state.films, holdsOf(state.films) / holdsOf(FILMS)); }
       /* the followed one: a mask, then wafers in their box, then a package */
       at(0, 0, 0); pen.fade = 0;
-      if (me) { const s = me.mask ? 1.9 : 1.15, h = me.mask ? 0.5 : me.packed ? 0.9 : Math.max(1.1, tall + 0.3), soft = still ? 1 : 1 - Math.exp(-dt / 0.09); for (const k of ['x', 'y', 'z']) heldAt[k] = heldAt[k] === undefined || Math.abs(heldAt[k] - me[k]) > 40 ? me[k] : mix(heldAt[k], me[k], soft); if (!(opened !== null && near > 0.5)) { pen.box('warm', heldAt.x - s, heldAt.x + s, heldAt.y, heldAt.y + h, heldAt.z - s, heldAt.z + s); if (me.rides) pen.box('dark', heldAt.x - 0.9, heldAt.x + 0.9, heldAt.y + h, HIGH, heldAt.z - 0.5, heldAt.z + 0.5); } }
+      if (me) {
+        const s = me.mask ? 1.9 : 1.15, h = me.mask ? 0.5 : me.packed ? 0.9 : Math.max(1.1, tall + 0.3), soft = still ? 1 : 1 - Math.exp(-dt / (guide ? 0.09 : 0.14)), open = me.inside && !guide && isCut(me.kind);
+        for (const k of ['x', 'y', 'z']) heldAt[k] = heldAt[k] === undefined || (guide && Math.abs(heldAt[k] - me[k]) > 40) ? me[k] : mix(heldAt[k], me[k], soft);
+        const { x, y, z } = heldAt;
+        if (opened !== null && near > 0.5 && !(open && me.at === opened)) { /* another machine is looked into */ }
+        else if (open && Math.hypot(x - me.x, z - me.z) < 0.5) cassette(x, y, z, Math.round(state.together) - 1);
+        else { pen.box('warm', x - s, x + s, y, y + h, z - s, z + s); if (me.rides) pen.box('dark', x - 0.9, x + 0.9, y + h, HIGH, z - 0.5, z + 0.5); }
+        /* and a pin over it, so that it is found among all the others */
+        if (!guide && trail * (1 - near) > 0.02) { const k = trail * (1 - near), top = mix(y + h, PIN, k); pen.box('warm', x - 0.16, x + 0.16, y + h, top, z - 0.16, z + 0.16); pen.round('warm', x, z, 0.9 * k, top, top + 0.5); }
+      }
 
       last();
       const spots = Object.fromEntries(NAMES.map(k => { const list = state.floor.map((f, i) => (f === k ? standAt(i) : null)).filter(Boolean); if (!list.length) return [k, null]; const row = list.filter(p => p.z === list[0].z); return [k, [row.reduce((a, p) => a + p.x, 0) / row.length, 5.6, row[0].z]]; }));
-      return { l, me, broad: 2 * (houseAt(1) + HOUSE[0]) + 8, high: 24, mid: 0, deep: 2 * FAB[1] + 8, tilt: 0.7, turn: 0.17, at: { masks: [xM - 5, 7, BACK - 6], pack: [xP, 9, BACK - 10], crystal: [-xFar, -4, FRONT + HOUSE[1]], hall: [xFar, -4, FRONT + HOUSE[1]], chip: [YARD[0], YARD[1] - 1, YARD[2] + 10] }, spots,
+      return { l, me: me && { ...me, tag: [heldAt.x, PIN + 0.6, heldAt.z] }, broad: 2 * (houseAt(1) + HOUSE[0]) + 8, high: 24, mid: 0, deep: 2 * FAB[1] + 8, tilt: 0.7, turn: 0.17, at: { masks: [xM - 5, 7, BACK - 6], pack: [xP, 9, BACK - 10], crystal: [-xFar, -4, FRONT + HOUSE[1]], hall: [xFar, -4, FRONT + HOUSE[1]], chip: [YARD[0], YARD[1] - 1, YARD[2] + 10] }, spots,
         view: guide?.house ? { x: { crystal: -xFar, hall: xFar, pack: xP, masks: xM }[guide.house], z: { crystal: FRONT, hall: FRONT }[guide.house] ?? BACK, broad: 31, deep: 28, high: 13, mid: 3 } : part(guide) };
     }
   };
