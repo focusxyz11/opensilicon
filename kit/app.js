@@ -640,7 +640,7 @@ function look() {
   words.lit(under?.key ? spotOf(under.key) ?? null : null);   // and the words that are tied to it
   if (under) under.thing = spotOf(under.key);
   if (did && !(pointer && Math.hypot(pointer[0] - did[0], pointer[1] - did[1]) < 4)) did = null;
-  frame.setTip(under?.name && !drag?.held && !(did && matchMedia('(hover: hover)').matches) && (overName ? overName.px : pointer) && !(close && spotOf(under.key) === close.id) ? { ...under, px: overName?.px ?? pointer, hint: !under.key || close ? '' : !answers(under.act) ? word('lab.closer.hint') : under.thing === under.key && hasName(under.key) ? word('lab.closer.hintName') : '' } : null);
+  frame.setTip(under?.name && !drag?.held && !(did && matchMedia('(hover: hover)').matches) && (overName ? overName.px : pointer) && !(close && spotOf(under.key) === close.id) ? { ...under, px: overName?.px ?? pointer, hint: under.hint ?? (!under.key || close ? '' : !answers(under.act) ? word('lab.closer.hint') : under.thing === under.key && hasName(under.key) ? word('lab.closer.hintName') : '') } : null);
   world.classList.toggle('can', !!(under?.act || under?.key));
 }
 function act(a) {
