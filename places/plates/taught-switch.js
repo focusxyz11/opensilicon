@@ -17,7 +17,7 @@ export function switch_(stage, group, b) {
   /* how far it is open: under the metal the silicon lets through as deep as this */
   const open = o => [MID - HALF, MID + HALF, deck - mix(0.9, 5.7, o), deck - 0.02, front - 0.4, front + 0.06], way = b.add('sheet', ...open(0.35));
   /* the store: a cup, open in front, high enough to be seen over the metal, and a wire from it to the metal */
-  const C = [MID - 13, MID + 13], CZ = [-17.4, -6.4], low = y + 6.4, H = 9.4;
+  const C = [MID - 13, MID + 13], CZ = [-17.4, -6.4], low = y + 6.4, H = 8.9;
   b.add('dark', C[0], C[1], y, low + 0.7, ...CZ); b.add('contact', C[0], C[1], low + 0.7, low + H, CZ[0], CZ[0] + 0.8); for (const x of [C[0], C[1] - 0.8]) b.add('contact', x, x + 0.8, low + 0.7, low + H, CZ[0] + 0.8, CZ[1]);
   b.add('copper', MID - 1.6, MID + 1.6, top, top + 1, -6.4, back + 6);
   /* what a hand takes the charge by: a bar that lies on it, and goes up and down with it */
