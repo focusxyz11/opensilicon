@@ -167,6 +167,7 @@ test('the page tells of every step, in short paragraphs, and what it names is in
       for (const b of body) { assert.ok(plain(b).split(/\s+/).length <= 75, `${at}: a paragraph is long`); assert.doesNotMatch(b, /—|!/, at); for (const [, w, to] of b.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok(MADE[p.room ?? room[id]][(to ?? w).toLowerCase()], `${at} leads to ${to ?? w}`); }
       for (const c of p.cite) assert.ok(sourceOf(c), `${at}: ${c}`);
       if (p.thing) assert.ok(MADE.line[p.thing], at);
+      if (p.opens) assert.ok(TOOLS[p.opens] && p.thing === p.opens && TOLD.line[p.opens].is, `${at}: the sentence beside the machine opens it here too`);
       if (p.picks) {
         const told = said.parts[k].picks;
         assert.deepEqual(Object.keys(told), Object.keys(p.picks), at);
@@ -375,6 +376,10 @@ test('the machine that covers: a turn stops by itself, as much everywhere; wait 
   /* in one turn no molecule touches another */
   const turn = []; good.at.forEach((t, n) => { if (Math.floor(t) === 7 && good.cells[n * 4 + 3] === FILMED) turn.push(good.cells.slice(n * 4, n * 4 + 3)); });
   turn.forEach((a, i) => turn.slice(i + 1).forEach(b => assert.ok(Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 1)));
+});
+
+test('whoever reads meets every machine that is cut open, by the sentence that stands beside it', () => {
+  assert.deepEqual(Object.values(CHAPTERS.at(-1).parts).map(p => p.opens).filter(Boolean), Object.keys(TOOLS));
 });
 
 test('every machine that is cut open has its hand, its numbers and its words', () => {

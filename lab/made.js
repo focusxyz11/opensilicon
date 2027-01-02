@@ -17,7 +17,11 @@ export const CHAPTERS = [
   { id: 'package', parts: { sheet: { steps: ['sheet', 'sheet'], cite: ['sheet-between'] }, join: { steps: ['chip', 'memory'], cite: ['stacked-memory'] }, board: { steps: ['board', 'joined'], cite: ['seven-pieces'] }, apart: { room: 'adds', steps: ['lines', 'cut'], cite: ['adders-in-memory', 'whole-or-tried'] }, count: { room: 'adds', steps: ['works', 'works'], cite: ['doors-or-adders', 'adders-in-memory'] } } },
   { id: 'machine', parts: { heat: { steps: ['board', 'coolers'], cite: ['one-box'] }, joined: { steps: ['between', 'power'], cite: ['one-box'] }, on: { steps: ['on', 'on'], cite: ['one-box'] } } },
   { id: 'mind', parts: { guess: { steps: ['chance', 'read'], cite: [] }, speaks: { steps: ['again', 'says'], cite: [] }, large: { steps: ['many', 'many'], cite: ['one-mind-taught'] } } },
-  { id: 'line', parts: { five: { cite: ['four-levels'] }, waiting: { thing: 'waits', cite: ['small-boxes'] }, lap: { thing: 'masks', cite: ['laps-to-learn', 'half-the-time', 'one-roof'] },
+  { id: 'line', parts: { five: { cite: ['four-levels'] },
+    /* a machine that is cut open. The reader meets it by the sentence that stands beside it (words/en/stories/fab.js), and there it stands open */
+    print: { opens: 'print', thing: 'print', cite: ['print-speed', 'eleven-mirrors', 'few-grains'] }, carve: { opens: 'carve', thing: 'carve', cite: ['straight-down', 'straighter-with-volts', 'film-lasts'] },
+    fill: { opens: 'fill', thing: 'fill', cite: ['face-down', 'slowly-first'] }, polish: { opens: 'polish', thing: 'polish', cite: ['turning-pad', 'pressed-and-turned'] }, cover: { opens: 'cover', thing: 'cover', cite: ['shower', 'turn-of-gas'] },
+    waiting: { thing: 'waits', cite: ['small-boxes'] }, lap: { thing: 'masks', cite: ['laps-to-learn', 'half-the-time', 'one-roof'] },
     /* picks: what the reader may ask for, and the things of the factory that stand forward then */
     world: { picks: { netherlands: ['print'], austria: ['masks'], japan: ['crystal', 'cover', 'carve'], korea: ['pack'], taiwan: ['cover', 'print', 'carve', 'fill', 'polish'], states: ['cover', 'carve'] }, cite: ['one-printer', 'one-mirror', 'mask-machines', 'two-wafer-makers', 'who-makes-what'] },
     pace: { picks: { computing: ['masks'], idea: ['print'], years: ['cover', 'print', 'carve', 'fill', 'polish', 'fans'], people: ['people'] }, cite: ['one-night', 'twenty-years', 'who-makes-what'] } } }
