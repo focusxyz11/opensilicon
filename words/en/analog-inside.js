@@ -3,7 +3,7 @@
 export default {
   larger: {
     name: 'How many can meet?',
-    lead: 'Take one out. Watch the beads.',
+    lead: 'Click a number away. Watch the beads.',
     body: [
       'Here is one wire. [[Every cream piece|piece]] at it is a number of the mind, and lets through a current as large as itself. All the currents run together into [[the same wire|wire]], and what comes out in front is their sum. The blue bar shows the end of it, seen close.',
       'Then the door has to say how much that is. [[A bead|reads]] falls on the mark the door takes it for. Every bead is the same sum, read once more. [[The line|meant]] is where all of them should lie.',
@@ -49,7 +49,7 @@ export default {
     scale: { is: 'What the door can say. [[A bead|reads]] never lies between two marks.', now: 'From one mark to the next is {meetsStep}.', without: 'The sum would stay a current, and no chip could use it.', try: 'Let more meet, and the same marks have to reach further.', guess: 'That they reach to the largest sum there could be. A real door is set to reach less far, and is finer.' },
     one: { is: 'A measure, to hold beside [[the beads|reads]]. Each piece of it is as long as one number of usual size.', now: 'It is as long as the beads are off: {meetsOff}.', without: 'You would see that the beads are scattered, and not whether it is much.' },
     adder: { is: 'The energy an adder of today takes to multiply and add one number, once that lies beside it.', now: 'It is the same however many there are, and nothing trembles.', without: 'You could not tell whether [[the wire|wire]] is cheap.' },
-    price: { is: 'The energy to use one number once. The blue bar is [[this wire|wire]] with its door, the grey one an adder of today.', now: 'Here it is {meetsTakes} of the adder’s, and {meetsDoor} of that goes to the door.', without: 'Nobody would see why so many have to meet.', try: 'Let only 4 meet.', guess: 'That what was measured on one chip and worked out for another can be added up.' }
+    price: { is: 'The energy to use one number once. The blue bar is [[this wire|wire]] with its door, the grey one an adder of today.', now: 'Here it is {meetsTakes} of the adder’s, and {meetsDoor} of that goes to the door.', without: 'Nobody would see why so many have to meet.', try: 'Let fewer meet, or more.', guess: 'That what was measured on one chip and worked out for another can be added up.' }
   },
   /* what the picture says just now, and what a hand can do */
   meets: {

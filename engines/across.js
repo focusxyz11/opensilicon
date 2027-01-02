@@ -2,7 +2,7 @@
    light comes from the left shore and goes on from part to part. Whether it gets across is a matter of the whole field, and
    it comes suddenly (Gilbert 1961, Random plane networks: on an endless field, once each part touches about four and a half
    others). And then: which parts could not be lost, each tried by taking it out. Where a part needs two, it takes two lit
-   ones to light it, and a single file of parts no longer carries. Links are what is paid: three for each part. Old repo: src/engines/emerge.js. */
+   ones to light it, and a single file of parts no longer carries. Links are what is paid, each once, though it has two ends: every part brings three. Old repo: src/engines/emerge.js. */
 
 import { mulberry } from './copies.js';
 
@@ -43,8 +43,8 @@ export default {
     const { step, seen, arrives } = light(at, joins, reach, across, need), each = Math.round(10 * pairs.length / n) / 10, weak = arrives ? [...at.keys()].filter(k => step[k] >= 0 && !light(at, joins, reach, across, need, k).arrives) : [];
     return {
       values: { lit: step.filter(s => s >= 0).length, each, weak: weak.length, moved: at.filter((_, k) => input[`x${k}`] >= 0).length },
-      verdict: !arrives ? 'The light does not get across.' : weak.length ? `It gets across, and hangs on ${weak.length} single parts.` : each > EACH ? 'No single part can break it, with too many links.' : 'It gets across, and no single part can break it.',
-      tradeoffs: ['More parts and longer arms mean more links to pay for; parts set by hand need somebody who sees the whole.'], passes: arrives && !weak.length && each <= EACH, at, pairs, step, seen, weak, arrives
+      verdict: !arrives ? 'The light does not get across.' : weak.length ? `It gets across, and hangs on ${weak.length} single parts.` : pairs.length > EACH * n ? 'No single part can break it, with too many links.' : 'It gets across, and no single part can break it.',
+      tradeoffs: ['More parts and longer arms mean more links to pay for; parts set by hand need somebody who sees the whole.'], passes: arrives && !weak.length && pairs.length <= EACH * n, at, pairs, step, seen, weak, arrives
     };
   }
 };

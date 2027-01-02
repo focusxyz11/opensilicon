@@ -21,7 +21,7 @@ test('every visit: no single pull wins, both together win here and there, and wi
     let all = 0, won = 0; for (let parts = few; parts <= most; parts++) for (const { reach } of at) { all++; if (run({ ...i, parts, reach }).passes) won++; }
     assert.ok(won > 0 && won / all < 0.12, `${name}: ${won} of ${all}`);
     /* the reach brings it across within the links there are, and one part more in the right place holds it */
-    const over = at.map(a => [a, run(a)]).filter(([, o]) => o.arrives && o.values.each <= EACH).sort((a, b) => a[1].values.weak - b[1].values.weak)[0];
+    const over = at.map(a => [a, run(a)]).filter(([, o]) => o.arrives && o.pairs.length <= EACH * o.at.length).sort((a, b) => a[1].values.weak - b[1].values.weak)[0];
     assert.ok(over && over[1].values.weak <= 2, name);
     let places = 0, tried = 0; for (let k = 0; k < few; k++) for (let x = 0.08; x < wide; x += wide / 14) for (const y of [0.12, 0.37, 0.62, 0.87]) { tried++; if (run({ ...over[0], ...asInput({ [k]: [x, y] }) }).passes) places++; }
     assert.ok(places / tried > 0.03, `${name}: ${places} of ${tried}`);
@@ -32,7 +32,9 @@ test('a plan needs less reach than chance, and where a part needs two, a file do
   const plan = Object.fromEntries(Array.from({ length: 34 }, (_, k) => [k, [0.08 + 0.177 * (k % 17), k < 17 ? 0.25 : 0.75]]));
   assert.ok(run({ field: 542, parts: 50, reach: 0.095, ...asInput(plan) }).passes);
   assert.ok(!run({ field: 542, need: 2, parts: 50, reach: 0.095, ...asInput(plan) }).passes);
-  const dear = run({ field: 542, parts: MOST, reach: 0.2 }); assert.ok(dear.arrives && !dear.weak.length && dear.values.each > EACH && !dear.passes, 'what holds may cost too much');
+  const dear = run({ field: 542, parts: MOST, reach: 0.2 }); assert.ok(dear.arrives && !dear.weak.length && dear.pairs.length > EACH * MOST && !dear.passes, 'what holds may cost too much');
+  /* a link has two ends and is paid once: where a part holds more than three, all together may still have as many as they brought */
+  const o = run({ field: 149, parts: 50, reach: 0.128 }), ends = o.at.map((_, k) => o.pairs.filter(p => p.includes(k)).length); assert.ok(Math.max(...ends) > EACH && o.pairs.length <= EACH * 50 && ends.reduce((a, b) => a + b, 0) === 2 * o.pairs.length);
 });
 
 test('it comes suddenly: from hardly any lit to nearly all within a small pull, and more reach never puts a part out', () => {

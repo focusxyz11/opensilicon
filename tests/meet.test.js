@@ -10,6 +10,7 @@ import { createMeet, reachOf, view } from '../places/meet/index.js';
 import { createAdder } from '../places/blocks/adder.js';
 import { createHand } from '../places/queue/hand.js';
 import { createBoxes } from '../kit/boxes.js';
+import { FOV } from '../kit/stage.js';
 import { styleAt } from '../kit/styles.js';
 import { meetNumbers, valuesAt } from '../lab/numbers.js';
 import { find } from '../lab/atlas.js';
@@ -90,4 +91,24 @@ test('it is there in its own machine only, and all of it stands clear of the wor
   const s = stageOf(), adder = createAdder(s, createBoxes(s)), hand = createHand(s), step = { level: 3, dt: 1 / 30, still: false, held: false, wide: 900, deep: 1, heat: 0, pace: 1 };
   adder.update({ ...step, made: HERE.made }); assert.equal(hand.holds(HERE.zoom, 3, HERE.made), false); assert.ok(s.scene.children.every(c => !c.visible)); adder.update({ ...step, made: 0 }); assert.ok(hand.holds(HERE.zoom, 3, 0));
   for (const [W, room] of [[1440, [255, 172, 1270, 595]], [1100, [255, 130, 930, 370]], [390, [36, 142, 372, 520]]]) for (const t of [0, 1]) { const v = view(room, 800, t); assert.ok(v.at[0] - v.wide / 2 >= room[0] - 1 && v.at[0] + v.wide / 2 <= room[2] + 1 && v.wide > 0.36 * W, `${W}: ${v.wide.toFixed(0)} wide`); }
+});
+
+test('turned as far as it goes, its bars stay clear of the words, and each name stands at its own bar and on no other', () => {
+  for (const [size, room, turns] of [[[1440, 900], [255, 172, 1270, 596], 0.4], [[390, 844], [36, 142, 372, 540], 0.25]]) for (const n of MEETS) for (const round of [-0.7, 0, 0.7]) for (const down of [-0.12, 0, 0.45]) {
+    const s = stageOf(), eye = new THREE.PerspectiveCamera(FOV, size[0] / size[1], 1, 2); let last = null; s.seen = () => last;
+    const a = createMeet(s, createBoxes(s)), small = size[0] < 900, state = { ...STATE, still: true, size, room, small, unit: Math.min(size[1] / 1.12, size[0] / 1.624), set: { meet: n } };
+    /* as kit/app.js and kit/stage.js do it */
+    for (let i = 0; i < 4; i++) {
+      const v = a.update(state), [x, y, z] = v.center, tilt = v.tilt + down * v.turns, turn = v.turn + round * v.turns, far = v.span / (2 * Math.tan(FOV * Math.PI / 360)) * 1.12 * Math.max(1, 1.45 / eye.aspect); assert.equal(v.turns, turns); last = { tilt, turn };
+      eye.position.set(x + far * Math.cos(tilt) * Math.sin(turn), y + far * Math.sin(tilt), z + far * Math.cos(tilt) * Math.cos(turn)); eye.lookAt(x, y, z); eye.near = far * 0.08; eye.far = far * 12; eye.setViewOffset(...size, ...v.aside.map((q, k) => -q * size[k]), ...size); eye.updateProjectionMatrix(); eye.updateMatrixWorld(); a.labels();
+    }
+    const where = `${size[0]}, ${n} meet, turned ${round}, ${down}`, px = (...p) => { const q = new THREE.Vector3(...p).project(eye); return [(q.x + 1) / 2 * size[0], (1 - q.y) / 2 * size[1]]; };
+    const named = Object.fromEntries(a.labels().map(l => { const [x, y] = px(...l.at), wide = l.text.length * 3.55 + 7, mid = x + (l.beside ? l.text.length * 3.5 + 14 : 0); return [l.id, [mid - wide, mid + wide, y - 10, y + 10]]; }));
+    const bars = Object.fromEntries(a.spots().filter(q => ['price', 'adder'].includes(q.id)).map(({ id, boxes: [b] }) => [id, Array.from({ length: 41 }, (_, k) => b[0] + (b[1] - b[0]) * k / 40).map(x => [px(x, b[3], b[4]), px(x, b[2], b[5])])])), on = (bar, b) => bar.some(([p, q]) => p[0] > b[0] && p[0] < b[1] && q[1] > b[2] && p[1] < b[3]);
+    for (const [id, other] of [['price', 'adder'], ['adder', 'price']]) {
+      assert.ok(bars[id].flat().every(([x, y]) => y < room[3] - 4 && x > 0), `${where}: the bar of ${id} runs under the words`); assert.ok(named[id][3] < room[3] && named[id][1] < size[0] - 4, `${where}: no room for ${id}`);
+      assert.ok(!on(bars[other], named[id]), `${where}: ${id} lies on the other bar`); const end = bars[id].at(-1)[0], [x0, x1, y0, y1] = named[id]; assert.ok(Math.hypot(Math.max(x0 - end[0], 0, end[0] - x1), Math.max(y0 - end[1], 0, end[1] - y1)) < 24, `${where}: ${id} is far from its bar`); if (!round && !down) assert.ok(x0 > end[0] - 8, `${where}: ${id} hides the end of its bar`);
+    }
+    const [p, q] = [named.price, named.adder]; assert.ok(p[0] > q[1] || p[1] < q[0] || p[2] > q[3] - 1 || p[3] < q[2] + 1, `${where}: the two names lie on each other`);
+  }
 });
