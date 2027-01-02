@@ -146,9 +146,9 @@ export default {
     const wide = text => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(text).width; c.restore(); return w; }, went = moved && h.s.last === moved.to && cuts.includes(moved.to) && !h.s.sent.includes(moved.to), joins = n > 1, bitsAre = say(short ? 'labels.bits' : 'labels.short', { n: whole(i.bits), all: ASKED });
     lab(rx, ry + tall + 16, bitsAre, 'l', true, short ? P.hot : P.ink);
     if (joins) {
-      /* under the cut that the hand touched last: what came of it, or why it went there; or that the fault is in none of the pieces any more */
-      const cut = cuts.includes(h.s.last) ? h.s.last : lost ?? cuts.at(-1), came = here[cut] > 0.97, key = came ? (cut === lost ? 'lost' : 'arrive') : here[cut] ? null : went ? 'moved' : gone ? 'gone' : null;
-      if (key) { const text = say(`labels.${key}`), w = wide(text) / 2, least = rx + wide(bitsAre) + 20 + w; lab(clamp(rx + cut * cell, least, Math.max(rx + long - w, least)), ry + tall + 16, text, 'c', true, { lost: P.hot, gone: P.hot, moved: P.quiet, arrive: P.accent }[key]); }
+      /* under the cut that the hand touched last: that it has made a join, which is to be tried too; what came of that; why it went there; or that the fault is in none of the pieces any more */
+      const cut = cuts.includes(h.s.last) ? h.s.last : lost ?? cuts.at(-1), came = here[cut] > 0.97, key = came ? (cut === lost ? 'lost' : 'arrive') : here[cut] ? null : went ? 'moved' : gone ? 'gone' : 'holds';
+      if (key) { const text = say(`labels.${key}`), w = wide(text) / 2, least = rx + wide(bitsAre) + 20 + w; lab(clamp(rx + cut * cell, least, Math.max(rx + long - w, least)), ry + tall + 16, text, 'c', true, { lost: P.hot, gone: P.hot, moved: P.quiet, holds: P.quiet, arrive: P.accent }[key]); }
     }
     h.way(B.x + B.w / 2, Math.max(B.y - 26, sy - 46), say('labels.all'), 'blocks/larger.digit', 'c');
     /* a name lies beside its thing, wherever it is free there: never across the knob, nor out of the square; over a square that is too small for it */
