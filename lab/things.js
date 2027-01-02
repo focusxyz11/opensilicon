@@ -3,7 +3,7 @@
    another machine in its own). Where a thing lies is said by its place, in its `spots` (kit/things.js). On the stack a machine
    lists only the layers it changes. What is followed changes nothing: it is the same things */
 export const THINGS = {
-  'mind/stack': 'words layers looks next machine',
+  'mind/stack': 'words layers looks next machine caller',
   'mind/larger': 'words looks chances next',
   'machine/stack': 'cooler supply between package',
   'machine/real': 'cooler loose supply between package fans board computer',

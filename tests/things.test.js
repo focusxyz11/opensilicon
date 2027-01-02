@@ -28,8 +28,8 @@ const ALL = [...ADDRESSES, ...MADE], V = valuesAt({ supply: 0.8, alive: 200, hea
 const FILL = { ...V, supply: '1.20 V', n: 1, of: 2, volts: '1.10 V', need: '40%', width: '9 nm', pitch: 9, start: '1.80 V' };
 const LOWEST = Array(240).fill(0.7), CAMERA = new THREE.PerspectiveCamera();
 
-/* a page that can draw a soft glow, which is all that a place asks of it */
-const paint = { createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} };
+/* a page that can draw a soft glow and a word, which is all that a place asks of it */
+const paint = { createRadialGradient: () => ({ addColorStop() {} }), measureText: () => ({ width: 20 }), fillRect() {}, fillText() {}, strokeText() {} };
 globalThis.document ??= { createElement: () => ({ getContext: () => paint }) };
 const { createMarks } = await import('../kit/marks.js');
 const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(26), seen: () => ({ span: 1e6, aside: [0, 0] }) }, kit = createBoxes(stage), marks = createMarks(stage);
@@ -38,6 +38,7 @@ const stack = createStack(stage, kit), gate = createGate(stage, kit, marks), pla
 /* a picture as it stands at an address: what lies in it, and the names on it */
 function pictureAt(a) {
   const { zoom, level } = a.at, weights = weightsAt(level), style = styleAt(weights);
+  if (a.address === 'mind/stack') stack.plate(0).update(0, { need: { id: 'farm' } });   // somebody stands there
   if (a.level === 'stack') return { spots: stack.sets[MACHINES.findIndex(m => m.id === a.machine)][LAYERS.findIndex(l => l.id === a.place)].spots };
   if (a.place === 'gate') { gate.update({ level, style, on: [1, 0], want: [1, 0], push: 1, supply: 0.8, dt: 0.02, camera: CAMERA, shown: 1, lift: 0, height: 100 }); return { spots: gate.spots(level), labels: gate.labels(weights) }; }
   if (a.place === 'switch' && !a.at.made) { place.update({ level, weights, style, hill: 3, on: 0.5, flow: 0.5, heat: 0.5, dt: 0.02, camera: CAMERA, near: 1 }); return { spots: place.spots(level), labels: place.labels(weights) }; }

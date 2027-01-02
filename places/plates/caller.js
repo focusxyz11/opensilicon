@@ -43,7 +43,7 @@ export function createCaller(b, from) {
       const go = smooth(0.86, 0.99, u), x = mix(from[0] - 2, AT[0] + 1, go);   // the word goes over to them
       b.set(word, go > 0.01 && go < 0.99 ? [x - 1.6, x + 1.6, 0, 1.2, from[2] - 1.3, from[2] + 1.3] : null);
     },
-    /* where what they are called stands */
-    name: { id: 'caller', name: 'caller', get at() { return who ? [AT[0] + SIZE[0] / 2, high(), AT[2] + 6] : null; } }
+    /* and as a thing that can be looked at (kit/things.js): each of them has a story of their own, by the key of who they are; nobody there, nothing lies there */
+    spot: { id: 'caller', name: 'caller', as: Object.keys(DRAWN), entire: true, get key() { return who; }, get boxes() { return who ? [[AT[0], AT[0] + SIZE[0], -1.4, high(), AT[2], AT[2] + SIZE[1]]] : []; }, get at() { return who ? [AT[0] + SIZE[0] / 2, high(), AT[2] + 6] : null; } }
   };
 }

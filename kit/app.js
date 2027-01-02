@@ -30,7 +30,7 @@ import { createFocus, createVoice } from './keys.js';
 import { byKey, byName as spotNamed } from './things.js';
 import { betAt } from '../lab/bets.js';
 import { whyAt } from '../lab/why.js';
-import { needOf, serves, whoComes } from '../lab/needs.js';
+import { needOf, serves, wantsOf, whoComes } from '../lab/needs.js';
 import { CASES, caseOf, complaint, drawnAt, handAt, isKnown, pairAt, repairAt, seenAt } from '../lab/cases.js';
 import { ADDRESSES, PLACES, LAYERS, DIVE, INSIDE, FINDINGS, MACHINES, QUESTIONS, HOME, STACK, alike, askAt, asksOf, isLong, find, has, of, onStack, placeAt, placesOf, standing } from '../lab/atlas.js';
 import { PULL, asItIs, changeOf, changedIn, changes, settable, sliderAt, withWhat } from '../lab/sliders.js';
@@ -156,9 +156,9 @@ function lowestOf() {
   }
   return lowest;
 }
-let told = '', numbers = {}, job = jobAt(set.far), follow = null;   // follow: what is taken along through every place, or null
+let told = '', numbers = {}, atIts = null, job = jobAt(set.far), follow = null;   // follow: what is taken along through every place, or null
 function tell() {
-  const reads = gate.output().reads, mine = V('up') > 0 ? null : own.find(p => p.holds(V('zoom'), V('level'), V('made')))?.values?.(), now = { ...setIn(aim.made), ...ills() }, key = `${JSON.stringify([mine ?? 0, now])}|${reads}|${follow}`;
+  const reads = gate.output().reads, mine = atIts = V('up') > 0 ? null : own.find(p => p.holds(V('zoom'), V('level'), V('made')))?.values?.(), now = { ...setIn(aim.made), ...ills() }, key = `${JSON.stringify([mine ?? 0, now])}|${reads}|${follow}`;
   if (key === told) return;
   told = key;
   const needs = lowestOf().filter(v => v > 0);
@@ -333,10 +333,12 @@ function along_(to) {
 function seek(to) { const { address, id } = splitThing(to); if (address !== here().address && !words.leads(address)) { go(to); return; } trail.step(); if (address !== here().address || !closeTo(id)) wanted = { address, id }; }
 /* whether a name stands at this very piece, and not at another of its kind */
 const beside = (at, b) => [0, 1, 2].every(k => { const room = Math.max(b[1] - b[0], b[3] - b[2], b[5] - b[4]) * 0.6; return at[k] > b[k * 2] - room && at[k] < b[k * 2 + 1] + room; });
+/* what one can do about whoever stands beside the Mind, once one knows who they are: it is offered in their story */
+const helps = { do: () => { letGo(); (ill && !ill.left ? (ill.taken ? go(HOME) : bring(ill.id, true)) : serve(!need.taken)); }, says: () => word(ill && !ill.left ? (ill.taken ? 'lab.closer.backWhole' : `lab.cases.${ill.id}.take`) : need.taken ? 'lab.needs.leave' : `lab.needs.who.${need.who}.take`) };
 /* what lies in the picture, while it stands still (kit/things.js) */
 function spotsNow() {
   const up = V('up'), open = V('open'), deep = V('deep'), zoom = V('zoom'), level = V('level');
-  if (up === 1) return open === 1 && Number.isInteger(deep) && !V('swap') ? stack.spots(deep).map(s => ({ ...s, act: s.door ? { layer: deep + 1 } : null })) : [];
+  if (up === 1) return open === 1 && Number.isInteger(deep) && !V('swap') ? stack.spots(deep).map(s => ({ ...s, act: s.door ? { layer: deep + 1 } : s.key ? helps : null, ...(s.key && { fill: { wants: wantsOf(need.taken || !ill || ill.left ? need.who : caller()) } }) })) : [];
   if (up > 0 || !Number.isInteger(level)) return [];
   const mine = own.find(p => p.holds(zoom, level, V('made')));
   if (mine) return mine.spots?.(numbers) ?? [];
@@ -359,13 +361,13 @@ const ofIts = (b, all) => { const mid = k => (b[k] + b[k + 1]) / 2; return all.l
 /* go close to a thing by its key, or to the very piece of it that was pointed at. True if it is there */
 function closeTo(id, hit = null) {
   const at = here(), spot = byKey(spotsNow(), id) ?? spotNamed(spotsNow(), id);
-  if (!spot || !thingsAt(at.address).includes(spot.id)) return false;   // on the way from one place to the next, what is in view may be the other's
+  if (!spot || spot.boxes?.length === 0 || !thingsAt(at.address).includes(spot.id)) return false;   // on the way from one place to the next, what is in view may be the other's
   let m = matter(spot), aimAt = hit?.at ?? spot.at;
   /* a piece that was pointed at, as large as it is lit; what is lit may be only its lid, so it keeps the height of the thing */
   if (hit?.whole) m = { boxes: hit.whole, rounds: [] };   // one wire was pointed at, and what stands forward is its layer
   else if (hit?.boxes?.length && !at.at.up && at.place !== 'gate' && !ofIts(hit.boxes[0], m.boxes)) { const b = hit.boxes[0], own = m.boxes.length === 1 && ['chip', 'blocks'].includes(at.place) ? m.boxes[0] : null; m = { boxes: [own ? [b[0], b[1], Math.min(b[2], own[2]), Math.max(b[3], own[3]), b[4], b[5]] : b], rounds: [] }; }
   else if (hit?.at && spot.r) m = { boxes: [], rounds: [[...hit.at, spot.r]] };
-  const key = hit?.key ?? spot.id;
+  const key = hit?.key ?? spot.key ?? spot.id;
   close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: Object.fromEntries(Object.entries({ ...spot.fill, ...hit?.fill }).filter(([k, v]) => numbers[k] !== v)), asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], visit, ...m, piece: pieceOf(m.boxes, m.rounds, aimAt, spot.entire), live: !hit?.boxes?.length && (at.level === 'idea' || (at.place === 'blocks' && at.level === 'larger')), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };
   visit.seen = again(visit.seen, `${at.address}.${spot.id}`); if (stuckTo === `${at.address}.${spot.id}`) { close.stuck = stuckAt(at.place, spot.id); visit.stuck = again(visit.stuck, close.stuck.id); tookAt = at.place; } stuckTo = ''; save(visit);
   if (fresh === spot.id) fresh = null;
@@ -613,14 +615,14 @@ let ours = 0, overPlate = null;   // ours: which of the 240 chips is gone into, 
 function look() {
   under = null; overPlate = null;
   const up = dials.value('up'), open = dials.value('open'), deep = dials.value('deep');
-  if (overName) { const s = byKey(spotsNow(), overName.id), c = here(); if (s && thingsAt(c.address).includes(s.id)) under = { ...part(c.place, s.id, { ...numbers, ...s.fill }, c.machine), boxes: s.boxes ?? [], proud: up === 1 ? 0.12 : 0, plate: up === 1, act: s.act }; }
+  if (overName) { const s = byKey(spotsNow(), overName.id), c = here(); if (s && thingsAt(c.address).includes(s.id)) under = { ...part(c.place, s.key ?? s.id, { ...numbers, ...s.fill }, c.machine), boxes: s.boxes ?? [], proud: up === 1 ? 0.12 : 0, plate: up === 1, act: s.act }; }
   else if (pointer && !(drag && drag.far > 5) && !['up', 'zoom', 'level'].some(k => dials.value(k) !== dials.target(k))) {   // on the way nothing has been pointed at
     const { o, d } = touch.ray(pointer[0], pointer[1], size[0], size[1]), zoom = dials.value('zoom'), level = dials.value('level'), v = numbers;
     const made = V('made');
     if (up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && !V('swap')) {
       const hit = stack.pick(o, d, open, deep);
       if (hit?.plate !== undefined) { overPlate = hit.plate; under = { act: { layer: hit.plate } }; }
-      else if (hit) { const s = hit.spot, y = stack.yOf(deep), at = along(o, d, hit.t); under = { ...part(LAYERS[deep].id, s.id, v, MACHINES[made].id), id: s.name, plate: true, boxes: (s.boxes ?? []).map(b => [b[0], b[1], b[2] + y, b[3] + y, b[4], b[5]]), proud: 0.12, at, act: s.door ? { layer: deep + 1 } : null }; }
+      else if (hit) { const s = hit.spot, y = stack.yOf(deep), at = along(o, d, hit.t); under = { ...part(LAYERS[deep].id, s.key ?? s.id, v, MACHINES[made].id), id: s.name, plate: true, boxes: (s.boxes ?? []).map(b => [b[0], b[1], b[2] + y, b[3] + y, b[4], b[5]]), proud: 0.12, at, act: s.door ? { layer: deep + 1 } : null }; }
     } else if (up === 0) {
       const mine = own.find(p => p.holds(zoom, level, made));
       if (mine) under = mine.pick(o, d, v);
@@ -640,7 +642,7 @@ function look() {
   words.lit(under?.key ? spotOf(under.key) ?? null : null);   // and the words that are tied to it
   if (under) under.thing = spotOf(under.key);
   if (did && !(pointer && Math.hypot(pointer[0] - did[0], pointer[1] - did[1]) < 4)) did = null;
-  frame.setTip(under?.name && !drag?.held && !(did && matchMedia('(hover: hover)').matches) && (overName ? overName.px : pointer) && !(close && spotOf(under.key) === close.id) ? { ...under, px: overName?.px ?? pointer, hint: !under.key || close ? '' : !answers(under.act) ? word('lab.closer.hint') : under.thing === under.key && hasName(under.key) ? word('lab.closer.hintName') : '' } : null);
+  frame.setTip(under?.name && !drag?.held && !(did && matchMedia('(hover: hover)').matches) && (overName ? overName.px : pointer) && !(close && spotOf(under.key) === close.id) ? { ...under, px: overName?.px ?? pointer, hint: under.hint ?? (!under.key || close ? '' : !answers(under.act) ? word('lab.closer.hint') : under.thing === under.key && hasName(under.key) ? word('lab.closer.hintName') : '') } : null);
   world.classList.toggle('can', !!(under?.act || under?.key));
 }
 function act(a) {
@@ -814,7 +816,9 @@ function lookAt(f, r, by = 1) {
   stage.setCamera({ span: f.span * by, center: f.center, tilt: clamp(f.tilt + dials.value('tilt'), 0.12, 1.45), turn: f.turn + dials.value('turn'), shade: 0.8, aside: [(r[0] + r[2]) / 2 / W - 0.5, (r[1] + r[3]) / 2 / H - 0.5] });
 }
 /* where somebody stands beside the Mind (places/plates/caller.js) there is more to see */
-const sightOf = i => { const v = viewOf(i); return i === 0 && comes_() ? { ...v, wide: 132, center: [9, v.center[1], 0] } : v; };
+/* and whoever comes does so behind the visitor's back: while the Mind is open nobody comes or goes, or its plate would slide aside under a hand */
+let someone = comes_();
+const sightOf = i => { const v = viewOf(i); return i === 0 && someone ? { ...v, wide: 132, center: [9, v.center[1], 0] } : v; };
 const over = (f, i) => ({ ...f, center: [f.center[0], f.center[1] + stack.yOf(i), f.center[2]] });
 
 /* while machines change: { before, after: whose plates lie in the pile, all the old and all the new; of: whose each layer is by now;
@@ -832,6 +836,7 @@ function changing(open, deep) {
    view goes down into it. Returns the names on it, where each plate's own name stands, and what is told beside it */
 let t = 0, stoodIn = null;   // stoodIn: the room its plate had last, for what turns into it (places/fold/index.js)
 function drawStack(dt, { up, aside, under: u = 0, hold = false, bent = false }) {
+  if (!(V('open') > 0 && V('deep') < 1)) someone = comes_();
   const open = V('open'), deep = V('deep'), e = smooth(0, 1, open), r = stoodIn = roomFor(e, aside), clear = v => smooth(0.5, 1, v), c = changing(open, deep), low = Math.floor(deep), f = deep - low;
   stack.group.visible = true; room.visible = false;
   stage.setStyle(paper);
@@ -844,7 +849,7 @@ function drawStack(dt, { up, aside, under: u = 0, hold = false, bent = false }) 
 if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.front); told.linked = { i, show: 1, grow: smooth(0, 0.8, c.front - i) }; } }
   if (question.now()) told.pace.fill(0);   // while a question is open its layer waits
   if (!drag) stack.point(open === 0 ? c.now ?? (other.length ? other : pair ?? held) : open < 0.6 && aim.open ? Math.round(aim.deep) : null, words.isOpen() ? 17 : 5);
-  stack.tick(dt, { still, pace: told.pace, linked: told.linked, busy: waits[0].busy / 100, road: setIn(aim.made).road / ROAD, push: pushOf(dials.value('supply')) / pushOf(DIALS.supply.max), clock: waits[0].pace, made: waits.at(aim.made || 1).busy / 100, set: sick() ? { ...asItIs(), answers: needOf(caller()).n, serves: 8, idle: !seeks() && caseOf(ill.id).off.includes('blocks'), ...ills() } : setIn(aim.made), strange: seeks() && !caseOf(ill.id).pairs, hottest: waits[BENEATH].hottest, of: c.after ? [c.before, c.after] : [c.before], troubles: MACHINES.map((_, m) => (sick() ? -1 : trouble(m))), need: comes_() ? { id: caller(), met: sick() ? complaint(ill.id, ill.tried).met : need.taken && servedAt(madeNow()).met } : null });
+  stack.tick(dt, { still, pace: told.pace, linked: told.linked, busy: waits[0].busy / 100, road: setIn(aim.made).road / ROAD, push: pushOf(dials.value('supply')) / pushOf(DIALS.supply.max), clock: waits[0].pace, made: waits.at(aim.made || 1).busy / 100, set: sick() ? { ...asItIs(), answers: needOf(caller()).n, serves: 8, idle: !seeks() && caseOf(ill.id).off.includes('blocks'), ...ills() } : setIn(aim.made), strange: seeks() && !caseOf(ill.id).pairs, hottest: waits[BENEATH].hottest, of: c.after ? [c.before, c.after] : [c.before], troubles: MACHINES.map((_, m) => (sick() ? -1 : trouble(m))), need: someone ? { id: caller(), met: sick() ? complaint(ill.id, ill.tried).met : need.taken && servedAt(madeNow()).met } : null });
   feel.tick(dt);
   const labels = [], push = bent ? 1 : 1 - 0.4 * smooth(0, 1, 1 - up);   // going in, the view presses on toward the plate; one that turns into its Idea stays as large as it is
   if (f < 1e-4 || open < 1) {
@@ -859,7 +864,7 @@ if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.fr
     if (w > 0.02) {
       const names = labelsOf(id, MACHINES[m].id);
       /* while one looks for what is wrong, on a small page, no name lies on the words: they are what there is to read */
-      for (const n of stack.names(i)) if ((n.name !== 'caller' || asksIn(m)) && !(sick() && small() && ['layers', 'looks'].includes(n.name))) labels.push(n.name === 'caller' ? { id: 'caller', text: whoIs(), is: 'does', do: () => (ill && !ill.left ? (ill.taken ? go(HOME) : bring(ill.id, true)) : serve(!need.taken)), at: n.at, w } : n.door ? { id: n.id, text: word(`${LAYERS[i + 1].id}.rail`), is: 'door', at: n.at, w } : { id: n.name, text: names[n.name].replace(/\{(\w+)\}/g, (_, k) => numbers[k]), at: n.at, down: n.down, w });
+      for (const n of stack.names(i)) if (!(sick() && small() && ['layers', 'looks'].includes(n.name))) labels.push(n.name === 'caller' ? { id: 'caller', text: whoIs(), ...(sick() && { is: 'does', do: () => go(HOME) }), at: n.at, w } : n.door ? { id: n.id, text: word(`${LAYERS[i + 1].id}.rail`), is: 'door', at: n.at, w } : { id: n.name, text: names[n.name].replace(/\{(\w+)\}/g, (_, k) => numbers[k]), at: n.at, down: n.down, w });
     }
     const pins = labels.map(l => ({ ...l, px: stage.project(...l.at) })), ends = LAYERS.map((_, k) => stack.cornersOf(k).map(c => stage.project(...c) ?? [0, 0]));
     /* the plates change where they lie: the pile with the old ones, and over it the pile with the new, down to where the wave is */
@@ -1106,7 +1111,8 @@ function tick(now) {
   if (served?.met && settled_ && visit.helped.at(-1) !== need.who) { visit.helped = again(visit.helped, need.who); save(visit); }
   const yours_ = which === BENEATH ? { own: 1, ...experiment(), ways: set.ways, answers: set.answers, high: set.high } : null;
   const begins = building && !wrong_ && !whole && !served.met && !moved(which).length;   // whoever builds for somebody and has set nothing yet: where they come to, it is said and shown what a hand can take hold of. Said until what the hand did stands in its place
-  words.hand(((begins || (building && !wrong_ && !served.met && move?.at === c.address)) && handAt(need.who, c.address)) || (MACHINES[which].job && (setIn(which).turn ? said.turns : !lesson.taught && said.fresh)) || '');   // and shown by turns, or not taught at all, it asks for something else
+  const came = said.pulled && lesson.came();   // or what came of the hand that held a piece of it
+  words.hand(((begins || (building && !wrong_ && !served.met && move?.at === c.address)) && handAt(need.who, c.address)) || (came && word(`${MACHINES[which].id}.says.${c.place}.pulled.${came.id}`, { n: String(came.n), m: String(8 - came.n), p: String(came.p) })) || (MACHINES[which].job && (setIn(which).turn ? said.turns : !lesson.taught && said.fresh)) || '');   // and shown by turns, or not taught at all, it asks for something else
   const brings = ill && !ill.left && !need.taken && (wrong_ || (whole && comes && !didTell)) ? { who: caller(), wrong: ill.id, fresh: wrong_ && !ill.seen.length, open: wrong_ && wonders(), ...(wrong_ && complaint(ill.id, ill.tried)) } : null;
   words.probe(wrong_ && !whole ? readingAt(c.place) : null);
   words.need(brings ? (whole ? brings : null) : whole && comes && (building || !didTell) ? { who: need.who, ...served, ...(building && { sent: !!need.sent, link: yours_ }) } : null, brings ? (!whole && settled_ ? brings : null) : !whole && building && settled_ ? { who: need.who, ...served } : null);
@@ -1144,7 +1150,7 @@ function tick(now) {
   const did = changed().length > 0, mineAt = changed(), old_ = A?.old ?? [], eye = differs(), gathered = up < 1 ? 1 : Math.max(smooth(0, 1, open), smooth(0, 0.8, small() ? 0 : read)), of_ = A?.of ?? Array(COUNT).fill(which), ends = A?.ends ?? null, column = ends && !small() ? Math.max(...LAYERS.map((_, i) => stage.project(...stack.edgeOf(i))?.[0] ?? 0)) + (comes_() ? 92 : 54) : null, stuck = of_.findIndex((m, i) => trouble(m) === i && (V('made') === aim.made ? m === which : true));
   spine.update({ gathered, ends, foot: floor, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: wrong_ ? -1 : stuck, there: !whole && here_.layer === stuck, ...(wrong_ && { seen: LAYERS.flatMap((p, i) => (ill.seen.includes(p.id) ? [i] : [])), odd: seeks() ? LAYERS.flatMap((p, i) => (ill.seen.includes(p.id) && seenAt(ill.id, p.id, partsAt(p.id)).odd ? [i] : [])) : wonders() ? [] : null }), show: (1 - Math.min(1, Math.max(small() || whole ? read : 0, ask * 1.5) * 3)) * smooth(0.55, 1, V('apart')) , width: up > 0.5 || level > 2.5 ? '' : wide(B.span), wires, named: open < 0.5 ? (eye.length ? eye : named ?? overPlate) : null, active: A?.active ?? null, within: up < 0.5, ways: beside_, takes: LAYERS.map((p, i) => (wrong_ ? { much: ill.seen.includes(p.id) ? seenAt(ill.id, p.id, partsAt(p.id)).note : '', of: '', new: false } : eye.includes(i) ? { ...takesNow(p.id, eyed), new: true } : { ...takesNow(p.id, of_[i]), old: old_.includes(i), new: MACHINES[of_[i]].changes.includes(p.id) || (!of_[i] && mineAt.includes(p.id)), mine: changed(of_[i]).includes(p.id) })) });
   const stands_ = sliderAt(c.address), what = tries ?? stands_ ?? 'supply';
-  frame.setControl({ rests: whole && !lawless && set.answers === 1 && !changed(which).length, none: !tries && !stands_, stopped: up < 0.5 && own.some(p => p.stops?.()), races: what === 'answers' || MACHINES.some(m => what in changes(m.id)), moved: changed(which).length > 0, several: moved(which).includes('share') || waits[which].share > 1 || (whole && waits.some(w => w.share > 1)), what, v: set[what], all: set, beside: inReal, changed: did && withWhat(moved(), set), note: (whole ? moved(which).length > 1 : moved(which).length > 0 && !moved(which).includes(what)) ? null : PULL[moved(which).includes(what) ? what : move && move.made === which && moved(which).includes(move.k) ? move.k : moved(which).at(-1) ?? what].tells?.(waits[which], { ...answer, lined: stack.plate(0).lined?.() }) ?? null, unreal: !!lawless, work: what !== 'answers' && set.answers > 1 ? set.answers : 0, dare: id => (lawless || building || calling || (whole && !changed(which).length) ? null : dared(id, which, what !== 'answers', whole || moved(which).includes(what) || !changed(which).length)), runs: { today: did && which && !whole ? null : untouched, changed: did ? waits[0] : null, ...Object.fromEntries(MACHINES.slice(1).map((m, i) => [m.id, !whole && !which && (did || up <= 0.5) ? null : { ...waits[i + 1], altered: moved(i + 1).length && (moved(i + 1).every(k => PULL[k].ages) ? 'older' : 'altered') }])) }, which: which ? MACHINES[which].id : did ? 'changed' : 'today', left: column, gathered, job: MACHINES[which].job && !whole ? { said: word(`${MACHINES[which].id}.job.said`, { n: lesson.right() }), of: word(`${MACHINES[which].id}.job.of`), part: lesson.right() / 8 } : null });
+  frame.setControl({ rests: whole && !lawless && set.answers === 1 && !changed(which).length, none: !tries && !stands_, stopped: up < 0.5 && own.some(p => p.stops?.()), races: what === 'answers' || MACHINES.some(m => what in changes(m.id)), moved: changed(which).length > 0, several: moved(which).includes('share') || waits[which].share > 1 || (whole && waits.some(w => w.share > 1)), what, v: set[what], all: set, own: atIts?.[what], beside: inReal, changed: did && withWhat(moved(), set), note: (whole ? moved(which).length > 1 : moved(which).length > 0 && !moved(which).includes(what)) ? null : PULL[moved(which).includes(what) ? what : move && move.made === which && moved(which).includes(move.k) ? move.k : moved(which).at(-1) ?? what].tells?.(waits[which], { ...answer, lined: stack.plate(0).lined?.() }) ?? null, unreal: !!lawless, work: what !== 'answers' && set.answers > 1 ? set.answers : 0, bound: need.taken || sick(), dare: id => (lawless || building || calling || (whole && !changed(which).length) ? null : dared(id, which, what !== 'answers', whole || moved(which).includes(what) || !changed(which).length)), runs: { today: did && which && !whole ? null : untouched, changed: did ? waits[0] : null, ...Object.fromEntries(MACHINES.slice(1).map((m, i) => [m.id, !whole && !which && (did || up <= 0.5) ? null : { ...waits[i + 1], altered: moved(i + 1).length && (moved(i + 1).every(k => PULL[k].ages) ? 'older' : 'altered') }])) }, which: which ? MACHINES[which].id : did ? 'changed' : 'today', left: column, gathered, job: MACHINES[which].job && !whole ? { said: word(`${MACHINES[which].id}.job.said`, { n: lesson.right() }), of: word(`${MACHINES[which].id}.job.of`), part: lesson.right() / 8 } : null });
   /* what one word takes here: at the whole stack the column says it, and where there is no room for one, for the layer that
      moves; go to a layer or into it, and its line comes along */
   const teller = !whole ? here_.layer ?? null : small() ? A?.active ?? null : null;

@@ -33,12 +33,12 @@ export function createSpine(host, { onGo, onHome, onOver }) {
     /* from the lab to where things are made, and back, each name goes to its own place (kit/style.css, "flight") */
     b.style.viewTransitionName = `layer-${i}`; take.style.viewTransitionName = `take-${i}`; take.style.viewTransitionClass = 'words';
     root.append(b, take);
-    return { b, take, much, of, note, wide: 0, said: '', swap: 0 };
+    return { b, take, much, of, note, name: called, wide: 0, said: '', swap: 0 };
   });
   root.append(home, mark, across, held);
   host.append(root);
   /* a finger on the list of a narrow page: the layer it lies at, or null */
-  let held_ = null, listed = 0, rows = { top: 0, row: 1, on: false };
+  let held_ = null, listed = 0, homeWide = 0, rows = { top: 0, row: 1, on: false };
   const under = e => Math.max(0, Math.min(names.length - 1, Math.round((e.clientY - rows.top) / rows.row)));
   root.addEventListener('pointerdown', e => { if (!rows.on || !e.target.closest('.spine-name')) return; held_ = under(e); root.setPointerCapture(e.pointerId); });
   root.addEventListener('pointermove', e => { if (held_ !== null) held_ = e.clientX > 220 ? -1 : under(e); });
@@ -64,12 +64,12 @@ export function createSpine(host, { onGo, onHome, onOver }) {
   return {
     root,
     /* where the list at the left stands, for the names in the picture to keep off it: its names, each with what was found there, and where a name is not seen its mark. And on a narrow page the plate of that layer, by its corners */
-    taken: () => (shown.out ? names.map((n, i) => { const y = rows.top + i * rows.row, note = n.note.offsetWidth, wide = getComputedStyle(n.b.lastChild).opacity > 0.1 ? Math.max(n.wide, note && n.wide - n.note.parentNode.offsetWidth + note) : 40; return { x0: 0, x1: shown.left + 4 + wide * shown.k, y0: y - 11, y1: y + (note ? 22 : 11) }; }).concat(shown.plate ?? []) : []),
+    taken: () => (shown.out ? names.map((n, i) => { const y = rows.top + i * rows.row, note = n.note.offsetWidth, wide = !n.aloft && getComputedStyle(n.b.lastChild).opacity > 0.1 ? Math.max(n.wide, note && n.wide - n.note.parentNode.offsetWidth + note) : 40; return { x0: 0, x1: shown.left + 4 + wide * shown.k, y0: y - 11, y1: y + (note ? 22 : 11) }; }).concat(shown.plate ?? []) : []),
     /* gathered: 0 beside the plates, 1 at the left; ends: for each plate, where its left and its right corner lie on the
        page; column: where the column begins, from the left, or null where there is no room for it; at: which layer, between
        two of them too; problem: the layer it is at, or -1; show: 0 to 1; width: how wide the picture is, in words, inside a
        layer; foot: where the words begin, on a narrow page, or null where they are not in the way; there: the layer in view is the one it is at, and its caption says so; wires: the name of the wires it stands at, between two layers, or ''; named: what is being pointed at, or all that is other in the machine that is; active: the layer that moves just now,
-       or null when none is singled out; odd, seen: while something is wrong, the layers where that shows, or null once it is right, and those looked at; takes: for each layer { much, of, new, old: it is said of the machine that goes, and is not read any more }; ways: the layers over and under this one, by their numbers, or null; within: inside a layer the picture fills the page, so on a narrow one only the layer in view keeps its name, or they lie on it */
+       or null when none is singled out; odd, seen: while something is wrong, the layers where that shows, or null once it is right, and those looked at; takes: for each layer { much, of, new, old: it is said of the machine that goes, and is not read any more }; ways: the layers over and under this one, by their numbers, or null; within: inside a layer the picture fills the page, so on a narrow one only the layer in view keeps its name, and that goes up beside the way back to the stack, or it lies on the picture; the wires have no name there, and the layers over and under them keep theirs */
     update({ gathered, ends, foot = null, column, at, problem, there, show, width, wires, named, active, takes, ways = null, within = false, odd = null, seen: seen_ = null }) {
       const W = host.clientWidth, H = host.clientHeight, small = W <= 900, lying = small && H <= 480 && W > H * 1.3, high = !small ? 0 : Math.max(seen_ ? (lying ? 102 : 128) : 0, lying ? 70 : foot === null ? H * 0.345 - 119 : Math.min(H * 0.345 - 119, foot - 20 - 7 * 17)), row = lying ? Math.min(34, (H - (seen_ ? 70 : 80) - high) / 7) : small ? (foot === null ? 34 : Math.max(17, Math.min(34, (foot - 20 - high) / 7))) : ROW, left = small ? 12 : LEFT, top = small ? high : H * 0.47 - 3.5 * row, list = small && held_ !== null, k = mix(1, list ? 0.95 : small ? 0.78 : 0.8, gathered), here = Math.round(at), out = Math.max(0, gathered * 8 - 7);   // what stands beside the names comes once they have arrived
       if (`${ways}` !== beside_) { beside_ = `${ways}`; names.forEach((n, i) => { n.b.classList.toggle('up', ways?.[0] === i); n.b.classList.toggle('down', ways?.[1] === i); }); measure(); }   // their arrows take room
@@ -86,7 +86,10 @@ export function createSpine(host, { onGo, onHome, onOver }) {
         n.y = y;
         n.b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%) scale(${k.toFixed(3)})`;
         n.b.style.setProperty('--g', gathered.toFixed(3));
-        if (small) { const by = Math.max(0, Math.min(1, within ? 1.6 * (1 - Math.abs(at - i)) : 2 - Math.abs(at - i))); n.b.style.setProperty('--by', by.toFixed(3)); n.b.classList.toggle('beside', by > 0.5); }   // on a narrow page there is room for these names
+        const aloft = small && within && !wires && !seen_ && !list;
+        if (n.aloft !== aloft) { n.aloft = aloft; n.b.classList.toggle('aloft', aloft); if (aloft) homeWide = home.offsetWidth; }
+        if (aloft) n.name.style.translate = `${((24 + homeWide - x) / k - 26 - 9).toFixed(1)}px ${((25 - y) / k).toFixed(1)}px`; else if (n.name.style.translate) n.name.style.translate = '';
+        if (small) { const by = Math.max(0, Math.min(1, aloft ? 1 - 2.5 * Math.abs(at - i) : within ? 1.6 * (1 - Math.abs(at - i)) : 2 - Math.abs(at - i))); n.b.style.setProperty('--by', by.toFixed(3)); n.b.classList.toggle('beside', by > 0.5); }   // on a narrow page there is room for these names
         n.b.setAttribute('aria-current', gathered > 0.5 && here === i && !wires ? 'true' : 'false');
         for (const e of [n.b, n.take]) { e.classList.toggle('hot', i === problem && !(eyes && named.includes(i)));   /* what another machine does about it is no problem */ e.classList.toggle('over', eyes ? named.includes(i) : (list ? held_ : named) === i); e.classList.toggle('rests', gathered < 0.5 && active !== null && active !== i); }
         n.take.classList.toggle('tells', eyes ? named.includes(i) : told === i);

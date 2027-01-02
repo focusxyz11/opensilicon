@@ -103,7 +103,7 @@ test('on a phone the layer in view and the two beside it are named, each once: t
   });
 });
 
-test('on a phone the list of machines lies over the names under it; their lines can be compared, and one that leaves all others far behind is drawn broken; and inside a layer only that layer’s name lies on the picture', { skip }, async () => {
+test('on a phone the list of machines lies over the names under it; their lines can be compared, and one that leaves all others far behind is drawn broken; and inside a layer only that layer is named, beside the way back and not on the picture', { skip }, async () => {
   await visit('#stack', { width: 390, height: 844 }, async (page, frames) => {
     await frames(30); await page.click('.which'); await page.waitForFunction(() => !document.querySelector('.which-list').hidden);
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.which-list b')].filter(b => { const r = b.getBoundingClientRect(); return !document.querySelector('.which-list').contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2)); }).map(b => b.textContent)), []);
@@ -111,6 +111,10 @@ test('on a phone the list of machines lies over the names under it; their lines 
     const whole = lines.filter(l => !l.broken), each = whole.map(l => l.long / l.n); assert.ok(whole.length >= 4 && lines.length - whole.length <= 1 && Math.max(...each) < 1.1 * Math.min(...each) && Math.min(...lines.map(l => l.long)) > 12, JSON.stringify(lines));
     await page.evaluate(() => window.__lab.be('chip/idea')); await frames(60);
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.spine-name > b')].filter(e => getComputedStyle(e).opacity > 0.1).map(e => e.firstChild.textContent)), ['Chip']);
+    for (const w of [390, 360]) { await page.setViewportSize({ width: w, height: w === 390 ? 844 : 640 }); for (const a of ['machine/real', 'package/real', 'blocks/larger', 'switch/real']) { await page.evaluate(a => window.__lab.be(a), a); await frames(60); await page.waitForTimeout(500); const r = await page.evaluate(() => { const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, n = [...document.querySelectorAll('.spine-name > b')].find(e => getComputedStyle(e).opacity > 0.9); return { name: box(n), home: box(document.querySelector('.spine-home')), look: box([...document.querySelectorAll('#frame button')].find(b => b.textContent === 'Look')), ask: box(document.querySelector('.big-ask')) }; }); assert.ok(r.name[0] >= r.home[2] && r.name[2] < r.look[0] && r.name[3] <= r.ask[1], `${a} at ${w}: it stands beside the way back, and not on the picture: ${JSON.stringify(r)}`); } }
+    /* and beside what is read nothing black lies on the picture: one goes on down by reading */
+    await page.evaluate(() => window.__lab.be('mind/stack')); await frames(10); await page.evaluate(() => [...document.querySelectorAll('#frame button')].find(b => b.textContent === 'Read').click()); await page.waitForFunction(() => document.body.classList.contains('reading'), null, { timeout: 60000 }); await frames(60);
+    const names = await page.evaluate(() => [...document.querySelectorAll('.label')].filter(e => +e.style.opacity > 0.5).map(e => e.className)); assert.ok(names.length && !names.some(c => c.includes('door')), names.join());
   });
 });
 

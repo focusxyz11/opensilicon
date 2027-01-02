@@ -2,7 +2,7 @@
    under the pointer with what a click there does. now(): the picture as it stands (places/mind/index.js). */
 
 import { mix, smooth } from '../stack/parts.js';
-import { WORDS, BACK, LAST, landsOn } from '../../engines/next.js';
+import { WORDS, BACK, LAST, landsOn, swapOf } from '../../engines/next.js';
 import { first, onLevel } from '../../kit/touch.js';
 import { part, word } from '../../words/index.js';
 import { STEP, TILE, TOP, FOOT, DEEP, DRAWN, footOf, nearTo, thick } from './table.js';
@@ -11,18 +11,19 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
   const is = w => word(`mind.knows.${WORDS[w]}`), told = w => (WORDS[w] === 'stop' ? word('mind.stop') : word('mind.quoted', { word: is(w) })), ofHundred = c => (c > 0 && c < 0.005 ? word('lab.numbers.lessThanOne') : String(Math.round(c * 100)));
   function telling() {
     const { row, covered, mind, chances, bits, said } = now();
-    if (said) return { on: true, text: word(`mind.telling.${said.mine ? 'chose' : 'said'}`, { word: told(said.word), chance: ofHundred(said.how) }) };
-    const most = mind.looks.indexOf(Math.max(...mind.looks)), likely = chances.indexOf(Math.max(...chances)), fill = { most: told(row[most]), last: told(row[LAST]), likely: told(likely), chance: ofHundred(chances[likely]), bits: word('lab.numbers.bits', { n: bits }) };
+    if (said && !said.turned) return { on: true, text: word(`mind.telling.${said.mine ? 'chose' : 'said'}`, { word: told(said.word), chance: ofHundred(said.how) }) };
+    const most = mind.looks.indexOf(Math.max(...mind.looks)), likely = chances.indexOf(Math.max(...chances)), fill = { most: told(row[most]), last: told(row[LAST]), likely: told(likely), chance: ofHundred(chances[likely]), word: said && told(said.word), bits: word('lab.numbers.bits', { n: bits }) };
     const gone = row.filter((_, i) => covered[i]).map(told);   // one or two are named, more are counted
-    return { on: false, text: word(`mind.telling.${!(mind.looks[most] > 0) ? 'blind' : gone.length ? ['without', 'withoutTwo'][gone.length - 1] ?? 'withoutMore' : bits < 16 ? 'coarse' : 'waits'}`, { ...fill, gone: gone[0], too: gone[1], n: String(gone.length) }) };
+    return { on: !!said, text: word(`mind.telling.${said ? 'turned' : !(mind.looks[most] > 0) ? 'blind' : gone.length ? ['without', 'withoutTwo'][gone.length - 1] ?? 'withoutMore' : bits < 16 ? 'coarse' : 'waits'}`, { ...fill, gone: gone[0], too: gone[1], n: String(gone.length) }) };
   }
 
   const topOf = m => [m.position.x, m.position.y + TILE[1] * m.scale.y, m.position.z];
   function labels() {
-    const { row, seen, falls, finer, step: at, share, reach, lay, small, px, visible } = now();
+    const { row, seen, turns, falls, finer, step: at, share, reach, lay, small, px, visible } = now();
     if (!visible || !lay) return [];
     const name = k => ({ id: k, text: word(`mind.labels.${k}`) }), out = [], token = { is: 'token', on: true }, [x0, x1, z0, z1] = lay.strip, fits = w => smooth(0.7, 0.86, TILE[0] * px / (is(w).length * 6.4 + 4));   // a word that is wider than its tile is left out
-    for (let i = 0; i < BACK; i++) out.push({ id: 'words', text: is(row[i]), ...token, press: key => (key === ' ' ? cover : turn)(i), at: topOf(tiles[i]), w: fits(row[i]) * (i ? 1 : 1 - (at === 'shift' ? smooth(0, 0.4, share) : 0)) * mix(0.8, 1, seen.there[i]) * (1 - seen.down[i]) });
+    for (let i = 0; i < BACK; i++) { const t = seen.turns[i], u = t ? Math.min(1, t.for / turns) : 1, w = u < 0.5 ? t.was : row[i];   // one that is being changed goes down with its tile, and the other comes up
+      out.push({ id: 'words', text: is(w), ...token, press: key => (key === ' ' ? cover : turn)(i), at: topOf(tiles[i]), w: fits(w) * smooth(0.06, 0.3, Math.abs(u - 0.5)) * (i ? 1 : 1 - (at === 'shift' ? smooth(0, 0.4, share) : 0)) * mix(0.8, 1, seen.there[i]) * (1 - seen.down[i]) }); }
     out.push({ id: 'next', text: is(falls), ...token, at: topOf(tiles[BACK]), w: tiles[BACK].visible ? fits(falls) : 0 });
     WORDS.forEach((k, w) => { const [a, b] = middle(w), need = is(w).length * 6.4 + 6; out.push({ id: 'chances', text: is(w), ...token, press: () => say(w), at: [(a + b) / 2, TOP + DEEP, (z0 + z1) / 2], w: smooth(need - 3, need + 4, (b - a) * px) * (w === falls && ['lands', 'goes'].includes(at) ? 0 : seen.up[w]) }); });
     /* the names of the parts, each where nothing else is written */
@@ -44,8 +45,8 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
   function find(o, d, v) {
     const { row, covered, mind, chances, seen, lay, small, px } = now();
     const n = Math.hypot(...d), dir = d.map(x => x / n), hit = first(o, dir, row.map((_, i) => tileBox(i, 0.4)));
-    /* once a hand has touched it, it is known what a click does, and nothing lies over the row any more */
-    if (hit) return { ...named('words', v), ...(now().mine ? { name: '' } : {}), boxes: [tileBox(hit.i)], proud: 0.2, act: { do: () => turn(hit.i) } };
+    /* what a click makes of it stands over the row, so that it covers none of the words; under a finger, which has clicked by then, the row itself says it */
+    if (hit) { const i = hit.i, to = covered[i] ? 'covered' : 'turns', p = named('words', v, to, { word: told(covered[i] ? row[i] : swapOf(row, i)) }), [x, z] = lay.at(i), at = onLevel(o, dir, TOP + TILE[1]), [a, b] = [at?.[2], z - TILE[2] / 2].map(q => stage.project?.(x, TOP + TILE[1], q)?.[1]); return { ...p, hint: '', ...(now().mine ? small ? { name: '' } : { line: '' } : {}), lift: Math.max(0, a - b) || 0, boxes: [tileBox(i)], proud: 0.2, act: { do: () => turn(i) } }; }
     const look = i => ({ ...named('looks', v, covered[i] ? 'covered' : 'look', { word: told(row[i]), n: ofHundred(mind.looks[i]) }), boxes: [tileBox(i)], proud: 0.2, act: { do: () => cover(i) } });
     const g = onLevel(o, dir, TOP), near = looks.ways().map((w, i) => [nearTo(w, o, dir) - (covered[i] ? 1.2 : thick(mind.looks[i])), i]).sort((a, b) => a[0] - b[0])[0];
     /* on a phone all looks run through one lane, and a finger means the end that is nearest to it */
