@@ -1,9 +1,12 @@
 /* The big questions whose pictures are played with physics, nature, bits and a wafer: none is met before it is touched, or by one
    blind move, on any visit; and each is met in more than one way. */
 
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { runEngine } from '../engines/contract.js';
+import { word } from '../words/index.js';
+import { serve } from './serve.mjs';
+import { open } from './screen.mjs';
 import rule, { CELLS, HOW, LEAST, LIMIT, NEAR, NEVER } from '../engines/rule.js';
 import sums, { COMMON, STREAMS, asInput } from '../engines/sums.js';
 import wafer, { CUT, FASTER, HELPS, HOT, THROWN, WAFERS } from '../engines/wafer.js';
@@ -152,4 +155,22 @@ test('the scale is even as far as almost all has ended, goes back and forth with
 
 test('a press on the whole picture looks there from close: at rows that were run, never beyond them, and the place at work is there', () => {
   for (const [c, row] of [[0, 0], [100, 60], [200, 119], [37, 300]]) { const s = { asks: 3 }; look(s, c, row, 7, PAGE); assert.equal(s.mid, c); assert.ok(s.from >= 0 && s.from + 7 <= PAGE); assert.deepEqual([s.seen[0] + (CELLS >> 1), s.asks], [c, -1]); assert.ok(s.seen[1] > s.from); }
+});
+
+/* in a real browser; where there is none it is skipped */
+const browser = await open().catch(() => null), LONG = { timeout: 60000 }; after(() => browser?.close());
+test('the rows wait until something was said: a pull on the dot runs none and asks for the flag; then the flag, the dot, and it is won, on a wide page and with a small one', { skip: browser ? false : 'no browser here' }, async () => {
+  const server = await serve(), L = k => word(`questions.nature.labels.${k}`);
+  try {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const page = await browser.newPage({ viewport: { width, height } }), wrong = []; page.on('pageerror', e => wrong.push(e.message));
+      await page.addInitScript(() => { const C = CanvasRenderingContext2D.prototype, { arc, roundRect } = C, mine = c => c.canvas.classList.contains('ask-picture'); C.arc = function (x, y, r) { if (mine(this) && r === 10) window.__dot = [x, y]; return arc.apply(this, arguments); }; C.roundRect = function (x, y, w, h) { if (mine(this)) window.__flag = [x + w / 2, y + h / 2]; return roundRect.apply(this, arguments); }; });
+      await page.goto(`${server.url.split('#')[0]}#ask-nature-read`); await page.waitForFunction(() => window.__lab?.ready && window.__lab.question.now() === 'nature' && window.__lab.question.whole(), null, LONG); await page.evaluate(() => { window.__lab.stage.render = () => {}; const P = document.querySelector('.ask-pane'), e = P.querySelector('section[data-scene=try]'); P.scrollTop += e.getBoundingClientRect().top - P.getBoundingClientRect().top - P.clientHeight * (innerWidth <= 900 ? 0.62 : 0.3); });
+      await page.waitForFunction(() => window.__lab.question.worlds.now().scene === 'try' && document.querySelector('.ask-reads b') && window.__dot && window.__flag, null, LONG); await page.waitForTimeout(900);
+      const pull = async (what, rows) => { const [x, y, far] = await page.evaluate(async ([k, [from, to]]) => { const r = document.querySelector('.ask-picture').getBoundingClientRect(), { PAGE, share } = await import('/questions/nature.js'), end = r.height - (r.height > 400 ? 24 : 20), tall = (end - window.__first) / (1 - share(PAGE)), p = window[k]; return [r.x + p[0], r.y + p[1], tall * (share(to) - share(from))]; }, [what, rows]); await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + far, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(500); };
+      const says = () => page.evaluate(() => [document.querySelector('.ask-reads b').textContent, document.querySelector('.ask-verdict').textContent, document.querySelector('.ask-verdict').classList.contains('won')]); await page.evaluate(() => { window.__first = window.__dot[1]; });
+      await pull('__dot', [PAGE, 400]); assert.deepEqual(await says(), [String(PAGE), L('first'), false], `${width}`);
+      await pull('__flag', [330, 202]); assert.deepEqual((await says()).slice(1), [L('run'), false]); await pull('__dot', [PAGE, 400]); const [rows, , won] = await says(); assert.ok(rows === '202' && won, `${width}: ${rows}`); assert.deepEqual(wrong, []); await page.close();
+    }
+  } finally { server.close(); }
 });

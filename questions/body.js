@@ -3,7 +3,8 @@
    edge as far as the hands have felt it: for the rest they take the stone to be round, which is the dashed line, with its name.
    Where that line begins, at the back, its name stands too, as at the thumb what it does, and it shows to both sides where it goes, until it is pulled or the thing rises.
    It is lifted twice: with hard fingers, which have to feel nearly all of it, and with soft ones. What the hard ones had felt when it rose stays on the edge as a grey line with its name, under the
-   blue one, so that the two can be compared on the thing itself. All that is felt can be forgotten there, and felt anew. The first time the thumb can be taken only once hard fingers have lifted it.
+   blue one, so that the two can be compared on the thing itself. All that is felt can be forgotten there, and felt anew. The first time the thumb can be taken only once hard fingers have lifted it. When the fingers are soft and do not reach,
+   the hand that can be pulled in says so; and what rises for a moment under a hand that goes on is not counted.
    A finger that does not touch leaves a gap and is pale, the more it carries the deeper is its tip, and one that presses too
    hard is hot. As soon as its weight is carried and nothing is pressed too hard, it
    rises. The second time a fruit lies there, which is soon crushed, and the third a wet stone. */
@@ -13,7 +14,7 @@ import { pct, whole } from '../kit/say.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, TURN = 2 * Math.PI, HAND = [2.25, 1.97], CLOSE = [2, 1.7];   // HAND: how far out the knuckles lie at the start, and CLOSE how far they come in for so much more pressing, so that a hand has room to feel its way: on a wide page, and on a narrow one
 const softAt = t => SOFT[0] * (SOFT[1] / SOFT[0]) ** t, bentOf = soft => Math.log(soft / SOFT[0]) / Math.log(SOFT[1] / SOFT[0]), BENT = 0.83, BEGINS = [0.03, 0.08];
-const H = hands('body', { soft: BEGINS[0], squeeze: BEGINS[1], at: 0, one: 0, other: 0, felt: false, bent: false, thumb: false, hardly: -1, softly: -1, band: null }, (u, v, s) => { s.soft = softAt(u); s.squeeze = Math.min(SQUEEZE[1], mix(...SQUEEZE, v)); });   // one, other: how far the edge was felt, either way round, and at: where the hand is on it; hardly, softly: the least that hard fingers, and soft ones, had felt when it rose, -1: it has not; band: where that was, either way round
+const H = hands('body', { soft: BEGINS[0], squeeze: BEGINS[1], at: 0, one: 0, other: 0, felt: false, bent: false, pulled: false, thumb: false, hardly: -1, softly: -1, band: null }, (u, v, s) => { s.soft = softAt(u); s.squeeze = Math.min(SQUEEZE[1], mix(...SQUEEZE, v)); });   // one, other: how far the edge was felt, either way round, and at: where the hand is on it; hardly, softly: the least that hard fingers, and soft ones, had felt when it rose, -1: it has not; band: where that was, either way round
 let rose = 0;
 /* the hand goes along the edge. What it has felt stays felt, also when it goes back, or over the start to the other side */
 export function feels(s, d) {
@@ -45,7 +46,7 @@ export default {
   input: (u, v) => { const s = H.state(u, v), kind = s.turn % KINDS.length; return { soft: s.soft, squeeze: s.squeeze, knows: s.one >= s.other ? s.one : -s.other, also: Math.min(s.one, s.other), hardly: s.hardly, softly: s.softly, kind, ...asInput(outlineOf(kind)) }; },
   read: (o, say) => ({ reads: [[pct(Math.min(o.values.carried < 1 ? 0.99 : 1, o.values.carried), 0), 'carried', o.values.carried < 1], [pct(o.felt, 0), 'knows', over(o) && !o.stiff], o.hardly < 0 ? [whole(o.values.hard), 'hard', o.values.hard > 0] : [pct(o.hardly, 0), 'had']], score: null, said: o.passes ? say('labels.gave', { hard: pct(o.hardly, 0), soft: pct(o.softly, 0) }) : '' }),
   draw: H.draw((g, o, say, i, h) => {
-    keeps(h.s, o);
+    if (!h.held) keeps(h.s, o);   // what rose for a moment under a hand that went on was not lifted
     const { P, B, W, c, lab } = g, wide = B.w > 560, tilt = wide ? 0.66 : 0.8, s = Math.min((B.h + 40) / (4.2 * tilt + 1.4), B.w / (wide ? 4.5 : 4.9)), cx = B.x + B.w / 2, thick = 0.4, mid = 0.15;
     /* it rises at once, and stays up as long as it holds. What the pointer has never moves by itself: meanwhile it is the
        ground that sinks away, or comes back up; and when that lets go, the whole goes where it belongs */
@@ -111,7 +112,7 @@ export default {
     /* hard fingers have lifted it, and soft ones may not feel as much: where the line began one press forgets all of it */
     if (much > 0.01) {
       const [x0, y0] = at(FROM, edge(FROM)), text = say('labels.anew'); c.save(); c.globalAlpha = much; c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(text).width + 24, x = x0 - w / 2, y = Math.max(4, y0 - Math.max(74, 0.8 * s)), on = over(o) && h.hold('anew', { on: [x - 4, y - 6, w + 8, 42], at: [x0, y + 15], press: forgets });
-      g.line([[x0, y + 30], [x0, y0 - 13]], P.accent, 1.4, null, much); c.beginPath(); c.roundRect(x, y, w, 30, 15); c.fillStyle = on ? P.accent : '#fffefa'; c.fill(); c.strokeStyle = P.accent; c.lineWidth = 1.5; c.stroke(); c.fillStyle = on ? '#fff' : P.accent; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x0, y + 15.5); c.restore();
+      g.line([[x0, y + 30], [x0, y0 - 13]], P.accent, 1.4, null, much); c.beginPath(); c.roundRect(x, y, w, 30, 15); const now = on || !o.stiff; c.fillStyle = now ? P.accent : '#fffefa'; c.fill(); c.strokeStyle = P.accent; c.lineWidth = 1.5; c.stroke(); c.fillStyle = now ? '#fff' : P.accent; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x0, y + 15.5); c.restore();
     }
     /* then the band has its name there, on the side to which more of it lies */
     const told = band * (1 - much); if (h.s.band && told > 0.01) { const way = h.s.band[0] >= h.s.band[1] ? 1 : -1, a = FROM + 0.45 * way; name(at(a, edge(a)), -way, -1, say('labels.had'), told, P.ink); }
@@ -121,7 +122,7 @@ export default {
     const OUT = wide ? 0.62 : 0.4, away = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
     SIDES.forEach((hand, side) => {
       const { put } = shapes[side * 5], grip = on(put(R + OUT, 0.06)), out = Math.cos(hand.from), aside = (grip[0] - cx) / s - out * R, arm = palms[side].arm.map(q => on(q)), palm = palms[side].palm.map(l => l.map(q => on(q)));
-      h.hold(side ? 'left' : 'hand', { at: grip, by: [s / 25, 0], near: p => dots.every(q => far(p, q) >= 24) && (arm.some((q, k) => k && away(p, arm[k - 1], q) < 0.34 * s) || palm.some(l => away(p, ...l) < 0.27 * s)), to: ([x], z) => { z.squeeze = clamp(BEGINS[1] + (HOME - ((x - cx) / s - aside) / out) / GOES, ...SQUEEZE); } });
+      h.hold(side ? 'left' : 'hand', { at: grip, by: [s / 25, 0], near: p => dots.every(q => far(p, q) >= 24) && (arm.some((q, k) => k && away(p, arm[k - 1], q) < 0.34 * s) || palm.some(l => away(p, ...l) < 0.27 * s)), to: ([x], z) => { z.pulled = true; z.squeeze = clamp(BEGINS[1] + (HOME - ((x - cx) / s - aside) / out) / GOES, ...SQUEEZE); } });
       if (!side) { const bar = [on(put(R + OUT, -0.16)), on(put(R + OUT, 0.28))]; g.line(bar, '#f5f2eb', 14); g.line(bar, P.accent, 8); }   // lies across the hand, and is of one kind with the dots
     });
     if (o.hardly >= 0 && !h.held) h.s.thumb = true;
@@ -129,6 +130,8 @@ export default {
     if (there > 0.5) dot('finger', { at: knee, by: [0, s / 24], to: (p, z) => { const [x, y] = from(p), [dx, dy] = polar(first.away, 1); z.soft = softAt(clamp(((x - first.knee0[0]) * dx + (y - first.knee0[1]) * dy) / BENT, 0, 1)); if (Math.abs(z.soft / i.soft - 1) > 0.01) z.bent = true; } });
     g.dot(...knee, 10, '#f5f2eb', there); g.dot(...knee, 7, P.accent, there);
     const soften = there * h.ease('soften', h.s.bent ? 0 : 1); if (soften > 0.01) name(knee, -1, 1, say('labels.soften'), soften);
+    /* the fingers are soft, and do not carry it yet: then the other thing that can be pulled has its name */
+    const close = h.ease('close', h.s.bent && !h.s.pulled && !over(o) && !o.held ? 1 : 0); if (close > 0.01) { const { put } = shapes[0]; name(on(put(R + OUT, 0.06)), -1, 1, say('labels.pull'), close); }
     if (!o.passes) saying(say(missing(o) ?? (tooSoft(i) ? 'labels.toosoft' : 'lost'), o.may === null ? {} : { n: pct(o.may, 0) }));
     h.way(B.x, wide ? B.y + B.h - 34 : B.y + B.h - 4, say('labels.words'), 'mind/larger.looks');
   })
