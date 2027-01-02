@@ -14,6 +14,8 @@ export const WORDS = ['the', 'hungry', 'tired', 'cold', 'dog', 'cat', 'child', '
 /* words of one kind, each of which can stand where another does */
 export const KINDS = [['hungry', 'tired', 'cold'], ['dog', 'cat', 'child'], ['runs', 'walks'], ['home', 'away'], ['eats', 'sleeps', 'finds'], ['bone', 'fish', 'bread', 'fire'], ['the', 'and', 'stop']].map(l => l.map(w => WORDS.indexOf(w)));
 export const kindOf = w => KINDS.find(l => l.includes(w));
+/* the word that stands in for the one at i when it is changed: the next of its kind, but none that stands beside it already, for no sentence says "the the" */
+export const swapOf = (row, i) => { const kind = kindOf(row[i]), at = kind.indexOf(row[i]), others = [...kind.slice(at + 1), ...kind.slice(0, at)]; return others.find(w => w !== row[i - 1] && w !== row[i + 1]) ?? others[0]; };
 export const BACK = 8, LAST = BACK - 1;   // how many words it is given, and which of them asks
 export const row = said => said.split(' ').map(w => WORDS.indexOf(w));
 

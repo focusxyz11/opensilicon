@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WORDS, KINDS, BACK, LAST, FIRST, NUMBERS, row, kindOf, thinks, chancesOf, landsOn, keptIn, teach, tells, dice } from '../engines/next.js';
+import { WORDS, KINDS, BACK, LAST, FIRST, NUMBERS, row, kindOf, swapOf, thinks, chancesOf, landsOn, keptIn, teach, tells, dice } from '../engines/next.js';
 import { LEARNED } from '../engines/data/next.js';
 import { ENGLISH } from '../words/index.js';
 import { createMind } from '../places/mind/index.js';
@@ -105,6 +105,18 @@ test('left alone it writes on; a hand stops it, and then only the strip and the 
   const n = make(); n.update(STEP); const was = said(n); run(n, 20, { set: { daring: 2 } }); assert.equal(said(n), was);
   /* gone from and come back to, it begins again */
   n.update({ ...STEP, zoom: 0.5 }); n.update(STEP); assert.ok(!n.now().mine); run(n, 14); assert.notEqual(said(n), was);
+});
+
+test('a click on a word says before what it makes of it, and after that it did: the old one goes, the new one comes, then the strip answers', () => {
+  for (let w = 0; w < WORDS.length ** 2; w++) { const words = [W('runs'), Math.floor(w / WORDS.length), w % WORDS.length, W('home')], to = swapOf(words, 1); assert.ok(to !== words[1] && kindOf(words[1]).includes(to)); assert.ok(to !== words[2] || words[2] !== words[1] && kindOf(to).length < 3, 'no word twice in a row'); }
+  const m = make(); m.update(STEP); m.show(FIRST); const over = i => { const b = m.spots()[0].boxes[i]; return m.pick([(b[0] + b[1]) / 2, 200, (b[4] + b[5]) / 2], [0, -1, 0], {}); }, tile = i => m.labels().filter(l => l.id === 'words')[i], wide = () => m.labels().filter(l => l.id === 'chances').map(l => l.at[0]).join();
+  for (const i of [1, 3]) {
+    const hit = over(i), to = WORDS[swapOf(m.now().row.map(W), i)], said_ = ENGLISH.mind.knows[to], was = tile(i).text, strip = wide(); assert.ok(hit.name.includes(`“${said_}”`), hit.name);
+    hit.act.do(); m.update(STEP); assert.equal(m.now().row[i], to); assert.equal(tile(i).text, was); assert.ok(m.telling().on && m.telling().text.includes(said_)); assert.equal(wide(), strip, 'the strip waits for the word');
+    run(m, 0.25); assert.ok(tile(i).w < 0.2, 'between the two there is none'); run(m, 0.3); assert.equal(tile(i).text, said_); assert.ok(tile(i).w > 0.9); if (i === 3) { run(m, 1); assert.notEqual(wide(), strip); }
+  }
+  m.cover(3); assert.ok(over(3).name.includes('“tired”')); over(3).act.do(); assert.ok(!m.now().covered[3] && m.now().row[3] === 'tired', 'a covered one is only shown again');
+  const still = make(); still.update({ ...STEP, still: true }); still.turn(3); still.update({ ...STEP, still: true }); assert.equal(still.labels().filter(l => l.id === 'words')[3].text, 'tired');
 });
 
 test('a hand that comes while a word is on its way loses nothing, and means the word it touched', () => {

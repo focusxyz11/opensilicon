@@ -11,7 +11,7 @@ export default {
       lead: 'The gate pulls, and electrons cross. It lets go, and they stop.',
       body: [
         'Squeeze a garden hose, and the water stops. But the shorter the piece you hold, the more it drips, unless you grip it from all sides.',
-        'A switch does that with electrons. Three thin [[sheets|atoms]] of silicon run from [[one end|from]] to [[the other|to]], and metal is wrapped right round them: [[the gate|pull]]. It only shares its name with the layer above. The voltage on it decides whether anything gets through.',
+        'A switch does that with electrons. Three thin [[sheets|atoms]] of silicon run from [[one end|from]] to [[the other|to]], and metal is wrapped right round them: [[the gate|pull]]. One layer up, a gate is four such switches. The voltage on it decides whether anything gets through.',
         'How high should that voltage be? Lower it from {start}, and a flip takes less: at half of it, a quarter. Just now it takes {heat} of the most. But the gate then pulls more weakly, and everything gets slower. While the chip waits for its memory anyway, that hardly shows. And no two switches are alike: too low, and on some chips the worst one stops working.',
         'And it wears. Between [[the gate|pull]] and [[the sheets|atoms]] lies a skin a few atoms thick. Over the years charge gets caught in it, sooner in heat and at high voltage, and the gate has to pull harder before the switch opens. Switched off, it heals in part. Makers usually allow {wear} more after ten years. How charge gets caught is still argued over. When a real chip begins to err, age is a suspect, seldom proven.'
       ],
@@ -159,7 +159,7 @@ export default {
     contact: { name: 'contact', line: 'A plug that joins the switch to the wires above.' },
     copper: { name: 'copper wire', line: 'The lowest wires, {m0} from one to the next.' },
     silicon: { name: 'silicon', line: 'The ground everything stands on.' },
-    pull: { name: 'the gate', line: 'Blue while it pulls. Then the sheets let electrons through.' },
+    pull: { name: 'the gate', line: 'Blue, it lets electrons through. The Gate above is four such switches.' },
     from: { name: 'one end', line: 'Electrons wait here.' },
     to: { name: 'the other end', line: 'And here they arrive.' },
     atoms: { name: 'a sheet', line: 'Silicon, only {thick} thick, and the whole current has to get through.' },

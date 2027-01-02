@@ -575,8 +575,8 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .trouble { font-size: 13.5px; margin-top: 4px; } .trouble.rests { min-height: 2.7em; } body.unreal:not(.whole) .kind { display: none; }   /* two lines, as before */
   .spine-name { font-size: 20px; gap: 9px; }
   .spine-name i { width: 26px; height: 10px; }
-  /* beside the picture stand the small plates; the layer one is at and the two beside it keep their names, and under a finger all come out */
-  .spine-name b { transition: opacity 0.2s; } .spine:not(.listing) .spine-name b { opacity: max(1 - 1.6 * var(--g, 0), var(--by, 0)); }
+  /* beside the picture stand the small plates; the layer one is at and the two beside it keep their names, and under a finger all come out; inside a layer its name goes up beside the way back (kit/spine.js) */
+  .spine-name b { transition: opacity 0.2s, translate 0.35s; } body:not(.whole) .spine-name.aloft b { pointer-events: none; } .spine:not(.listing) .spine-name b { opacity: max(1 - 1.6 * var(--g, 0), var(--by, 0)); }
   body:not(.whole) .spine-name b { padding: 2px 6px 3px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 88%, transparent); } .spine.listing { z-index: 3; } .listing .over b { background: var(--ink) !important; color: var(--paper) !important; }
   body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; } body:not(.whole) .spine-name.beside b { pointer-events: auto; }
   body.stack .label:is(.up, .down)::before { width: 5px; margin-left: -2px; opacity: 0.75; background: linear-gradient(var(--ink), var(--ink)) 50% 0 / 1px 100% no-repeat, radial-gradient(circle, var(--ink) 2.2px, transparent 2.6px) 50% 100% / 5px 5px no-repeat; } body.stack .label.down::before { background-position: 50% 0, 50% 0; }   /* a long line ends in a dot, on the thing it means */
