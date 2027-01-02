@@ -51,8 +51,8 @@ test('what is seen first is no lucky sample: the first sixteen beads lie as far 
 
 test('the row ends where the sum ends, what is taken out counts in what is said, and a heap stays on the board', () => {
   for (const n of [4, 64, 512]) { const a = make({ level: 3, set: { meet: n } }), { came, n: m } = a.now(), end = [...Array(m).keys()].reduce((s, i) => s + sharesAt(i, a.now().round), 0); assert.ok(Math.abs(end - came.sum) < 1e-9); }
-  const a = make({ set: { meet: 4 } }), said = () => a.telling().text; assert.match(said(), /less than one/); for (let i = 0; i < 4; i++) a.flip(i); a.update({ ...STATE, set: { meet: 4 } });
-  assert.match(said(), /^4 taken out: .*\?$/); assert.equal(a.values().meetsOff, meetNumbers(4, 4).meetsOff);
+  const a = make({ set: { meet: 4 } }), said = () => a.telling().text; assert.match(said(), /^4 meet: \d+ of 16 beads red$/); for (let i = 0; i < 4; i++) a.flip(i); a.update({ ...STATE, set: { meet: 4 } });
+  assert.match(said(), /^0 of 4 meet: 0 of 16 beads red$/); assert.equal(a.values().meetsOff, meetNumbers(4, 4).meetsOff);
   const box = a.spots().find(s => s.id === 'reads').boxes[0], door = a.spots().find(s => s.id === 'meant').boxes[0]; assert.ok(box[5] < door[5] + 2e5, 'no bead runs off its board');
   assert.ok(Math.abs(Math.hypot(at(512).off, 1) - at(512).off) < 0.1, 'and among 512 one more or less is not heard');
 });
@@ -75,10 +75,20 @@ test('few or many, the beads lie on what was read, a click takes a number out, a
     now.heap.forEach((q, k) => assert.ok(Math.abs(q.x - (reading(n, now.round - k).read - now.came.meant) / reachOf(n) * 7.5) < 1e-9));
     assert.deepEqual(a.spots().map(s => s.id).sort(), thingsAt(`blocks/${level === 2 ? 'larger' : 'idea'}~analog`).slice().sort());
     for (const s of a.spots()) { const hit = a.pick([s.at[0], s.at[1] + 9e7, s.at[2]], [0, -1, 0], V); assert.ok(hit, `${level} ${n} ${s.id}`); assert.doesNotMatch(hit.name + hit.line, /[{}]/); }
-    assert.match(a.telling().text, n === 4 ? /^4 meet: .*less than one number/ : /meet: the beads miss by ≈/); assert.equal(a.values().meetsOff, meetNumbers(n).meetsOff);
+    assert.ok(a.telling().text.startsWith(`${n} meet: ${now.heap.filter(q => q.wrong).length} of 16 beads red`)); assert.equal(a.values().meetsOff, meetNumbers(n).meetsOff);
   }
   const a = make({ set: { meet: 4 } }), s = a.spots().find(s => s.id === 'piece'), was = a.now().came.sum; a.pick([s.at[0], s.at[1] + 9e7, s.at[2]], [0, -1, 0], V).act.do(); a.update({ ...STATE, set: { meet: 4 } });
-  assert.equal(a.now().out.length, 1); assert.ok(a.now().came.sum < was); assert.match(a.telling().text, /^1 taken out/); a.labels().find(l => l.is === 'does').do(); assert.equal(a.now().out.length, 0);
+  assert.equal(a.now().out.length, 1); assert.ok(a.now().came.sum < was); assert.match(a.telling().text, /^3 of 4 meet/); assert.equal(a.values().meet, '3 of 4'); a.labels().find(l => l.is === 'does').do(); assert.equal(a.now().out.length, 0); assert.ok(!('meet' in a.values()), 'all are back, and the slider says its own number');
+});
+
+test('a bead is red if it misses by more than one number, and the line counts them: few with few on the wire, most with many; taken out, a number is no mistake', () => {
+  const wrong = (n, out) => [...Array(600).keys()].filter(r => reading(n, r, out).wrong).length / 600, all = MEETS.map(n => wrong(n)); for (const r of [1, 2, 3]) { const q = reading(64, r); assert.equal(q.wrong, Math.abs(q.read - q.meant) > USUAL); }
+  assert.ok(all[0] < 0.2 && all.at(-1) > 0.8 && all.slice(0, 7).every((w, i) => i === 0 || w > all[i - 1]), all.join(' ')); assert.ok(wrong(4, new Set([1])) < 0.2, 'judged by the sum that is left');
+  /* as many lie there as are counted, also while one comes and one goes */
+  const a = make({ set: { meet: 64 } }), red = new THREE.Color(), lying = () => { const m = a.group.children.filter(c => c.isInstancedMesh && c.count === 17)[0], m4 = new THREE.Matrix4(); return Array.from({ length: 17 }, (_, k) => { m.getMatrixAt(k, m4); m.getColorAt(k, red); return m4.elements[0] > 1 ? red.r > red.b : null; }).filter(v => v !== null); };
+  for (let i = 0; i < 9; i++) { a.after(1); a.update({ ...STATE, held: true, set: { meet: 64 } }); const { u } = a.now(); if (u > 4.7 && u < 5.5) continue; const l = lying(); assert.equal(l.length, 16, `${u}`); assert.ok(a.telling().text.startsWith(`64 meet: ${l.filter(Boolean).length} of 16`)); }
+  /* a number that was clicked away stays away when the slider moves, and comes back with it if it lay beyond */
+  a.flip(1); a.flip(50); a.update({ ...STATE, set: { meet: 64 } }); assert.equal(a.values().meet, '62 of 64'); a.update({ ...STATE, set: { meet: 32 } }); assert.equal(a.values().meet, '31 of 32'); a.update({ ...STATE, set: { meet: 128 } }); assert.equal(a.values().meet, '127 of 128');
 });
 
 test('time goes round by round, and stands still under a hand, under a question and with less motion', () => {
