@@ -56,7 +56,7 @@ export default {
     },
     mind: {
       name: 'Which lamp is brighter?',
-      lead: 'Pull the knob to four of them, and it is shown those.',
+      lead: 'Pull the knob to the four you show it.',
       turns: 'It is shown the left four, then the right four.',
       body: [
         'Here lies all that this mind can be asked. On every tile are two lamps, and a needle that points to the one the net takes for brighter. On one side are the four where it is [[the left one|left]], on the other the four where it is [[the right one|right]]. A tile in the colour of the problem is one that it gets wrong.',
@@ -133,7 +133,7 @@ export default {
       name: 'One piece of the net',
       lead: 'Pull its charge up and down. What does the net still know?',
       turns: 'It is being taught. Hold its charge: does the net find another way?',
-      fresh: 'The net knows nothing yet. Show it both lamps, by turns.',
+      fresh: 'It knows nothing yet. Show it both lamps, by turns.',
       body: [
         'This is one of the {tnPieces} pieces. Under [[the metal|pull]] runs [[the current|way]]. How deep it may go depends on how much [[charge|charge]] lies in the store behind it. At the right stand [[the eight answers|asked]] of the whole net.',
         'A lesson puts a little charge in, or takes a little out. That is all that learning is here. Do it with your own hand, and the net says other things, though nobody has taught it.',
