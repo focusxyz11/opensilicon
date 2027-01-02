@@ -3,7 +3,7 @@
 export default {
   larger: {
     name: 'How many can meet?',
-    lead: 'Click a number away. A red bead is off by more than one.',
+    lead: 'Click numbers away. Red misses by more than one.',
     body: [
       'Here is one wire. [[Every cream piece|piece]] at it is a number of the mind, and lets through a current as large as itself. All the currents run together into [[the same wire|wire]], and what comes out in front is their sum. The blue bar shows the end of it, seen close.',
       'Then the door has to say how much that is. [[A bead|reads]] falls on the mark the door takes it for. Every bead is the same sum, read once more. [[The line|meant]] is where all of them should lie. A red one is too far off: by more than one number.',
@@ -30,7 +30,7 @@ export default {
     keeps: 'How long each piece is, how much it trembles, and so where every bead falls.',
     guess: 'That no number takes away, so that the row only ever goes forward. That the marks reach to the largest sum there could be. And how much each piece trembles: carried over from another kind of memory, a month after it was written. Where red begins is our choice too.'
   },
-  labels: { piece: 'a number', reads: 'what was read', meant: 'the right sum', one: '{off} off', price: 'what one costs', adder: 'an adder' },
+  labels: { piece: 'a number', reads: 'readings', meant: 'the right sum', one: '{off} off', price: 'what one costs', adder: 'an adder' },
   parts: {
     piece: { name: 'a number of the mind: {k}', line: 'Click it, and it is missing from the sum.' },
     wire: { name: 'the wire', line: 'All {meetsLeft} currents run together in it.' },
@@ -53,8 +53,8 @@ export default {
   },
   /* what the picture says just now, and what a hand can do */
   meets: {
-    all: '{meets} meet: {wrong} of {beads} beads too far off',
-    out: '{meetsLeft} of {meets} meet: {wrong} of {beads} beads too far off',
+    all: '{meets} meet: {wrong} of {beads} beads red',
+    out: '{meetsLeft} of {meets} meet: {wrong} of {beads} beads red',
     left: '{meetsLeft} of {meets}',
     with: 'with all {meets}',
     without: 'without {s}',
