@@ -25,9 +25,12 @@ test('no picture has more than a hundred words on it', { skip }, async () => {
     await page.goto(`${server.url}?batch=1#stack`);
     await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 120000 });
     await page.evaluate(() => { window.__lab.stage.render = () => {}; });
-    /* somebody who needs a machine comes once a layer has been seen (lab/needs.js), and is there from then on */
-    await page.evaluate(() => window.__lab.be('package/stack')); await page.waitForTimeout(6000);   // and never while one looks at the Mind
-    await page.waitForFunction(() => { window.__lab.be('mind/stack'); return [...document.querySelectorAll('.label[data-id="caller"]')].some(e => +e.style.opacity > 0.5); }, null, { timeout: 60000, polling: 2500 });
+    /* somebody who needs a machine comes once a layer has been seen (lab/needs.js), never while one looks at the Mind, and is there from then on: on a slow machine it takes more than one try */
+    for (let tries = 0; ; tries++) {
+      await page.evaluate(() => window.__lab.be('package/stack')); await page.waitForTimeout(6000);
+      const came = await page.waitForFunction(() => { window.__lab.be('mind/stack'); return [...document.querySelectorAll('.label[data-id="caller"]')].some(e => +e.style.opacity > 0.5); }, null, { timeout: 30000, polling: 2500 }).catch(e => { if (tries > 4) throw e; });
+      if (came) break;
+    }
     /* with the most that is said of a machine: one that came by a link, and was changed */
     await page.evaluate(() => { sessionStorage['open-silicon-now'] = JSON.stringify({ ways: 544, own: 1, answers: 1, high: 4, lent: 'own-544-71-4' }); });
     /* and then every layer of today's machine once more, pulled to its end beside two others: there the lab says what that did (lab/why.js), which may take twenty words more, with the row in the race; the question has stepped back, but for one that the machine answers (lab/bets.js) */

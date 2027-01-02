@@ -34,13 +34,13 @@ export function createMind(stage, kit) {
 
   let table = tables[0], lay = null, drawn = 0, px = 9, high = 0, small = false, roll = Math.random;
   /* the words so far and which are covered up; what the mind makes of them; and what is seen of that, on its way there */
-  let row = [...FIRST], covered = Array(BACK).fill(false), mind = null, chances = null, daring = 1, bits = 16, finer = null;   // finer: the word it would most likely have said with the numbers it learned, and its place on the strip
+  let row = [...FIRST], covered = Array(BACK).fill(false), mind = null, chances = null, daring = 1, bits = 16, finer = null;   // finer: the word it would most likely have said with the numbers it learned, where that is another one, and its place on the strip
   const seen = { looks: Array(BACK).fill(0), there: Array(BACK).fill(1), turns: Array(BACK).fill(null), down: Array(BACK).fill(0), chances: new Float64Array(N), up: new Float64Array(N).fill(1), finer: [0, 0, 0] };   // finer: where its bar begins and ends, and how much of it is there; turns: the word that is going and for how long; down: how far a word has gone into the table
   /* one word being chosen: which step it is at and for how long, where the ball falls (u) and on what. mine: a hand has touched it */
   let step = -1, since = 0, u = 0.5, falls = 0, how = 0, said = null, alone = 0, mine = false, hurry = 1, after = null, reach = 1, begun = false, meant = false;   // meant: a hand has said which word
   let itself = false, over = Infinity, moved = Infinity;   // itself: this word nobody asked for; over, moved: seconds since the pointer was over the table, and since the row moved by itself
 
-  const think = () => { mind = thinks(row, covered, keptIn(bits)); }, lays = () => { chances = chancesOf(mind.sums, daring); finer = bits < 16 ? wouldSay() : null; };
+  const think = () => { mind = thinks(row, covered, keptIn(bits)); }, lays = () => { chances = chancesOf(mind.sums, daring); finer = bits < 16 ? wouldSay() : null; if (finer && chances[finer.word] === Math.max(...chances)) finer = null; };
   const wouldSay = () => { const c = chancesOf(thinks(row, covered).sums, daring), word = c.indexOf(Math.max(...c)), from = c.slice(0, word).reduce((a, v) => a + v, 0); return { word, at: [from, from + c[word]] }; };
   const id = () => STEPS[step]?.[0], share = () => Math.min(1, since / (STEPS[step]?.[1] ?? 1));
   /* it stands as at the beginning, all of it at once */

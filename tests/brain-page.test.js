@@ -37,6 +37,8 @@ test('a brain on a phone: every thing tells its story, Back goes back one step a
     const cdp = await context.newCDPSession(page), touch = (type, ...p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.length ? [{ x: p[0], y: p[1] }] : [] });
     const steps = await page.evaluate(() => history.length); await touch('touchStart', x, y + 26); for (let i = 1; i <= 6; i++) await touch('touchMove', x + (330 - x) * i / 6, y + 20); await touch('touchEnd'); await at('#gate~cell'); assert.equal(await page.evaluate(() => history.length), steps, 'one step, in the place of the one that was gone back');
     /* a stack with parts in it is the picture on a phone, nearly as large as without them: no table lies under it, and what the parts did is said in a sentence, however they came in */
+    /* under the last layer there is none: its button goes back to the whole */
+    await page.evaluate(() => { window.__brain.take([]); window.__brain.go(7); }); await at('#atom'); await rests(4); await page.evaluate(() => document.querySelector('.acts .big:not([hidden])').click()); await at(''); await rests(4);
     await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(() => { window.__brain.take([]); window.__brain.go(null); }); await at(''); await rests(6);
     const high = () => page.evaluate(() => { const { stage, stacks } = window.__brain, y = [0, 7].flatMap(k => stacks[1].cornersOf(k).map(c => stage.project(...c)[1])); return Math.max(...y) - Math.min(...y); }), bare = await high();
     for (const [parts, name, says] of [[['fold'], 'fold', /140 words a second, not 32/], [['fold', 'gate'], 'gate+fold', /^With the gate .*All together: 140 words a second, not 32/]]) {

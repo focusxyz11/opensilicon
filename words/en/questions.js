@@ -326,7 +326,7 @@ export default {
   body: {
     short: 'How much of a mind is in the body?', ask: 'How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?',
     stands: 'Pick something up. Did you plan each finger?',
-    drag: 'Feel along the edge until it rises. Then soften the fingers.',
+    drag: 'Feel along the edge until it rises. Then forget it, and soften the fingers.',
     dare: 'Lift it twice: with hard fingers, then with soft ones that know far less.',
     won: '{score} Who knew the rest?',
     lost: 'It is too heavy for this grip.',
@@ -336,7 +336,7 @@ export default {
     ai: 'A model can describe a knot. To tie one, a robot has to feel how the string pulls.',
     beyond: 'In 2010 a soft bag of ground coffee was pressed onto a raw egg. With its air sucked out it went stiff, and lifted the egg.',
     more: {
-      hard: 'Below, ten fingers are told to close round an uneven stone as if it were round. If they are stiff, {hard} press too hard and {misses} does not reach the stone. Together they carry {stiff}% of its weight. If they are soft, every finger touches, none presses too hard, and they can carry {soft}%: the stone rises. The plan was the same, and just as wrong. So who made up for it?',
+      hard: 'Below, ten fingers close firmly round an uneven stone as if it were round. If they are stiff, {hard} press too hard and {misses} does not reach the stone. Together they carry {stiff}% of its weight. If they are soft, every finger touches, none presses too hard, and they can carry {soft}%: the stone rises. The plan was the same, and just as wrong. So who made up for it?',
       chip: 'The palm side of one hand has about {touch} nerve fibres for touch alone. Look at the edge of the Chip: {wires} wires come in there, from its memory. Whatever a chip knows of a stone, somebody else has felt.',
       ai: 'In 2026 a robot arm was taught to get a pen out of a bag that one cannot see into. With cameras alone it managed {seen} times in {tries}. With simple touch in its fingers as well, it managed {felt} times. When it only put something in a box, with another camera on its wrist, touch made no clear difference.',
       beyond: 'The bag does not know what an egg is. It takes on the shape, and keeps it. Could a whole machine be built of matter that itself feels, remembers and learns?\nIn 2005 there was a walking machine whose legs swing by themselves. Only its ankles push. For its weight and the way it went, it needed as much energy as a person. Its makers reckoned that a robot that steers every joint needed about {times} times as much, but that one could also climb stairs.\nAnd an octopus? Of its {cells} million nerve cells, about {arms} million are in the arms. An arm cut off from the brain still stretches out almost as usual. Where does its mind end?'

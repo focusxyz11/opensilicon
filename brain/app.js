@@ -86,7 +86,7 @@ const caption = el('section', 'caption'), keeps = el('div', 'keeps'), title = el
 const needs = createNeed(what => (what === 'next' ? serve(true, whoComes(visit.helped, batch, x => servedBy(x.id, taken, { ...now(), answers: x.n }).met)) : serve(what === 'take')));
 title.setAttribute('aria-live', 'polite'); keeps.id = 'keeps';
 tip.append(tipName, tipLine, tipDo);
-const act = { put: button('big', () => add(partAt(aim))), down: button('big', () => go(main(aim) ? null : aim === null ? problem() : aim + 1)), give: button('', () => (aim === null ? take([]) : take(parts.filter(p => p !== lies(aim))))), back: button('', () => look(null)), story: el('a'), trust: button('trust', () => trust(!keeps.classList.contains('on'))) };
+const act = { put: button('big', () => add(partAt(aim))), down: button('big', () => go(main(aim) || aim === COUNT - 1 ? null : aim === null ? problem() : aim + 1)), give: button('', () => (aim === null ? take([]) : take(parts.filter(p => p !== lies(aim))))), back: button('', () => look(null)), story: el('a'), trust: button('trust', () => trust(!keeps.classList.contains('on'))) };
 act.trust.setAttribute('aria-controls', 'keeps');
 acts.append(...Object.values(act)); caption.append(keeps, title, lead, needs.home, acts);
 seam.innerHTML = '<b><svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="#f5f2eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 1.5 7 6 12M14 2l4.5 5L14 12"/></svg></b>';
