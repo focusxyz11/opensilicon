@@ -17,6 +17,7 @@ const MADE = { print: createPrint, carve: createCarve, fill: createFill, polish:
 /* what a hand has set in each of them; it stays, whichever of its kind is opened */
 export const HANDS = { print: { light: LIGHT.usual }, carve: { volts: VOLTS.usual }, fill: { current: CURRENT.usual }, polish: { press: PRESS.usual }, cover: { wait: WAIT.usual } };
 HANDS.polish.after = HANDS.fill;   // it gets the wafer that Fill has filled, with its holes
+HANDS.fill.after = HANDS.carve;   // it gets the wafer that Carve has dug, with its trenches
 export const isCut = kind => kind in MADE;
 
 export function createInside(stage, home) {
