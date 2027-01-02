@@ -172,7 +172,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 24 sour
 | `chip/stack~taught` | How large it would be here. |
 | `blocks/stack~taught` | At which crossings the lamps are joined, and how unfair each piece is. That a hand pulls at it: in the laboratory another circuit did. |
 | `gate/stack~taught` | What we left out: around the net there are gates that say when to learn and what to show. |
-| `switch/stack~taught` | How the parts lie, how much charge is drawn, and which of the 32 pieces it is. |
+| `switch/stack~taught` | How the parts lie, how much charge is drawn, and which of the 32 pieces it is: we took the one that costs answers most surely when it is emptied. |
 | `atom/stack~taught` | That such matter will ever learn as well as the net. |
 
 ## Where each big question waits

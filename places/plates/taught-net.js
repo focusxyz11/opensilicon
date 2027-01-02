@@ -32,7 +32,7 @@ export function mind(stage, group, b) {
 
 /* Block: the net, and before it two lamps with the needle between them. Pull the needle to a lamp and hold it: that lamp becomes the brighter one, and that is a lesson. At the right the
    eight things it can be asked, for one sees at once what a lesson does to all that it was not about */
-export const SHOWS = 21;   // the piece that the Switch opens: one that nearly every lesson moves
+export const SHOWS = 9;   // the piece that the Switch opens: the one whose emptying most surely costs answers, always two of them or more (tests/taught-machine.test.js). One other costs as many, but not always
 export function blocks(stage, group, b) {
   const { THREE } = stage, y = 0.5, L = [-37, 7], LZ = 13, FOOT = [-15, 17.8], LONG = 9.6;
   b.add('board', -48.6, 48.6, 0, y, -21, 21); b.add('sheet', -47, 17.4, y, y + 0.3, -20.4, 6);
