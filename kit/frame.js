@@ -250,6 +250,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     /* names on the picture: list of { text, px: [x, y] or null, w, on, down, tiny }. `within`: the picture's plate while
        reading, [x0, y0, x1, y1], which no name may leave; off: where other names stand, [{ x0, x1, y0, y1 }], and on a narrow page the plate itself, { corners: four of it, and four of each thing on it }, beside which they stand */
     setLabels(list, within = null, off = []) {
+      if (within && host.clientWidth <= 900) list = list.filter(l => l.is !== 'door');   // beside the words of a narrow page the picture is small, and one goes on down by reading: the way down would only lie on what is read about
       const lies = off.find(o => o.corners), plate = within || document.body.classList.contains('near') ? null : lies; if (lies) off = off.filter(o => o !== lies);   // close to one thing the page is that thing's
       const [x0, y0, x1, y1] = within ?? [0, 0, host.clientWidth, 1e4], isLit = l => l.id === lit || l.thing === lit, one = lit && list.some(isLit);   // the others are dim only while the lit one is in view
       const onOthers = l => { const b = boxOf(l); return off.some(o => meet(b, o)); };

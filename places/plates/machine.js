@@ -16,8 +16,8 @@ export const beatOf = (share, answers = 1) => (share > 1 ? MEET * runEngine(toda
 export const TEAM = [5, 6, 4, 7, 1, 2, 0, 3];   // who joins, in turn: first the open one, whatever is shared
 
 export function machine(stage, group, b) {
-  b.add('board', -47, 47, 0, 0.8, -20, 20);
-  const xs = [-25, -10, 5, 20], zs = [-9.6, 9.6], open = 5, hands = [], meet = [], half = 6.2, packs = [], ways = [], lanes = [], hall = 28.2, gates = [-13.5, -4.5, 4.5, 13.5];
+  b.add('board', -47, 44, 0, 0.8, -20, 20);
+  const xs = [-25, -9, 7, 23], zs = [-9.6, 9.6], open = 5, hands = [], meet = [], half = 6.2, packs = [], ways = [], lanes = [], hall = 32, ends = hall + 2.4, gates = [-13.5, -4.5, 4.5, 13.5];
   let core = 0;
   for (let i = 0; i < 8; i++) {
     const cx = xs[i % 4], cz = zs[Math.floor(i / 4)], side = Math.sign(cz), own = [[b.add('dark', cx - half, cx + half, 0.8, 1.7, cz - half, cz + half), 'dark']];
@@ -31,21 +31,20 @@ export function machine(stage, group, b) {
     }
     packs.push({ own, is: 0 });
     ways.push({ n: b.add('copper', cx - 0.5, cx + 0.5, 0.8, 1, ...(side < 0 ? [-3.4, -1.1] : [1.1, 3.4])), of: [i], is: 0 });
-    lanes.push(gates.map(z => wayOf([[cx, 1.4, cz - side * half], [cx, 1.4, 0], [hall, 1.4, 0], [hall, 1.4, z], [31, 1.4, z]])));
+    lanes.push(gates.map(z => wayOf([[cx, 1.4, cz - side * half], [cx, 1.4, 0], [hall, 1.4, 0], [hall, 1.4, z], [ends + 1, 1.4, z]])));
   }
   /* the way they all share, piece by piece: whoever lies further back goes over it */
   xs.forEach((x, i) => ways.push({ n: b.add('copper', x - 0.5, i < 3 ? xs[i + 1] - 0.5 : hall + 0.6, 0.8, 1, -1.1, 1.1), of: TEAM.filter(k => k % 4 <= i), is: 0 }));
   for (const s of [-1, 1]) ways.push({ n: b.add('copper', hall - 0.6, hall + 0.6, 0.8, 1, ...(s < 0 ? [-14, -1.1] : [1.1, 14])), of: TEAM, is: 0 });
-  gates.forEach(z => { ways.push({ n: b.add('copper', hall + 0.6, 30, 0.8, 1, z - 0.5, z + 0.5), of: TEAM, is: 0 }); meet.push([b.add('contact', 30, 37, 0.8, 1.6, z - 3.4, z + 3.4), 'contact']); for (let f = 0; f < 6; f++) meet.push([b.add('spacer', 30.4 + f * 1.15, 30.9 + f * 1.15, 1.6, 4.8, z - 3.1, z + 3.1), 'spacer']); });
+  gates.forEach(z => { ways.push({ n: b.add('copper', hall + 0.6, ends, 0.8, 1, z - 0.5, z + 0.5), of: TEAM, is: 0 }); meet.push([b.add('contact', ends, ends + 7, 0.8, 1.6, z - 3.4, z + 3.4), 'contact']); for (let f = 0; f < 6; f++) meet.push([b.add('spacer', ends + 0.4 + f * 1.15, ends + 0.9 + f * 1.15, 1.6, 4.8, z - 3.1, z + 3.1), 'spacer']); });
   for (let k = 0; k < 6; k++) { const z = -16.6 + k * 6.64; b.add('dark', -45.5, -35, 0.8, 6.2, z - 2.8, z + 2.8); b.add('contact', -34.9, -34.2, 1.6, 5.4, z - 2, z + 2); }
-  for (let k = 0; k < 4; k++) { const z = -12 + k * 8; b.add('contact', 41, 46.4, 0.8, 3.2, z - 2.4, z + 2.4); b.add('board', 46.4, 46.8, 1.3, 2.7, z - 1.8, z + 1.8); }
   b.done();
   const EACH = 20, n = 8 * EACH, told = createBalls(stage, group, n, 'moves'), read = createBalls(stage, group, 2 * hands.length, 'moves');
   const cx = xs[open % 4], cz = zs[1], now = { work: 1, out: 0, back: 0 };
   let come = 1, asked = 0, with_ = [];   // how far the mind's work has come (holds), and into which packages; none: into the memory
   let set = '', since = 0, beat = Infinity, hand = null, knob = 0;
   /* where a hand pulls the team larger: from the open one's edge over the next one, to the edge of the front row and on to the last of the back one. All of it lies in one line, so a hand can go straight on */
-  const FROM = [-3, 5, 13], TO = [26.2, 8.6, -3.4], onWay = u => FROM.map((v, k) => mix(v, TO[k], u / (SHARES.length - 1)));
+  const FROM = [cx + 7, 5, 13], TO = [xs[3] + half, 8.6, -3.4], onWay = u => FROM.map((v, k) => mix(v, TO[k], u / (SHARES.length - 1)));
   return {
     update(t, { which = 0, set: { share: by = 1, answers = 1 } = {}, dt = 0, real = dt, still }) {   // real: what a hand set is taken up while the plate's own clock rests
       const share = which ? 1 : by, team = TEAM.slice(0, share), key = `${share} ${answers}`, first = !set, soft = (k, d = dt) => (still || first ? 1 : 1 - Math.exp(-d / k));
@@ -81,7 +80,7 @@ export function machine(stage, group, b) {
     spots: [
       { id: 'cooler', name: 'cooler', boxes: xs.flatMap((x, i) => [[x - 5.6, x + 5.6, 1.7, 8.6, -15.2, -4], ...(i === 1 ? [] : [[x - 5.6, x + 5.6, 1.7, 8.6, 4, 15.2]])]), at: [xs[1], 8.6, -9.6] },
       { id: 'supply', name: 'supply', boxes: [[-45.5, -34.2, 0.8, 6.2, -19.4, 19.4]], at: [-40, 6.2, 14] },
-      { id: 'between', name: 'between', boxes: [[30, 37.4, 0.8, 4.8, -17, 17]], at: [34, 4.8, -11] },
+      { id: 'between', name: 'between', boxes: [[ends, ends + 7.4, 0.8, 4.8, -17, 17]], at: [ends + 4, 4.8, -11] },
       { id: 'package', boxes: [[cx - half, cx + half, 0.8, 3.6, cz - half, cz + half]], at: [cx, 3.5, cz + 5], door: true }
     ],
     door: { at: [cx, 1.7, cz], wide: 11.4 }
