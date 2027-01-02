@@ -129,6 +129,12 @@ test('packages that share a word: a meeting takes as long whoever shares, and th
   assert.deepEqual([...TEAM].sort(), [0, 1, 2, 3, 4, 5, 6, 7]); assert.ok(TEAM[0] === 5, 'the open one is always among them');
 });
 
+test('whatever stands on the plate of the Machine has a name: nothing lies there that says nothing', () => {
+  const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, b = createBuilder(stage, createBoxes(stage), new THREE.Group()), all = [], add = b.add, plate = machine(stage, new THREE.Group(), { ...b, add: (tone, ...box) => { if (box.length && !['board', 'copper'].includes(tone)) all.push(box); return add(tone, ...box); } });
+  const named = plate.spots.flatMap(s => s.boxes), nameless = all.filter(q => !named.some(n => [0, 4].every(k => (q[k] + q[k + 1]) / 2 >= n[k] && (q[k] + q[k + 1]) / 2 <= n[k + 1])));
+  assert.ok(all.length > 100); assert.deepEqual(nameless, []);
+});
+
 test('on the plate: alone nothing crosses, together they work and then meet, and nothing jumps', () => {
   const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, group = new THREE.Group(), plate = machine(stage, group, createBuilder(stage, createBoxes(stage), group)), [boxes, told, read] = group.children, dt = 1 / 60;
   const size = m => { let most = 0; for (let i = 0; i < m.count; i++) most = Math.max(most, m.instanceMatrix.array[i * 16]); return most; };
