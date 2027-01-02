@@ -8,13 +8,13 @@
    A finger that does not touch leaves a gap and is pale, the more it carries the deeper is its tip, and one that presses too
    hard is hot. As soon as its weight is carried and nothing is pressed too hard, it
    rises. The second time a fruit lies there, which is soon crushed, and the third a wet stone. */
-import engine, { FROM, KINDS, SOFT, SQUEEZE, asInput, edgeAt, outlineOf, tooSoft } from '../engines/grip.js';
+import engine, { FROM, HARD, KINDS, SOFT, SQUEEZE, asInput, edgeAt, outlineOf, tooSoft } from '../engines/grip.js';
 import { hands } from '../kit/hands.js';
 import { pct, whole } from '../kit/say.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, TURN = 2 * Math.PI, HAND = [2.25, 1.97], CLOSE = [2, 1.7];   // HAND: how far out the knuckles lie at the start, and CLOSE how far they come in for so much more pressing, so that a hand has room to feel its way: on a wide page, and on a narrow one
 const softAt = t => SOFT[0] * (SOFT[1] / SOFT[0]) ** t, bentOf = soft => Math.log(soft / SOFT[0]) / Math.log(SOFT[1] / SOFT[0]), BENT = 0.83, BEGINS = [0.03, 0.08];
-const H = hands('body', { soft: BEGINS[0], squeeze: BEGINS[1], at: 0, one: 0, other: 0, felt: false, bent: false, pulled: false, thumb: false, hardly: -1, softly: -1, band: null }, (u, v, s) => { s.soft = softAt(u); s.squeeze = Math.min(SQUEEZE[1], mix(...SQUEEZE, v)); });   // one, other: how far the edge was felt, either way round, and at: where the hand is on it; hardly, softly: the least that hard fingers, and soft ones, had felt when it rose, -1: it has not; band: where that was, either way round
+const H = hands('body', { soft: BEGINS[0], squeeze: BEGINS[1], at: 0, one: 0, other: 0, felt: false, bent: false, pulled: false, thumb: false, hardly: -1, softly: -1, band: null }, (u, v, s) => { s.soft = softAt(u); s.squeeze = Math.min(SQUEEZE[1], mix(...SQUEEZE, v)); if (s.soft > HARD && s.hardly < 0) s.hardly = 1; });   // the dial: across, how soft, and up, how hard they close; where it makes them soft, hard ones have lifted it before, and had felt all of it. one, other: how far the edge was felt, either way round, and at: where the hand is on it; hardly, softly: the least that hard fingers, and soft ones, had felt when it rose, -1: it has not; band: where that was, either way round
 let rose = 0;
 /* the hand goes along the edge. What it has felt stays felt, also when it goes back, or over the start to the other side */
 export function feels(s, d) {
