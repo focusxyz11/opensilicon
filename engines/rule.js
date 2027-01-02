@@ -41,20 +41,21 @@ function apart(n, rows, row, cell) {
    these, and it took a long way round */
 export const HOW = ['alike', 'still', 'turns', 'slides', 'round'], FEW = 60;
 function howOf(rows, was, period) {
-  const a = rows[was], full = a.reduce((n, x) => n + x, 0), slid = (b, by) => a.every((x, i) => x === b[(i + by + CELLS) % CELLS]);
+  const a = rows[was], full = a.reduce((n, x) => n + x, 0);
   if (period === 1) return full === 0 || full === CELLS ? 'alike' : 'still';
-  for (let k = 1; k < Math.min(period, 21); k++) for (let by = 1; by <= 20; by++) if (slid(rows[was + k], by) || slid(rows[was + k], -by)) return 'slides';
+  if (slideOf(rows, was, period)) return 'slides';
   return period <= FEW ? 'turns' : 'round';
 }
-/* and how often it has gone round the ring by then: a shape that looks another way after every second step may be there again only after two rounds */
-function roundsOf(rows, was, period) {
-  const a = rows[was]; for (let k = 1; k < 21; k++) for (let by = 1; by <= 20; by++) for (const way of [by, -by]) if (a.every((x, i) => x === rows[was + k][(i + way + CELLS) % CELLS])) return Math.round(by * period / k / CELLS);
-  return 0;
+/* and how it slides: after k rows it is the same, `by` squares to the right (under 0: to the left); rounds: how often it has gone round the ring when it is there again, for a shape that looks another way
+   after every second step may need two */
+function slideOf(rows, was, period) {
+  const a = rows[was]; for (let k = 1; k < Math.min(period, 21); k++) for (let by = 1; by <= 20; by++) for (const way of [by, -by]) if (a.every((x, i) => x === rows[was + k][(i + way + CELLS) % CELLS])) return { k, by: way, rounds: Math.round(by * period / k / CELLS) };
+  return null;
 }
 
 /* what somebody says before the rows are run: which row is the first that was there before (over LIMIT: none). It counts once they were run as far as that, when it is at most NEAR off,
-   only for a rule that brings more than LEAST new rows, for that an empty one comes back at once is plain to see; and only when it is no end that was just seen of another rule, for that is said after, and not before */
-export const NEAR = 50, LEAST = 100, NEVER = LIMIT + 1;
+   only for a rule that brings more than LEAST new rows, for so many are seen from the start; and only when it is no end that was just seen of another rule, for that is said after, and not before */
+export const NEAR = 50, LEAST = 120, NEVER = LIMIT + 1;
 
 export default {
   id: 'rule',
@@ -75,10 +76,10 @@ export default {
       }
       while (rows.length < LIMIT + SHOWN) rows.push(period ? rows[rows.length - period] : step(n, rows.at(-1)));   // what has come back once comes back for ever
       if (kept.size > 12) kept.clear();
-      kept.set(which, { period, drawn, rows, shown: null, back: period ? { was: drawn - period, again: drawn, how: howOf(rows, drawn - period, period), rounds: howOf(rows, drawn - period, period) === 'slides' ? roundsOf(rows, drawn - period, period) : 0, row: rows[drawn] } : null });
+      kept.set(which, { period, drawn, rows, shown: null, back: period ? { was: drawn - period, again: drawn, how: howOf(rows, drawn - period, period), slide: howOf(rows, drawn - period, period) === 'slides' ? slideOf(rows, drawn - period, period) : null, row: rows[drawn] } : null });
     }
     const it = kept.get(which), first = Math.round(from), { period, drawn, rows, back } = it, { picture, fresh } = it.shown?.from === first ? it.shown : (it.shown = windowOf(rows, first));
     const end = period ? drawn + 1 : LIMIT, ended = ran >= end, right = said > 0 && (period ? said < NEVER && Math.abs(said - end) <= NEAR : said >= NEVER), again = right && met > 0 && (said >= NEVER) === (met >= NEVER) && Math.abs(said - met) <= NEAR;   // the rows are counted from 1
-    return { values: { period, rows: drawn }, verdict: period ? `It repeats every ${period} rows.` : `${drawn} rows, and nothing has come back.`, tradeoffs: ['To learn what some rules do, there may be no shorter way than to run them.'], passes: ended && right && !again && drawn > LEAST, again, never: !period, end, ended, right, back, picture, fresh, number: n, apart: apart(n, picture, Math.round(at), Math.round(cell)) };
+    return { values: { period, rows: drawn }, verdict: period ? `It repeats every ${period} rows.` : `${drawn} rows, and nothing has come back.`, tradeoffs: ['To learn what some rules do, there may be no shorter way than to run them.'], passes: ended && right && !again && drawn > LEAST, again, never: !period, end, ended, right, back, all: rows, picture, fresh, number: n, apart: apart(n, picture, Math.round(at), Math.round(cell)) };
   }
 };
