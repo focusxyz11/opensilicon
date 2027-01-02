@@ -162,11 +162,8 @@ export function createLine(stage, kit) {
     lies.people.forEach(([x, z], n) => out.push({ id: 'people', n, boxes: [[x - 0.5, x + 0.5, 0.05, 1.9, z - 0.5, z + 0.5]], grip: [[x - 1.1, x + 1.1, 0, 2.3, z - 1.1, z + 1.1]] }));
     return out;
   }
-  /* the parts of a machine that stands open, in its own measure (places/fab/machines.js) */
-  const PARTS = {
-    cover: { shower: [-3, 3].map(x => [x - 2, x + 2, 5.95, 7.7, -3.3, 0.7]), film: [-3, 3].map(x => [x - 2.05, x + 2.05, 2.45, 3.2, -3.35, 0.75]) }
-  };
-  const partsOf = (i, kind) => { const p = standAt(i); if (isCut(kind)) return inside.partsOf(kind, p.x, p.z); return Object.entries(PARTS[kind]).map(([id, list]) => ({ id, boxes: list.map(([a, b, y0, y1, c, d]) => (p.to > 0 ? [p.x + a, p.x + b, y0, y1, p.z + c, p.z + d] : [p.x - b, p.x - a, y0, y1, p.z - d, p.z - c])) })); };
+  /* the parts of a machine that stands open: each is drawn in places/fab/inside/ */
+  const partsOf = (i, kind) => { const p = standAt(i); return inside.partsOf(kind, p.x, p.z); };
   /* the part of the floor that matters now: the machine at work, the one before it, and what stands around them */
   function part(g) {
     if (!g || g.slot === null || g.slot === undefined) return { x: 0, z: 0, broad: 98, deep: 64, high: 14, mid: 2 };

@@ -58,9 +58,9 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
   const kinds = Object.fromEntries(NAMES.map(k => { const b = el('button', 'house kind', ''), n = el('span', '', say(`line.kinds.${k}.name`)), s = el('small'); b.type = 'button'; b.append(n, s); b.small = s; b.addEventListener('click', () => { const i = state.floor.indexOf(k); if (i >= 0) go(i); }); names.append(b); return [k, b]; }));
   /* the parts of a machine that is cut open, by name */
   const parts_ = new Map(), nameParts = small => {
-    const list = near > 0.5 && focus?.i !== undefined && scene.isCut(state.floor[focus.i]) ? scene.inside.names() : [], show = list.length && !focus.part ? Math.min(1, near * 4 - 3) : 0;
+    const list = near > 0.5 && focus?.i !== undefined && scene.isCut(state.floor[focus.i]) ? scene.inside.names(state.floor[focus.i]) : [], show = list.length && !focus.part ? Math.min(1, near * 4 - 3) : 0;
     for (const { id, at, left, light } of list) { let b = parts_.get(id); if (!b) { b = el('button', `part${light ? ' light' : ''}`, say(`things.line.${id}.short`)); b.type = 'button'; b.addEventListener('click', () => look(id)); names.append(b); parts_.set(id, b); } const p = stage.project(...at); /* on a small page only what nobody could guess is named: the sentence below names the rest */
-      const on = show > 0.05 && p && (!small || (!light && ['spot', 'trench', 'filled', 'flat'].includes(id))); if (p && small) p[0] = Math.max(p[0], b.offsetWidth / 2 + 6);
+      const on = show > 0.05 && p && (!small || (!light && ['spot', 'trench', 'filled', 'flat', 'film'].includes(id))); if (p && small) p[0] = Math.max(p[0], b.offsetWidth / 2 + 6);
       b.style.opacity = show; b.style.visibility = on ? '' : 'hidden'; if (p) b.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(${left ? 0 : -50}%, 0)`; }
     for (const [id, b] of parts_) if (!list.some(q => q.id === id)) b.style.visibility = 'hidden';   // those of another machine too, from which one has just come
   };
@@ -225,7 +225,7 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
       draw2({ ...l, films: shown.films }, day);
     },
     /* how much the open machine is slowed, under its picture */
-    tick(on) { const c = on ? scene.inside.clock() : null; clock.style.opacity = c ? Math.max(0, near * 3 - 2) : 0; clock.hidden = !c; if (c) put(clock, 'textContent', TOOLS[state.floor[focus.i]].clock(c, focus.part, say)); },
+    tick(on) { const c = on ? scene.inside.clock(state.floor[focus.i]) : null; clock.style.opacity = c ? Math.max(0, near * 3 - 2) : 0; clock.hidden = !c; if (c) put(clock, 'textContent', TOOLS[state.floor[focus.i]].clock(c, focus.part, say)); },
     /* what the engine says of the line as it is set, in words */
     judge() {
       const r = runEngine(run, { ...state, floor: codeOf(state.floor) }), key = JSON.stringify(state);

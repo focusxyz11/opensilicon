@@ -21,6 +21,8 @@ export default {
     volts: { name: 'How hard the wafer pulls', says: '{volts} volts. Dug in {time}, {widest} nm wide where {open} were drawn.', why: 'A weak pull is slow, and the atoms come askew and hollow out the walls.' },
     current: { name: 'How much current', says: '{current} mA on each square centimetre. Laid in {time}. {holes}', none: 'Every trench is full.', one: 'One of {trenches} trenches has a hole.', some: '{holed} of {trenches} trenches have a hole.', all: 'Every trench has a hole.', why: 'More current is quicker. But then a trench shuts at its mouth before its bottom has come up.' }, clockFill: 'Shown {quicker} times quicker.',
     press: { name: 'How hard it is pressed', says: '{press} kPa. Flat in ≈ {time}. Copper lies ≈ {hollow} nm below the glass. {holes}', holes: 'The holes from Fill are still in it.', why: 'Pressed hard it is quicker. But the pad gives way, reaches down between the glass, and hollows out the soft copper.' }, clockPolish: 'Shown {slower} times slower. The grains at the left: {grains} million times.', clockFlat: 'Shown {slower} times slower. The pad on the spot: {grains} million times.',
+    wait: { name: 'How long one waits between the gases', says: '{wait} s: {turns} turns in {time}. {dust}', none: 'No dust.', one: 'One speck of dust.', some: '{many} specks of dust.', full: 'It drowns in dust.', why: 'Too short, and the two gases meet in the air, and fall as [[dust|film]]. Longer than it takes to empty the room gains nothing.' },
+    clockCover: 'Gas {gas}. Each turn you see stands for {stands}.', pace: { same: 'as quick as it is', quicker: '{n} times quicker', slower: '{n} times slower' }, clockSeat: 'Molecules {slower} billion times slower, the waiting left out.',
     clockCarve: 'Atoms {slower} million times slower, digging {quicker} times quicker.', seconds: '{n} seconds', minutes: '{n} minutes',
     clockDrop: 'Shown {slower} times slower.', clock: 'Shown {slower} times slower. Place {place} of {places}.',
     kind: 'Each of the {many} is busy {busy}% of the time. In one lap a wafer waits {here} days before them.',
@@ -293,6 +295,7 @@ export default {
     pile: 'What a floor looks like, and what heat does to it. The floors are not to scale, and joining a new crystal on top is left out. Memory in pits really lies in the same crystal as the switches.'
   },
   sources: {
+    'turn-of-gas': 'How a film grows turn by turn: the University of Pennsylvania.',
     'straighter-with-volts': 'How straight charged atoms fall: McVittie, Stanford.',
     'glass-by-volts': 'How much glass each takes away: TU Wien.',
     'glass-a-minute': 'How quickly glass goes: Materials, 2022.',
