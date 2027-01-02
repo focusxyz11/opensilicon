@@ -10,16 +10,16 @@ import wafer, { CUT, FASTER, HELPS, HOT, THROWN, WAFERS } from '../engines/wafer
 import { AT, GOOD, LIES, START, THROWS, heapOf, whyFar } from '../questions/physics.js';
 import signal from '../engines/signal.js';
 import { FIRST as WIRE, WIDEST, lineAt } from '../questions/digital.js';
-import { FIRST, HOME, PAGE, madeOf, make, metOf, midOf, oneAt } from '../questions/nature.js';
+import { EVEN, FIRST, FOLD, HOME, PAGE, look, madeOf, make, metOf, oneAt, rowOf, share, startOf } from '../questions/nature.js';
 
 /* what somebody says, and has run as far as it goes */
 const says = (r, one, said, ran = LIMIT) => runEngine(rule, { rule: r, one, said, ran });
 
-test('said before it is run: on both visits it is won by saying right what comes, of a rule that comes back and of one that never does; never untouched, nor by a word alone, nor before it has ended', () => {
-  for (const turn of [0, 1]) {
+test('said before it is run: on every visit it is won by saying right what comes, of a rule that comes back and of one that never does; never untouched, nor by a word alone, nor before it has ended', () => {
+  for (const turn of [0, 1, 2]) {
     const one = oneAt(turn), at = FIRST[turn], { end, values } = says(at, one, 0);
     assert.ok(values.rows > LEAST && !says(at, one, 0, PAGE).passes && !says(at, one, 0).passes, 'nothing was said');
-    for (const r of [at, ...(turn ? [194, 6] : [16, 58])]) { const { end } = says(r, one, 0); for (const off of [-NEAR, 0, NEAR]) assert.ok(says(r, one, end + off).passes && !says(r, one, end + off, end - 1).passes, `rule ${r}`); for (const off of [-NEAR - 1, NEAR + 1]) assert.ok(!says(r, one, end + off).passes); assert.ok(!says(r, one, NEVER).passes); }
+    for (const r of [at, ...(one ? [2, 58] : [194, 6])]) { const { end } = says(r, one, 0); for (const off of [-NEAR, 0, NEAR]) assert.ok(says(r, one, end + off).passes && !says(r, one, end + off, end - 1).passes, `rule ${r}`); for (const off of [-NEAR - 1, NEAR + 1]) assert.ok(!says(r, one, end + off).passes); assert.ok(!says(r, one, NEVER).passes); }
     for (const r of [30, 90, 110]) { assert.ok(says(r, one, NEVER).passes && !says(r, one, NEVER, LIMIT - 1).passes); assert.ok(!says(r, one, LIMIT).passes && !says(r, one, end).passes, 'the last row is not never'); }
     for (const r of [0, 4, 255]) { const o = says(r, one, 0); assert.ok(o.end <= LEAST && !says(r, one, o.end).passes, `rule ${r} is too easy`); }
     /* one word for all rules is right for few of them */
@@ -30,9 +30,9 @@ test('said before it is run: on both visits it is won by saying right what comes
 test('what slides can be foreseen on the first page: how many squares to the side in how many rows, and how large the ring is', () => {
   const gcd = (a, b) => (b ? gcd(b, a % b) : a); let all = 0, right = 0;
   for (const one of [0, 1]) for (let r = 0; r < 256; r++) {
-    const { back, end, picture } = says(r, one, 0); if (back?.how !== 'slides') continue; all++;
-    /* near the middle, in the last rows of the page: after how many rows is a stretch there again, and how far to the side */
-    const AT = 31, mid = CELLS >> 1, same = (k, by) => Array.from({ length: 29 }, (_, c) => mid - 14 + c).every(c => [0, 1, 2].every(d => picture[AT - d][(c + by + CELLS) % CELLS] === picture[AT - d - k][c]));
+    const { back, end, all: picture } = says(r, one, 0); if (back?.how !== 'slides') continue; all++;
+    /* near the middle, in the last of the rows that are there from the start: after how many rows is a stretch there again, and how far to the side */
+    const AT = PAGE - 1, mid = CELLS >> 1, same = (k, by) => Array.from({ length: 29 }, (_, c) => mid - 14 + c).every(c => [0, 1, 2].every(d => picture[AT - d][(c + by + CELLS) % CELLS] === picture[AT - d - k][c]));
     let said = 0; for (let k = 1; k <= 12 && !said; k++) for (let by = 1; by <= 12 && !said; by++) if (same(k, by) || same(k, -by)) said = k * CELLS / gcd(CELLS, by);
     if (said && says(r, one, said).passes) right++;
   }
@@ -46,24 +46,24 @@ test('an end that was just seen is no foresight: said again of another rule it i
 });
 
 test('another rule begins at the top and with nothing said, and one whose end was seen is as it was then', () => {
-  const s = { rule: 156, from: 90, ran: 120, said: 200, known: { 30: { said: NEVER, ran: LIMIT } } };
-  make(s, 158); assert.deepEqual([s.rule, s.from, s.ran, s.said], [158, 0, 0, 0]); make(s, 30); assert.deepEqual([s.rule, s.from, s.ran, s.said], [30, 0, LIMIT, NEVER]);
+  const s = { rule: 156, from: 90, mid: 7, ran: 130, now: 125, said: 200, known: { 30: { said: NEVER, ran: LIMIT } } };
+  make(s, 158); assert.deepEqual([s.rule, s.from, s.mid, s.ran, s.now, s.said], [158, 0, CELLS >> 1, 0, 0, 0]); make(s, 30); assert.deepEqual([s.rule, s.from, s.ran, s.now, s.said], [30, 0, LIMIT, LIMIT, NEVER]);
 });
 
 test('a row that comes back is the one it is said to be again, and what is said of the rows from there on is what they do', () => {
   const met = new Set(), full = row => row.reduce((a, b) => a + b, 0) % CELLS === 0, same = (a, b, by = 0) => a.every((x, k) => x === b[(k + by + CELLS) % CELLS]);
   for (const one of [0, 1]) for (let r = 0; r < 256; r += 1) {
     const { back, never, values } = runEngine(rule, { rule: r, one }); assert.equal(!back, never, `rule ${r}`); if (!back) continue;
-    const { was, again, how, rounds, row } = back, now = runEngine(rule, { rule: r, one, from: was }).picture, next = now[1], turns = again - was; met.add(how);
+    const { was, again, how, slide, row } = back, now = runEngine(rule, { rule: r, one, from: was }).picture, next = now[1], turns = again - was; met.add(how);
     assert.equal(values.rows, again); assert.ok(same(now[0], row) && same(runEngine(rule, { rule: r, one, from: again }).picture[0], row), `rule ${r}: row ${again} is row ${was}`);
     if (how === 'alike') assert.ok(turns === 1 && full(row)); if (how === 'still') assert.ok(turns === 1 && same(next, row) && !full(row)); if (how === 'turns') assert.ok(turns > 1 && turns <= 60);
-    if (how === 'slides') assert.ok(now.slice(1, 21).some(b => Array.from({ length: 41 }, (_, k) => k - 20).some(by => by && same(row, b, by))), `rule ${r} slides`); assert.equal(rounds > 0, how === 'slides');
+    if (how === 'slides') assert.ok(now.slice(1, 21).some(b => Array.from({ length: 41 }, (_, k) => k - 20).some(by => by && same(row, b, by))), `rule ${r} slides`); assert.equal(!!slide, how === 'slides');
   }
   assert.deepEqual([...met].sort(), [...HOW].sort());
 });
 
 test('the place that is shown at work tells the truth: every square is what the result of the three above it says; and it begins where three that are not all alike give a full one', () => {
-  for (const [turn, r] of [[0, FIRST[0]], [1, FIRST[1]], [0, 30], [1, 110]]) {
+  for (const [turn, r] of [[0, FIRST[0]], [1, FIRST[1]], [2, FIRST[2]], [0, 30], [2, 110]]) {
     const { picture } = runEngine(rule, { rule: r, one: oneAt(turn) });
     picture.forEach((row, j) => row.forEach((on, c) => { const m = madeOf(picture, j, c); assert.ok(j ? on === ((r >> m) & 1) : m === -1, `rule ${r}, row ${j}, square ${c}`); }));
   }
@@ -132,7 +132,24 @@ test('the three thousand rows are there from first to last: the picture is the s
   assert.ok(runEngine(rule, { rule: 170, one: 1 }).values.rows === 201, 'one cell that goes round the ring is back after a round');
 });
 
-test('far down the rows the page holds a part of the ring where something is still new, if any is, and stays where it is while that is everywhere', () => {
-  const home = 100, ink = (r, from, mid) => { const { fresh } = runEngine(rule, { rule: r, one: 1, from }); return fresh.slice(0, 24).reduce((s, row) => s + Array.from({ length: 34 }, (_, k) => row[(mid - 17 + k + 201) % 201]).reduce((a, b) => a + b, 0), 0) / 24 / 34; };
-  for (const r of [30, 45, 60, 110, 124, 150]) { let mid = home, moved = 0; for (let from = 0; from <= 3000; from += 100) { const next = midOf(r, 1, from, mid); if (next !== mid) moved++; mid = next; if (from) assert.ok(ink(r, from, mid) > 0.05, `rule ${r}, row ${from}`); } if ([30, 45, 150].includes(r)) assert.equal(moved, 0, `rule ${r} is new everywhere`); assert.equal(midOf(r, 1, 0, 7), home); }
+test('the way that is drawn is the way it went: wherever it is at its beginning again the row is the same, or another shape of it, and at the end it is what it was', () => {
+  const same = (a, b, by = 0) => a.every((x, k) => x === b[(k + by + 20 * CELLS) % CELLS]); let twice = 0;
+  for (const one of [0, 1]) for (let r = 0; r < 256; r++) {
+    const { back, all } = runEngine(rule, { rule: r, one }), slide = back?.slide; if (!slide) continue;
+    const { was, again } = back, turns = again - was; assert.ok(Math.abs(Math.abs(slide.by) * turns / slide.k - slide.rounds * CELLS) < 1e-9, `rule ${r}: whole rounds`);
+    for (const n of [1, 2, 5]) assert.ok(same(all[was], all[was + n * slide.k], n * slide.by), `rule ${r}: ${n} times as far to the side`);
+    for (let k = 1; k < slide.rounds; k++) { const at = turns * k / slide.rounds; if (Number.isInteger(at)) { twice++; assert.ok(!same(all[was], all[was + at]), `rule ${r}: after ${k} of ${slide.rounds} it is another`); } } assert.ok(same(all[was], all[again]));
+    const c = startOf(all[was], all[was + 1]); assert.ok(Number.isInteger(c) && c >= 0 && c < CELLS);
+  }
+  assert.ok(twice > 20); const { all } = runEngine(rule, { rule: FIRST[0], one: 1 }); assert.equal(startOf(all[0], all[1]), CELLS >> 1, 'a single square is followed from where it stands');
+});
+
+test('the scale is even as far as almost all has ended, goes back and forth without loss, and what counts as right is wide enough for a finger', () => {
+  let was = -1; for (let n = 0; n <= LIMIT; n += 7) { const t = share(n); assert.ok(t > was && Math.abs(rowOf(t) - n) < 1e-6); was = t; } assert.equal(share(LIMIT), 1); assert.ok(Math.abs(share(FOLD) - EVEN) < 1e-9 && Math.abs(share(200) - 2 * share(100)) < 1e-12);
+  let ends = 0, later = 0; for (const one of [0, 1]) for (let r = 0; r < 256; r++) { const o = runEngine(rule, { rule: r, one }); if (!o.never && o.end > LEAST) { ends++; later += o.end > FOLD; } } assert.ok(later / ends < 0.12, `${later} of ${ends}`);
+  assert.ok(2 * NEAR * 128 * EVEN / FOLD > 20, 'of 128 pixels on a phone');
+});
+
+test('a press on the whole picture looks there from close: at rows that were run, never beyond them, and the place at work is there', () => {
+  for (const [c, row] of [[0, 0], [100, 60], [200, 119], [37, 300]]) { const s = { asks: 3 }; look(s, c, row, 7, PAGE); assert.equal(s.mid, c); assert.ok(s.from >= 0 && s.from + 7 <= PAGE); assert.deepEqual([s.seen[0] + (CELLS >> 1), s.asks], [c, -1]); assert.ok(s.seen[1] > s.from); }
 });

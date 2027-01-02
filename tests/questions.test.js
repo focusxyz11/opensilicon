@@ -12,7 +12,7 @@ import signal, { misread, NOISE } from '../engines/signal.js';
 import sums, { COMMON, STREAMS, asInput } from '../engines/sums.js';
 import exhaust, { ASKED, CARRIES, CUTS, MACHINES, arrives, faultOf, hidesIn, proves } from '../engines/exhaust.js';
 import rule, { CELLS, SHOWN } from '../engines/rule.js';
-import nature from '../questions/nature.js';
+import nature, { FIRST, oneAt } from '../questions/nature.js';
 import sheet from '../engines/sheet.js';
 import rebound from '../engines/rebound.js';
 import foresee, { LAST } from '../engines/foresee.js';
@@ -125,7 +125,7 @@ test('a cell turned over makes two worlds: what differs is only below it, and gr
 });
 
 test('both first rows have rules that settle and rules that do not, and neither begins with one that does not', () => {
-  for (const one of [0, 1]) { const never = [...Array(256).keys()].filter(r => runEngine(rule, { rule: r, one }).never); assert.ok(never.length > 8 && never.length < 128, `${never.length}`); assert.ok(!never.includes(one ? 156 : 20)); assert.ok(never.some(r => !never.includes(r ^ 1))); }
+  for (const one of [0, 1]) { const never = [...Array(256).keys()].filter(r => runEngine(rule, { rule: r, one }).never); assert.ok(never.length > 8 && never.length < 128, `${never.length}`); assert.ok(FIRST.every((r, turn) => oneAt(turn) !== one || !never.includes(r))); assert.ok(never.some(r => !never.includes(r ^ 1))); }
   assert.equal(nature.start.length, 1);
 });
 
