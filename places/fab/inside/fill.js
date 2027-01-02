@@ -5,7 +5,7 @@
    on their way as the current asks for, how quickly the wafer turns, how the trench fills and in what time, the clock said. Given up: sizes; that there are far
    more atoms; how quickly they come over, and that they drift with the water. Drawn round its own middle, its open side toward +z. */
 
-import { CURRENT, CUT, EACH, WAFER, fillAt, startsAs, GLASSY, WIRED } from '../../../engines/tools/fill.js';
+import { CURRENT, CUT, EACH, WAFER, fillAt, trenchesAt } from '../../../engines/tools/fill.js';
 import { FLOWS } from '../../../kit/styles.js';
 import { PAINT } from '../look.js';
 import { createSheet } from './sheet.js';
@@ -71,13 +71,14 @@ export function createFill(stage) {
   /* the bath over it and in its trenches, as long as it hangs in it */
   const LOWEST = Y(sky + deep), TALL = Y(-14) - LOWEST, bath = new THREE.Group(); spot.add(bath);
   { const front = add(new THREE.BoxGeometry(wide * U - 0.01, 1, PIECE.deep - 0.04), new THREE.MeshBasicMaterial({ color: '#4fa3c4', transparent: true, opacity: 0.26, fog: false }), X(wide / 2), 0.5, (FRONT + BACK_) / 2, bath, false); front.renderOrder = 4; const back = add(new THREE.BoxGeometry(wide * U - 0.02, 0.995, 0.03), new THREE.MeshBasicMaterial({ color: '#a3c9d4', fog: false }), X(wide / 2), 0.4975, BACK_ + 0.035, bath, false); front.receiveShadow = back.receiveShadow = false; bath.position.y = LOWEST; }
-  const NX = wide + 2, NY = sky + deep + 1, px = i => (i ? i > wide ? wide : i - 0.5 : 0), py = j => (j === NY - 1 ? NY - 1 : j + 0.5), v = new Float32Array(N), f0 = new Float32Array(NX * NY), f = new Float32Array(NX * NY), wet = new Uint8Array(NX * NY), stack = new Int32Array(NX * NY * 4);
-  const kinds = Uint8Array.from({ length: N }, (_, i) => startsAs(i % wide, Math.floor(i / wide))), dark = [0, 0, 0, 0], Z1 = [0, 0, 1];
+  const NX = wide + 2, NY = sky + deep + 1, px = i => (i ? i > wide ? wide : i - 0.5 : 0), py = j => (j === NY - 1 ? NY - 1 : j + 0.5), v = new Float32Array(N), f0 = new Float32Array(NX * NY), f = new Float32Array(NX * NY), wet = new Uint8Array(NX * NY), stack = new Int32Array(NX * NY * 4), dark = [0, 0, 0, 0], Z1 = [0, 0, 1];
+  /* the glass, its edges made even: as Carve has left it */
+  let dug = null, glass = null; const shaped = new Map(), glassAt = volts => { if (!shaped.has(volts)) { const q = trenchesAt(volts), raw = (i, j) => q[Math.max(sky, Math.min(NY - 2, j)) * wide + Math.max(0, Math.min(wide - 1, i - 1))]; shaped.set(volts, Float32Array.from({ length: NX * NY }, (_, k) => { const i = k % NX, j = Math.floor(k / NX); if (j < sky) return 0; let m = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) m += (2 - Math.abs(u)) * (2 - Math.abs(v)) * raw(i + u, j + v); return m / 16; })); } return shaped.get(volts); };
   let drawn = '';
   /* how far the filling has come, in pictures of it (a broken number lies between two). Its edge runs where half of a nanometre is copper */
-  function grow(d, at, go) {
-    const a = d.shots[Math.floor(at)], b = d.shots[Math.min(d.shots.length - 1, Math.floor(at) + 1)], u = at - Math.floor(at), key = `${d.seconds}|${at.toFixed(2)}|${dark.map(k => k.toFixed(2))}`; if (key === drawn) return; drawn = key;
-    for (let i = 0; i < N; i++) v[i] = kinds[i] ? 1 : mix(a[i], b[i], u);
+  function grow(d, at, go, volts) {
+    const a = d.shots[Math.floor(at)], b = d.shots[Math.min(d.shots.length - 1, Math.floor(at) + 1)], u = at - Math.floor(at), key = `${volts}|${d.seconds}|${at.toFixed(2)}|${dark.map(k => k.toFixed(2))}`; if (key === drawn) return; drawn = key; dug = trenchesAt(volts); glass = glassAt(volts);
+    for (let i = 0; i < N; i++) v[i] = dug[i] >= 0.5 ? 1 : mix(a[i], b[i], u);
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const x = Math.max(0, Math.min(wide - 1, i - 1)), y = Math.min(NY - 2, j), l = y * wide + Math.max(0, x - 1), c = y * wide + x, r = y * wide + Math.min(wide - 1, x + 1); f0[j * NX + i] = (v[l] + 2 * v[c] + v[r]) / 4; }
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) f[j * NX + i] = (f0[Math.max(0, j - 1) * NX + i] + 2 * f0[j * NX + i] + f0[Math.min(NY - 1, j + 1) * NX + i]) / 4;
     /* what the bath still gets to, however narrow the way is, stays open in the drawing too; the rest that is empty is a hole */
@@ -88,8 +89,8 @@ export function createFill(stage) {
     sheet_.patch(f, NX, NY, (i, j) => [X(px(i)), Y(py(j))], FRONT, paints.copper, (a, b, na, nb) => quad(a, b, [b[0], b[1], BACK_], [a[0], a[1], BACK_], na, nb, paints.copper));
     /* glass, and the wire below, lie over the edge of the copper; the holes are seen through it */
     const E = FRONT + 0.006, side = (x, y0, y1, c, way) => quad([X(x) + way * 0.004, Y(y0), E], [X(x) + way * 0.004, Y(y0), BACK_], [X(x) + way * 0.004, Y(y1), BACK_], [X(x) + way * 0.004, Y(y1), E], [way, 0, 0], [way, 0, 0], c);
-    for (let n = 0; n <= wide / pitch; n++) { const x0 = Math.max(0, n * pitch - (pitch - CUT.open) / 2), x1 = Math.min(wide, n * pitch + (pitch - CUT.open) / 2); flat(x0, x1, sky, sky + deep, E, paints.glass); }
-    flat(0, wide, sky + deep, high, E, paints.wire); for (const [x, way] of [[0, -1], [wide, 1]]) { let y = 0; while (y < NY - 1 && f[y * NX + (way > 0 ? NX - 1 : 0)] < 0.5) y++; side(x, py(y), sky, paints.copper, way); side(x, sky, sky + deep, paints.glass, way); side(x, sky + deep, high, paints.wire, way); }
+    sheet_.patch(glass, NX, NY, (i, j) => [X(px(i)), Y(py(j))], E, paints.glass);
+    flat(0, wide, sky + deep, high, E + 0.002, paints.wire); for (const [x, way] of [[0, -1], [wide, 1]]) { let y = 0; while (y < NY - 1 && f[y * NX + (way > 0 ? NX - 1 : 0)] < 0.5) y++; side(x, py(y), sky, paints.copper, way); side(x, sky, sky + deep, paints.glass, way); side(x, sky + deep, high, paints.wire, way); }
     /* a hole: first it still looks like the bath that is caught in it, then it is dark */
     const has = [0, 0, 0, 0], ink = dark.map(k => paints.bath.clone().lerp(paints.hole, k));   // what closes only in the drawing, and is still open to the bath, stays as light as that
     for (let j = sky; j < NY - 1; j++) { let from = -1; for (let i = 0; i < NX; i++) { const is = i < NX - 1 && f[j * NX + i] < 0.5 && !wet[j * NX + i]; if (is && from < 0) from = i; if (!is && from >= 0) { const t = Math.min(3, Math.floor(px(from) / pitch)); if (d.holes[t] > 0 && at + 1 >= d.when.findIndex(w => w >= d.shut)) has[t] = 1; flat(px(from) - 1, px(i - 1) + 1, py(j) - 0.9, py(j) + 0.9, FRONT - 0.09, ink[t]); from = -1; } } }
@@ -107,11 +108,11 @@ export function createFill(stage) {
   let done = 1, rest = BEFORE, last = null, clock = 3.1, out = 0, flow = 1, spun = 0.4, close = 0, level = 1;
   return {
     group, onDark: ['bath', 'hung', 'round'],
-    /* hand: { current } */
+    /* hand: { current, after: what Carve has been set to } */
     update(dt, { hand, part = null, still = false }) {
-      const current = hand.current, d = fillAt(current), go = still ? 0 : Math.min(dt, 0.1), share = current / CURRENT.most;
+      const current = hand.current, volts = hand.after.volts, d = fillAt(current, volts), go = still ? 0 : Math.min(dt, 0.1), share = current / CURRENT.most;
       /* while the hand pulls, one sees at once what comes of it; then the wafer is lifted out, and the next one is filled from the beginning */
-      if (current !== last) { last = current; done = 1; rest = BEFORE; if (out > 0.5) out = 0; }
+      if (`${current}|${volts}` !== last) { last = `${current}|${volts}`; done = 1; rest = BEFORE; if (out > 0.5) out = 0; }
       if (out > 0) { out += go / CHANGE; if (out >= 1) out = 0; if (out > 0.6 || !out) done = 0; } else if (done < 1) { done = Math.min(1, done + go * QUICKER / d.seconds); if (done >= 1) out = 1e-6; } else if ((rest -= go) <= 0) out = 1e-6;
       if (still) { done = 1; out = 0; }
       /* it comes up, tips, and is looked at; it goes pale, and is the next one; that goes down into the bath */
@@ -119,7 +120,7 @@ export function createFill(stage) {
       flow += ((dips ? 1 : 0) - flow) * (still ? 1 : 1 - Math.exp(-go / 0.12)); clock += go * flow; spun += go * SPIN * flow;
       const now = done * d.seconds; let k = 0; while (k < d.when.length - 2 && d.when[k + 1] <= now) k++;
       const at = Math.min(d.shots.length - 1, k + clamp((now - d.when[k]) / Math.max(1e-9, d.when[k + 1] - d.when[k])));
-      grow(d, at, go); sheet_.pale(pale); level += (flow - level) * (still ? 1 : 1 - Math.exp(-go / 0.45)); bath.scale.y = Math.max(0.001, TALL * level); bath.visible = level > 0.01;
+      grow(d, at, go, volts); sheet_.pale(pale); level += (flow - level) * (still ? 1 : 1 - Math.exp(-go / 0.45)); bath.scale.y = Math.max(0.001, TALL * level); bath.visible = level > 0.01;
       close += ((part === 'filled' ? 1 : 0) - close) * (still ? 1 : 1 - Math.exp(-go / 0.25));
       shaft.position.y = lift * UP; tip.rotation.x = -LEAN * lean; holder.rotation.y = spun;
       skin.color.copy(COAT.bare).lerp(COAT.full, smooth(0, 0.6, done)); skin.color.lerp(COAT.pale, pale); skin.emissive.copy(skin.color); M.ring.emissiveIntensity = flow * (0.1 + 0.5 * Math.sqrt(share)); M.ring.color.set(PAINT.dark).lerp(new THREE.Color(PAINT.warm), flow); needle.position.y = 5.6 + 0.6 * flow * Math.log(current / CURRENT.least) / Math.log(CURRENT.most / CURRENT.least);

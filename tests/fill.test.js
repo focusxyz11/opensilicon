@@ -2,7 +2,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CURRENT, CUT, EACH, IN_NM3, MIDDLES, WIRED, GLASSY, ampsAt, atomsAt, fillAt, rateAt, startsAs } from '../engines/tools/fill.js';
+import { CURRENT, CUT, EACH, IN_NM3, MIDDLES, ampsAt, atomsAt, fillAt, rateAt, trenchesAt } from '../engines/tools/fill.js';
+import { HANDS } from '../places/fab/inside/index.js';
 import * as carver from '../engines/tools/carve.js';
 import { making } from '../engines/data/making.js';
 
@@ -23,7 +24,8 @@ test('the more current, the quicker; too much, and the trenches shut with a hole
   const way = [CURRENT.least, 2, CURRENT.usual, 5, 8, 14, CURRENT.most].map(fillAt);
   way.slice(1).forEach((d, i) => assert.ok(d.seconds < way[i].seconds));
   for (const d of way.slice(0, 3)) assert.ok(d.holed === 0 && d.shut === null && d.empty === 0, 'at the current that makers name every trench is full');
-  for (const d of way.slice(4)) assert.ok(d.holed === MIDDLES.length && d.empty > 0.05 && d.shut < d.seconds);
+  for (const d of way.slice(4)) assert.ok(d.holed >= 3 && d.empty > 0.05 && d.shut < d.seconds);
+  for (const d of way.slice(5)) assert.equal(d.holed, MIDDLES.length);
   for (const d of way) assert.ok(Math.min(...d.over) >= 7, 'there is too much of it everywhere, as Polish needs it');
 });
 
@@ -36,10 +38,16 @@ test('at the usual current the bottom comes up first, and the helpers crowd ther
   assert.ok(bottom / 6 > 1.5 * wall / (low - 6 - sky), `${bottom} at the bottom, ${wall} on the walls`);
 });
 
-test('what has settled stays, glass and wire are as they were, and the trenches are those that Carve has dug', () => {
-  assert.equal(CUT.pitch, carver.CUT.pitch); assert.equal(CUT.open, carver.CUT.open); assert.equal(CUT.deep, carver.CUT.deep);
-  const d = fillAt(8), kinds = new Set(); d.shots.slice(1).forEach((s, i) => assert.ok(s.every((v, n) => v >= d.shots[i][n])));
+test('what has settled stays, and glass and wire are as they were', () => {
+  const d = fillAt(8), hard = trenchesAt(); d.shots.slice(1).forEach((s, i) => assert.ok(s.every((v, n) => v >= d.shots[i][n])));
   assert.ok(d.shots.length === d.when.length && d.shots.length === d.helpers.length && d.when.every((t, i) => !i || t > d.when[i - 1]));
-  for (let y = 0; y < CUT.high; y++) for (let x = 0; x < CUT.wide; x++) { const k = startsAs(x, y); kinds.add(k); if (k) assert.equal(d.shots.at(-1)[y * CUT.wide + x], 0); }
-  assert.ok(kinds.has(WIRED) && kinds.has(GLASSY)); assert.equal(CURRENT.usual, making('slowly-first', 'trenches'));
+  hard.forEach((v, i) => { if (v >= 0.5) assert.equal(d.shots.at(-1)[i], 0); }); assert.equal(CURRENT.usual, making('slowly-first', 'trenches'));
+});
+
+test('it gets the wafer that Carve has dug: its trenches, its hollow walls, and its hand', () => {
+  assert.equal(CUT.pitch, carver.CUT.pitch); assert.equal(CUT.high, carver.CUT.high); assert.equal(HANDS.fill.after, HANDS.carve);
+  const wideAt = volts => { const g = trenchesAt(volts), y = CUT.sky + CUT.deep / 2; let n = 0; for (let x = 0; x < CUT.wide; x++) if (g[y * CUT.wide + x] < 0.5) n++; return n / MIDDLES.length; };
+  near(wideAt(), CUT.open, 2); assert.ok(wideAt(carver.VOLTS.least) > 1.4 * CUT.open, 'a weak pull has hollowed them out');
+  const hollow = fillAt(CURRENT.usual, carver.VOLTS.least), good = fillAt(CURRENT.usual); assert.ok(hollow.seconds > 1.2 * good.seconds && hollow.holed === 0, 'these take longer to fill');
+  assert.ok(fillAt(14, carver.VOLTS.least).holed > 0);
 });

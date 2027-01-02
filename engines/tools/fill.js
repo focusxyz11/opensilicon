@@ -6,10 +6,12 @@
    - Where it grows: helpers in the bath cling to the copper, and it grows quicker under them. They stay on top of what grows. At the
      bottom of a trench the walls close in, they get ever less room, and the more they crowd the quicker the bottom comes up. But they need time
      to come. How soon they come and how much they help is a guess, set so that trenches are full at the current that makers name.
+   - Into what: the trenches that Carve has dug, as its hand has left them, its film taken off. Askew and hollow ones are harder to fill.
    - What becomes of it: copper settles bit by bit, by the same dice every time, and each trench gets the same share of the current. What is
      cut off from the bath stays a hole. Where a trench shuts, and when, nobody has drawn. */
 
 import { making } from '../data/making.js';
+import { VOLTS, CUT as DUG, digAt } from './carve.js';
 
 /* a charge, in A·s; atoms in a mole; what a mole of copper weighs, in g; g/cm³ */
 const CHARGE = 1.602177e-19, MOLE = 6.02214e23, WEIGHS = 63.546, DENSE = 8.96;
@@ -22,12 +24,15 @@ export const rateAt = current => atomsAt(current) / IN_NM3;
 export const WAFER = { wide: 300, least: making('turns-in-bath', 'least'), most: making('turns-in-bath', 'most'), turns: 6 };   // mm; turns a minute: between those two a slow one is taken, for the eye
 export const ampsAt = current => current / 1000 * Math.PI * (WAFER.wide / 20) ** 2;
 
-/* the piece that is looked at: nanometres, one to a cell. The trenches are as wide, as deep and as far apart as those that Carve has dug, its film taken off; over them is room for the copper that is too much */
-export const CUT = { wide: 112, sky: 32, glass: 60, pitch: 28, open: 14, deep: 48 };
-CUT.high = CUT.sky + CUT.glass;
+/* the piece that is looked at: nanometres, one to a cell. The same as Carve's, but half a trench further on, so that all of them are seen whole; where its film was is room for the copper that is too much */
+export const CUT = { wide: DUG.wide, sky: DUG.sky + DUG.film, glass: DUG.glass, pitch: DUG.pitch, open: DUG.open, deep: DUG.deep, high: DUG.high };
 export const MIDDLES = Array.from({ length: CUT.wide / CUT.pitch }, (_, n) => (n + 0.5) * CUT.pitch);
-export const AIR = 0, GLASSY = 2, WIRED = 3;
-export const startsAs = (x, y) => (y >= CUT.sky + CUT.deep ? WIRED : y < CUT.sky || Math.abs(x % CUT.pitch + 0.5 - CUT.pitch / 2) < CUT.open / 2 ? AIR : GLASSY);
+const carved = new Map();
+/* how much of each nanometre is glass, or the wire below, when so many volts have dug */
+export function trenchesAt(volts = VOLTS.usual) {
+  if (!carved.has(volts)) { const left = digAt(volts).shots.at(-1); carved.set(volts, Float32Array.from({ length: CUT.wide * CUT.high }, (_, i) => { const x = i % CUT.wide, y = Math.floor(i / CUT.wide); return y >= CUT.sky + CUT.deep ? 1 : y < CUT.sky ? 0 : left[y * CUT.wide + (x + CUT.wide - CUT.pitch / 2) % CUT.wide]; })); }
+  return carved.get(volts);
+}
 
 /* guesses: seconds after which the helpers would have taken every place, if they found them free; the share at which no more come; how much quicker copper grows where they are packed
    full, and how steeply that grows with their share; nanometres of the first breath of copper, without which no current would reach the glass: on the walls, and at the mouth, for it falls from above;
@@ -38,15 +43,18 @@ const memory = new Map(), LOOP = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0
 const within = r => { const all = [], R = Math.ceil(r); for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) if ((u || v) && Math.hypot(u, v) <= r) all.push([u, v]); return all.sort((a, b) => Math.hypot(...a) - Math.hypot(...b)); }, NEXT = within(4), RING = within(3.2), ROUND = [-3, -2, -1, 0, 1, 2, 3].flatMap(v => [-3, -2, -1, 0, 1, 2, 3].map(u => [u, v]));
 /* filled with so much current: { seconds, shots: [how much of each cell is copper, 0 to 1], when: at which second each, helpers: for each picture x, y of some of them, one after another (the same place in the list is the
    same helper; -1: buried), holes: the size of the hole in each trench, in nm², holed: how many have one, empty: the share of the trenches that is hole, shut: at which second the first was cut off, or null, over: how high the copper stands over
-   the glass, in nm, for each nanometre of the piece } */
-export function fillAt(current) {
-  current = Math.round(current * 10) / 10; if (memory.has(current)) return memory.get(current);
-  const { wide, high, sky, pitch, open, deep } = CUT, N = wide * high, hard = new Uint8Array(N), copper = new Float32Array(N), wet = new Uint8Array(N), turn = x => (x + wide) % wide, at = (x, y) => y * wide + turn(x);
+   the glass, in nm, for each nanometre of the piece, wire: whether there is a trench below it } */
+export function fillAt(current, volts = VOLTS.usual) {
+  current = Math.round(current * 10) / 10; const key = `${current}|${volts}`; if (memory.has(key)) return memory.get(key);
+  const { wide, high, sky, pitch, deep } = CUT, N = wide * high, hard = new Uint8Array(N), copper = new Float32Array(N), wet = new Uint8Array(N), turn = x => (x + wide) % wide, at = (x, y) => y * wide + turn(x);
   let s = 91; const dice = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  trenchesAt(volts).forEach((v, i) => { hard[i] = v >= 0.5 ? 1 : 0; });
+  /* the first breath of copper: so far from the nearest wall, and so far over the ground */
+  const away = (x, y) => { let n = 0; while (n < pitch && !hard[at(x + n, y)] && !hard[at(x - n, y)]) n++; return n; }, above = (x, y) => { let n = 1; while (y + n < high && !hard[at(x, y + n)]) n++; return n; };
   for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) {
-    const i = at(x, y); if (startsAs(x, y)) { hard[i] = 1; continue; }
-    const u = Math.abs(x % pitch + 0.5 - pitch / 2), d = y - sky, wall = BREATH + (LIP - BREATH) * Math.exp(-Math.max(0, d) / 5);
-    copper[i] = Math.max(0, Math.min(1, d < 0 ? (u > open / 2 - LIP ? d + LIP : 0) : Math.max(wall - (open / 2 - u) + 0.5, d - (deep - 1 - BREATH))));
+    const i = at(x, y), d = y - sky; if (hard[i]) continue;
+    const wall = BREATH + (LIP - BREATH) * Math.exp(-Math.max(0, d) / 5);
+    copper[i] = Math.max(0, Math.min(1, d < 0 ? (away(x, sky) <= LIP ? d + LIP : 0) : Math.max(wall - away(x, y) + 1, BREATH + 1 - above(x, y))));
   }
   const solid = i => hard[i] === 1 || copper[i] >= 1, beside = (i, tell) => { const x = i % wide; tell(x ? i - 1 : i + wide - 1); tell(x < wide - 1 ? i + 1 : i - wide + 1); if (i >= wide) tell(i - wide); if (i < N - wide) tell(i + wide); }, touches = i => { let t = false; beside(i, j => { t ||= solid(j); }); return t; };
   /* where the bath gets to, and the places there on which copper can settle: a list for each trench and what belongs to it */
@@ -94,7 +102,7 @@ export function fillAt(current) {
     if (laid % every === 0) { keep(t); if (Math.min(...over()) >= OVER) break; }
   }
   if (when.at(-1) !== t) keep(t);
-  const holes = MIDDLES.map(c => { let n = 0; for (let y = sky; y < sky + deep; y++) for (let x = c - open / 2; x < c + open / 2; x++) { const i = at(x, y); if (!solid(i) && !wet[i]) n += 1 - copper[i]; } return n; });
-  const out = { seconds: t, shots, when, helpers: kept, holes, holed: holes.filter(h => h > 0).length, empty: holes.reduce((a, b) => a + b) / (MIDDLES.length * open * deep), shut, over: over() };
-  memory.set(current, out); return out;
+  let dug = 0; const holes = MIDDLES.map(c => { let n = 0; for (let y = sky; y < sky + deep; y++) for (let x = c - pitch / 2; x < c + pitch / 2; x++) { const i = at(x, y); if (!hard[i]) dug++; if (!solid(i) && !wet[i]) n += 1 - copper[i]; } return n; });
+  const out = { seconds: t, shots, when, helpers: kept, holes, holed: holes.filter(h => h > 0).length, empty: holes.reduce((a, b) => a + b) / dug, shut, over: over(), wire: Array.from({ length: wide }, (_, x) => !hard[at(x, sky + 3)]) };
+  memory.set(key, out); return out;
 }

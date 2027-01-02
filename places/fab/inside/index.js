@@ -12,6 +12,7 @@ import { CURRENT } from '../../../engines/tools/fill.js';
 const MADE = { print: createPrint, carve: createCarve, fill: createFill }, smooth = t => t * t * (3 - 2 * t);
 /* what a hand has set in each of them; it stays, whichever of its kind is opened */
 export const HANDS = { print: { light: LIGHT.usual }, carve: { volts: VOLTS.usual }, fill: { current: CURRENT.usual } };
+HANDS.fill.after = HANDS.carve;   // it gets the wafer that Carve has dug, with its trenches
 export const isCut = kind => kind in MADE;
 
 export function createInside(stage, home) {

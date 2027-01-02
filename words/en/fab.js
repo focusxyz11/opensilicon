@@ -19,7 +19,7 @@ export default {
     missing: 'Without {missing} no wafer comes out.',
     light: { name: 'Light for each place', says: '{hour} wafers an hour. Edges stray by ≈ {strays} nm.', why: 'Less light is quicker. But light comes in grains: too few, and the [[lines|spot]] get ragged.' },
     volts: { name: 'How hard the wafer pulls', says: '{volts} volts. Dug in {time}, {widest} nm wide where {open} were drawn.', why: 'A weak pull is slow, and the atoms come askew and hollow out the walls.' },
-    current: { name: 'How much current', says: '{current} mA on each square centimetre. Laid in {time}. {holes}', none: 'Every trench is full.', one: 'One of {trenches} trenches has a hole.', some: '{holed} of {trenches} trenches have a hole.', all: 'Every trench has a hole.', why: 'More current is quicker. But then a trench shuts at its mouth before its bottom has come up.' }, clockFill: 'Shown {quicker} times quicker.',
+    current: { name: 'How much current', says: '{current} mA on each square centimetre. Laid in {time}. {holes} {dug}', dug: 'Carve has left them hollow.', none: 'Every trench is full.', one: 'One of {trenches} trenches has a hole.', some: '{holed} of {trenches} trenches have a hole.', all: 'Every trench has a hole.', why: 'More current is quicker. But then a trench shuts at its mouth before its bottom has come up.' }, clockFill: 'Shown {quicker} times quicker.',
     clockCarve: 'Atoms {slower} million times slower, digging {quicker} times quicker.', seconds: '{n} seconds', minutes: '{n} minutes',
     clockDrop: 'Shown {slower} times slower.', clock: 'Shown {slower} times slower. Place {place} of {places}.',
     kind: 'Each of the {many} is busy {busy}% of the time. In one lap a wafer waits {here} days before them.',
