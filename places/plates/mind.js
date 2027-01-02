@@ -158,9 +158,9 @@ export function mind(stage, group, b) {
       { id: 'layers', name: 'layers', get boxes() { return [[x(0) - SLAB, END + SLAB, 0, now, -14, 5]]; }, now: () => cutAt(thirds, [x(0) - SLAB, END + SLAB, 0.3, now + 0.05, -14, 5]).slice(-1), get at() { return [lay.held, now, -9]; } },
       { id: 'looks', name: 'looks', get boxes() { return [[x(0), END, now + 0.8, now + 11, -5.6, -3.4]]; }, now: () => { asked = 2; return [[0, END, now + 0.8, now + 11, -5.6, -3.4]]; }, get at() { return [lay.looks, now + 7, -4.5]; } },
       { id: 'next', name: 'next', get boxes() { return [[END - lay.half, END + lay.half, 0, Math.max(2.2, now - 0.5), 10.5 + lay.out, 17.5 + lay.out]]; }, get at() { return [END, 0.3, 17.5 + lay.out]; }, down: true },
-      { id: 'machine', boxes: [[at[0] - 5.2, at[0] + 5.2, 0, 1, at[2] - 2.3, at[2] + 2.3]], at: [at[0], 0.9, at[2]], door: true }
+      { id: 'machine', boxes: [[at[0] - 5.2, at[0] + 5.2, 0, 1, at[2] - 2.3, at[2] + 2.3]], at: [at[0], 0.9, at[2]], door: true },
+      caller.spot
     ],
-    beside: [caller.name],
     door: { at: [at[0], 0.1, at[2]], wide: 100 * own }
   };
 }

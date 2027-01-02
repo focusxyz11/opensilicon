@@ -27,7 +27,7 @@ export default {
     },
     larger: {
       name: 'One word being chosen',
-      lead: 'Click a word, or the line to it.',
+      lead: 'Click words to change them, lines to cover them.',
       body: [
         'This is a whole mind, only a very small one: {tinyNumbers} numbers of {bits}, and {tinyWords} words. It read sentences we made for it until it could go on by itself.',
         'A word alone says little: after “the” almost anything could come. So the last word [[looks back|looks]] at [[the others|words]], most at those that fit it. Cover one, and you see what it gave.',
@@ -53,6 +53,7 @@ export default {
     waits: 'Likeliest: {likely}, {chance} in 100',
     coarse: 'With numbers of {bits}, likeliest: {likely}, {chance} in 100',
     said: 'It said {word}, which had a chance of {chance} in 100',
+    turned: 'You made it {word}. Likeliest: {likely}, {chance} in 100',
     chose: 'You chose {word}. Its own chance: {chance} in 100',
     without: 'Without {gone}, likeliest: {likely}, {chance} in 100',
     withoutTwo: 'Without {gone} and {too}: {likely}, {chance} in 100',
@@ -60,16 +61,24 @@ export default {
     blind: 'All it has is {last}. Likeliest: {likely}, {chance} in 100'
   },
   /* the name of what the pointer is on, where it can say more than its part does */
-  tips: { look: '{word} gets {n} in 100 of its look', covered: '{word}, covered up', piece: '{word}: {n} in 100' },
+  tips: { look: '{word} gets {n} in 100 of its look', covered: 'Show {word} again', turns: 'Make it {word}', piece: '{word}: {n} in 100' },
   quoted: '“{word}”', stop: 'the full stop',
-  labels: { layers: 'layers of sums', looks: 'looks back', next: 'next word', words: 'what was said', chances: 'all it could say', drop: 'let it choose', finer: 'with finer numbers: {word}' },
+  labels: { caller: 'somebody who needs it', layers: 'layers of sums', looks: 'looks back', next: 'next word', words: 'what was said', chances: 'all it could say', drop: 'let it choose', finer: 'with finer numbers: {word}' },
   parts: {
-    words: { name: 'the words so far', line: 'Yours, and the ones it has written.' },
+    words: { name: 'the words so far', line: 'Click one, and it becomes another.' },
     layers: { name: 'layers of sums', line: 'Every word goes up through all of them.' },
     looks: { name: 'looking back', line: 'The thicker, the more that word counts for the next one.' },
     next: { name: 'the next word', line: 'It joins the row, and the next one is worked out.' },
     chances: { name: 'all it could say', line: 'One piece for each word it knows. Click one, and it says that.' },
     ball: { name: 'let it choose', line: 'The ball falls anywhere on the strip, and where it lands is what it says.' },
-    machine: { name: 'the machine', line: 'All of these sums are done here.' }
+    machine: { name: 'the machine', line: 'All of these sums are done here.' },
+    /* whoever needs a machine (lab/needs.js): one of these stands beside the plate */
+    caller: { name: 'somebody who needs it', line: 'The words go to them.' },
+    nurse: { name: 'the night nurse', line: 'She needs a machine for her 14 patients.' },
+    voice: { name: 'the boy without a voice', line: 'He needs a machine to talk with friends.' },
+    library: { name: 'the old library', line: 'It needs a machine beside its books.' },
+    rescue: { name: 'the helpline', line: 'It needs a machine for 95 calls at once.' },
+    school: { name: 'the village school', line: 'It needs a machine for 64 pupils.' },
+    farm: { name: 'the farmer', line: 'She needs a machine, far from any power line.' }
   }
 };

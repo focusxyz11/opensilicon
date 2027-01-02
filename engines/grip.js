@@ -6,6 +6,9 @@
 
    There it finds the edge by itself and presses as much as is meant, never too much: to feel more is never worse.
 
+   It is to be lifted twice, in any order: with fingers that count as hard (HARD), and with softer ones that had to feel at most
+   so much of what those had to (SHARE). Each time the least counts with which it rose.
+
    Worked out: springs against a fixed outline, given as its distance from the middle in so many directions. The softer a
    finger, the fuller its end (PAD): it touches earlier, and gives way more. One finger can carry only so much, however hard
    it presses (`share`), so that it takes many of them; and one that presses over a limit crushes the thing, and slips off it
@@ -16,12 +19,12 @@
 
 import { runEngine } from './contract.js';
 
-export const FINGERS = 10, POINTS = 24, SOFT = [0.025, 0.25], SQUEEZE = [-0.15, 0.5], RADII = [0.55, 1.42], LITTLE = 1 / 3, PAD = 0.2, FINDS = 0.35, YIELDS = 0.4;   // PAD: how much fuller the end of the softest is; YIELDS: how far over its limit, of it, a finger that crushes still carries something; FINDS: how far a finger that knows the edge reaches for it; LITTLE: how much of the shape the challenge lets the hand know
+export const FINGERS = 10, POINTS = 24, SOFT = [0.025, 0.25], SQUEEZE = [-0.15, 0.5], RADII = [0.55, 1.42], HARD = 0.025 * 10 ** 0.15, SHARE = 1 / 4, PAD = 0.2, FINDS = 0.35, YIELDS = 0.4;   // PAD: how much fuller the end of the softest is; YIELDS: how far over its limit, of it, a finger that crushes still carries something; FINDS: how far a finger that knows the edge reaches for it; HARD: up to here a finger counts as hard; SHARE: as much of what hard ones had to feel may soft ones feel
 /* most: a finger crushes over it; share: the press that carries as much as one finger can; need: how many of them it takes, of all; waves: its outline, [how many bumps, how high, where] */
 export const KINDS = [
   { id: 'stone', most: 2.4, share: 0.7, need: 0.8, waves: [[2, 0.2, 5.73], [3, 0.13, 3.86], [4, 0.05, 1.89], [5, 0.04, 1.1]] },
   { id: 'fruit', most: 1.4, share: 0.35, need: 0.86, waves: [[1, 0.12, 5.11], [2, 0.17, 4.14], [3, 0.08, 2.66]] },
-  { id: 'wet', most: 2.4, share: 0.9, need: 0.8, waves: [[2, 0.13, 2.64], [3, 0.1, 1.66], [4, 0.07, 5.97], [6, 0.03, 3.71]] }
+  { id: 'wet', most: 2.4, share: 0.85, need: 0.8, waves: [[2, 0.19, 2.64], [3, 0.1, 1.66], [4, 0.07, 5.97], [6, 0.03, 3.71]] }
 ];
 export const outlineOf = kind => Array.from({ length: POINTS }, (_, p) => 1 + KINDS[kind].waves.reduce((s, [k, h, at]) => s + h * Math.cos(k * 2 * Math.PI * p / POINTS + at), 0));
 /* the edge in any direction, smooth through its points */
@@ -40,7 +43,7 @@ const grip = {
   about: 'How much of a thing\'s weight a hand carries, and how many fingers press it too hard, against how soft they are, how hard they close and how well the hand knows its shape',
   source: 'worked out: springs against a fixed outline; the idea after Brown et al., PNAS 107 (2010)',
   inputs: {
-    soft: { unit: 'how far a finger gives for one push', range: SOFT, default: 0.05 }, squeeze: { unit: 'how far past the edge it closes, of the size of the thing', range: SQUEEZE, default: 0.16 }, knows: { unit: 'of the edge felt', range: [-1, 1], default: 0 }, also: { unit: 'of the edge felt the other way round', range: [0, 1], default: 0 }, turned: { unit: 'how far the thing was turned', range: [-Math.PI, Math.PI], default: 0 }, kind: { unit: 'which thing', range: [0, KINDS.length - 1], default: 0 },
+    soft: { unit: 'how far a finger gives for one push', range: SOFT, default: 0.05 }, squeeze: { unit: 'how far past the edge it closes, of the size of the thing', range: SQUEEZE, default: 0.16 }, knows: { unit: 'of the edge felt', range: [-1, 1], default: 0 }, also: { unit: 'of the edge felt the other way round', range: [0, 1], default: 0 }, hardly: { unit: 'of the edge, the least that hard fingers had felt when they lifted it before; -1: they have not', range: [-1, 1], default: -1 }, softly: { unit: 'and the least that soft ones had', range: [-1, 1], default: -1 }, turned: { unit: 'how far the thing was turned', range: [-Math.PI, Math.PI], default: 0 }, kind: { unit: 'which thing', range: [0, KINDS.length - 1], default: 0 },
     ...Object.fromEntries(outlineOf(0).map((r, p) => [NAME(p), { unit: 'from the middle to the edge', range: RADII, default: r }]))
   },
   outputs: { carried: { unit: 'of its weight', kind: 'modeled' }, hard: { unit: 'fingers that press too hard', kind: 'modeled' } },
@@ -51,8 +54,8 @@ const grip = {
       const press = blind + (Math.min(most, Math.max(blind, Math.min(share, FINDS / i.soft / 4))) - blind) * (felt >= 1 ? 1 : Math.max(feltAt(a - i.turned, i.knows), feltAt(a - i.turned, other)));
       return { a, edge, press, bears: Math.min(1, press / share) * Math.max(0, 1 - Math.max(0, press / most - 1) / YIELDS), told: press > 0 ? edge - press * 4 * i.soft : round - reach, is: press <= 0 ? 'misses' : press > most + 1e-9 ? 'crushes' : 'holds' };
     });
-    const hard = fingers.filter(f => f.is === 'crushes').length, carried = Math.min(fingers.reduce((s, f) => s + f.bears, 0) / FINGERS / need, hard ? 0.99 : Infinity), held = !hard && carried >= 1, passes = held && felt <= LITTLE + 1e-9;
-    return { values: { carried, hard }, verdict: passes ? 'It rises, and the hand knows little of it.' : held ? 'It rises, and the hand has to know it well.' : hard ? 'It is pressed too hard.' : 'It is too heavy for this grip.', tradeoffs: ['Soft fingers forgive, and carry less.', 'Closing harder carries more, and crushes sooner.', 'What the hand does not know, its fingers or the thing have to put up with.'], passes, held, felt, fingers, points, round };
+    const hard = fingers.filter(f => f.is === 'crushes').length, carried = Math.min(fingers.reduce((s, f) => s + f.bears, 0) / FINGERS / need, hard ? 0.99 : Infinity), held = !hard && carried >= 1, stiff = i.soft <= HARD + 1e-12, least = (was, now) => (!held || !now ? was : was < 0 ? felt : Math.min(was, felt)), hardly = least(i.hardly, stiff), softly = least(i.softly, !stiff), may = hardly < 0 ? null : hardly * SHARE, passes = held && may !== null && softly >= 0 && softly <= may + 1e-9;   // may: how much soft ones may feel, once that is known
+    return { values: { carried, hard }, verdict: passes ? 'It rises, and soft fingers had to know little of it.' : held ? 'It rises, and the two are still to be compared.' : hard ? 'It is pressed too hard.' : 'It is too heavy for this grip.', tradeoffs: ['Soft fingers forgive, and carry less.', 'Closing harder carries more, and crushes sooner.', 'What the hand does not know, its fingers or the thing have to put up with.'], passes, held, felt, stiff, hardly, softly, may, fingers, points, round };
   }
 };
 

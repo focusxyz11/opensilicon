@@ -5,7 +5,8 @@ import { MACHINES, belowOf } from '../machines/index.js';
 import { LAYERS, find } from '../lab/atlas.js';
 import { waitAt } from '../lab/numbers.js';
 import { ALL, SLOWER, createLesson, keepsAt, readsAt, slowerAt } from '../lab/lessons.js';
-import { KEEPS, LEAST, MOST, OFTEN } from '../engines/taught.js';
+import { KEEPS, LEAST, MOST, OFTEN, PIECES, knows } from '../engines/taught.js';
+import { SHOWS } from '../places/plates/taught-net.js';
 import { PULL, changes, sliderAt } from '../lab/sliders.js';
 import { ENGLISH } from '../words/index.js';
 
@@ -25,6 +26,22 @@ test('taught by hand: two short lessons and it knows nearly all, one that is too
 test('a hand holds one piece open or shut: what the net says changes, and where it is taught meanwhile that piece stays in the hand', () => {
   const l = createLesson(), piece = 21; teach(l, { turn: 10 }, 1.5); assert.equal(l.right(), 8); l.pin = [piece, LEAST]; teach(l, {}, 0.1); assert.ok(l.right() < 8 && l.net.open[piece] === LEAST); teach(l, { turn: 10 }, 0.5); assert.equal(l.net.open[piece], LEAST);
   l.pin = null; teach(l, { turn: 10 }, 2); assert.equal(l.right(), 8, 'let go of, it learns again'); assert.ok(l.net.open[piece] > LEAST);
+});
+
+test('of a hand on one piece it is said what that costs, and, once the net is taught on, whether it found another way', () => {
+  const both = { turn: 10 }, l = createLesson(), after = (set, s) => { teach(l, set, s); return l.came(); }, W = ENGLISH.taught.says.switch.pulled; teach(l, both, 1); assert.equal(l.came(), null, 'no hand, nothing said');
+  l.pin = [SHOWS, 2.5]; assert.deepEqual(after(both, 0.02), { id: 'holds', n: 8 - l.right() }); assert.ok(l.came().n > 0);
+  assert.equal(after(both, 0.5).id, 'found'); l.pin = [SHOWS, LEAST]; assert.equal(after(both, 0.02).id, 'holds', 'pulled further, it is asked anew'); l.pin = null; l.anew();
+  teach(l, both, 1); l.pin = [SHOWS, LEAST]; const seen = new Set(); for (let i = 0; i < 24; i++) { const c = after(both, 0.1), ends = l.right(); seen.add(c.id); if (c.id === 'found') assert.ok(c.n === 8); if (['yet', 'slips'].includes(c.id)) assert.ok(c.n < 8 && ends >= c.n); } assert.ok(seen.has('yet') && seen.has('slips'), 'emptied, it does not find one that lasts'); const was = l.came(); l.pin = null; assert.deepEqual(after(both, 0.3), was, 'let go, and it stays said');
+  assert.equal(after({ turn: 20 }, 0.1), null, 'until it is taught otherwise');
+  /* emptied while nobody teaches, let go, and taught on: the net fills it again */
+  l.anew(); teach(l, both, 1); after({}, 0.01); l.pin = [SHOWS, LEAST]; assert.deepEqual(after({}, 0.01), { id: 'costs', n: 2 }); l.pin = null; assert.equal(after({}, 0.1).id, 'costs'); assert.equal(after(both, 0.05).id, 'goesOn'); const back = after(both, 1); assert.ok(back.id === 'back' && back.n === 8 && back.p > 80);
+  l.pin = [SHOWS, MOST]; assert.deepEqual(after({}, 0.01), { id: 'none', n: 0 }); l.pin = [SHOWS, LEAST]; assert.equal(after({ turn: 1.5 }, 0.1).id, 'slow', 'shown them slowly, it forgets by itself'); assert.ok(Object.values(W).every(s => s.split(' ').length < 15));
+});
+
+test('the piece that the Switch opens is the only one whose emptying always costs two answers or more, once the net knows all eight', () => {
+  const costs = PIECES.map(() => []); for (const turn of [10, 20]) { const l = createLesson(); for (let k = 0; k < 40; k++) { teach(l, { turn }, k ? 0.06 : 0.5); if (l.right() === 8) PIECES.forEach((_, i) => costs[i].push(l.right() - knows({ ...l.net, open: l.net.open.map((v, j) => (j === i ? LEAST : v)) }).right)); } }
+  assert.deepEqual(costs.flatMap((c, i) => (Math.min(...c) >= 2 ? [i] : [])), [SHOWS]);
 });
 
 test('several plates that show it do not teach it twice', () => {

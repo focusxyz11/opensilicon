@@ -62,10 +62,13 @@ export function lookAt(kind, w) {
   const on = !pile && w.being > top; if (!on && w.summing === undefined) return null;
   return { is: word(`lab.needs.look.${kind}`, { part: on ? word('lab.needs.look.on') : word(`lab.why.parts.${adds ? 'sums' : 'road'}`) }), layers: layersFor(kind, w.machine, w.answers), made: w.machine };
 }
+/* what they ask for, in one line */
+export const wantsOf = id => needOf(id).asks.map(([kind]) => word(`lab.needs.who.${id}.${kind}`)).join(word('lab.needs.and'));
 /* how a machine does for them: w, as waitAt tells it. { met, quick, asks: [{ want, now, ok }], but }; quick: nothing they still lack comes from more words a second, so what holds those up is no matter of theirs; but: what it gave up for that and nobody asked about, or '', the worst of it; look: where quick and not met, where that comes from; that all of them are served is asked for only where they are not */
 export function serves(id, w) {
   const { n, asks } = needOf(id), dead = w.none || w.limit === 'dies' || w.limit === 'lost', all = dead ? 0 : Math.min(w.answers, w.written ?? w.answers);
   const said = asks.map(([kind, most]) => { const k = KINDS[kind], v = dead ? null : k.of(w); if (!dead && w.unknown?.includes(kind)) return { want: word(`lab.needs.who.${id}.${kind}`), now: word('lab.needs.now.unknown'), ok: false }; return { want: word(`lab.needs.who.${id}.${kind}`), now: dead ? word(`lab.needs.now.${w.limit === 'dies' && !w.none ? 'dies' : 'none'}`) : `${w.guess || w.machine || kind === 'warm' ? (kind === 'changed' && !v ? '' : '≈ ') : ''}${k.show(v)}`, ok: !dead && v <= most }; });
+  if (dead) said.splice(0, said.length, { want: wantsOf(id), now: said[0].now, ok: false });   // said once, and not beside each of them
   if (all < n && !dead) said.unshift({ want: word('lab.needs.all', { n }), now: word('lab.needs.now.all', { v: all }), ok: false });
   const other = Math.round(w.off ?? 0), met = said.every(a => a.ok), asked = k => asks.some(([a]) => a === k), costs = met && !asked('cost') ? KINDS.cost.of(w) : 0;
   const quick = !dead && all >= n && asks.every(([kind], i) => !['answer', 'cost'].includes(kind) || said[i].ok), lacks = quick && asks.find((_, i) => !said[i].ok);

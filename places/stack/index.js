@@ -144,7 +144,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
     /* names on an open plate: { id, name or door, at } */
     names: i => plate(i).spots.concat(plate(i).beside ?? []).filter(s => (s.name || s.door) && s.at).map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]] })),
     /* and all its things (kit/things.js); now: for one that changes; names: where a name beside the plate's own things leads to one of them */
-    spots: i => plate(i).spots.map(s => ({ ...s, ...(s.names && { name: s.names }), at: [s.at[0], s.at[1] + yOf(i), s.at[2]], boxes: s.boxes?.map(b => up(b, i)), ...(s.now && { now: () => s.now().map(b => up(b, i)) }), balls: s.balls?.map(([x, y, z, r]) => [x, y + yOf(i), z, r]) })),
+    spots: i => plate(i).spots.map(s => ({ ...s, ...(s.names && { name: s.names }), at: s.at && [s.at[0], s.at[1] + yOf(i), s.at[2]], boxes: s.boxes?.map(b => up(b, i)), ...(s.now && { now: () => s.now().map(b => up(b, i)) }), balls: s.balls?.map(([x, y, z, r]) => [x, y + yOf(i), z, r]) })),
     lie: (i, list = plate(i).one()) => list.map(b => up(b, i))   // or one of many
   };
 }

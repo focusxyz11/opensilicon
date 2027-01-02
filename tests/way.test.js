@@ -108,3 +108,12 @@ test('a hand on the dial has the picture under it all the way, onto the plate an
     assert.equal(await steps(), was + 1); await page.evaluate(() => history.back()); await until(() => location.hash === '#chip-stack' && !window.__lab.close());
   });
 });
+
+test('nobody comes to the Mind while one looks at it, so nothing slides away under the hand; on the next visit somebody is there, and a click says who', { skip }, () => visit('#mind-stack', { width: 1280, height: 800 }, async (page, frames) => {
+  const until = f => page.waitForFunction(f, null, { timeout: 120000 }), stays = () => page.evaluate(async () => { const l = window.__lab, was = performance.now(); while (performance.now() - was < 9000) await new Promise(r => requestAnimationFrame(r)); return { at: l.project(0, 0, 0), there: [...document.querySelectorAll('.label')].some(e => e.dataset.thing === 'caller') }; });
+  await frames(20); const was = await page.evaluate(() => window.__lab.project(0, 0, 0)), is = await stays(); assert.equal(is.there, false); assert.ok([0, 1].every(k => Math.abs(is.at[k] - was[k]) < 1), `${was} ${is.at}`);
+  await page.evaluate(() => window.__lab.be('machine/stack')); await frames(20); await page.evaluate(() => window.__lab.be('mind/stack'));
+  await until(() => [...document.querySelectorAll('.label')].some(l => l.dataset.thing === 'caller' && l.style.opacity > 0.5)); await page.click('.label[data-thing="caller"]');
+  await until(() => /The boy/i.test(document.querySelector('.closer h2')?.textContent)); assert.match(await page.textContent('.closer .is'), /3 seconds/);
+  await page.evaluate(() => document.querySelector('.closer .do').click()); await until(() => /For the boy/.test(document.querySelector('.calls .for')?.textContent));
+}));
