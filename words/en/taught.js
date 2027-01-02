@@ -104,7 +104,7 @@ export default {
     },
     blocks: {
       name: 'Teach it',
-      lead: 'Hold the needle at one lamp, then at the other. Can it learn both?',
+      lead: 'Hold the needle at each lamp. Can it learn both?',
       turns: 'The needle is pulled for it, to the one lamp, then the other.',
       body: [
         'Two [[lamps|lamps]] send a voltage into [[the net|net]], the brighter the more. The current finds its way through all pieces, more of it where they stand wide open. Between the two dark crossings one reads the answer, and [[the needle|needle]] shows it.',
@@ -162,7 +162,7 @@ export default {
     machine: { empty: 'no packages', speck: 'the net' },
     package: { empty: 'no chip', speck: 'the net' },
     chip: { empty: 'no fields', speck: 'the net' },
-    blocks: { net: 'the net', lamps: 'two lamps', asked: 'the net’s eight answers' },
+    blocks: { net: 'the net', lamps: 'two lamps', asked: 'its eight answers' },
     gate: { empty: 'no gate', speck: 'a piece' },
     switch: { charge: 'its charge', way: 'the current', asked: 'the net’s eight answers', pull: 'the metal' }
   },
@@ -179,7 +179,7 @@ export default {
       net: { name: 'the net', line: 'The wider a piece, the further it stands open.' },
       lamps: { name: 'two lamps', line: 'The one you pull the needle to becomes the brighter.' },
       needle: { name: 'the needle', line: 'What the net says. Pull it, and you teach.' },
-      asked: { name: 'eight things to ask', line: 'What it says to each just now.' },
+      asked: { name: 'its eight answers', line: 'What it says to each just now.' },
       piece: { name: 'one piece', line: 'Nearly every lesson moves this one.' }
     },
     gate: { empty: { name: 'an empty place', line: 'Gates stand here in other machines.' }, speck: { name: 'one piece', line: 'A switch that is never only on or off.' } },
