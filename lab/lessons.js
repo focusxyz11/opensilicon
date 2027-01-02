@@ -28,7 +28,7 @@ export const createLesson = () => {
   const worse = () => (ends.length > 2 ? Math.min(...ends.slice(-2)) : null);   // the first turn had begun before
   const came = () => {
     if (!hand || hand.over) return hand?.over ?? null; if (l.turn && l.turn < KEEPS) return hand.held ? { id: 'slow' } : null;   // what goes wrong then, the hand alone has not done
-    const now = worse(), again = now >= hand.was;
+    const now = worse(), again = now === ALL.length;   // shown so quickly it can know all of them
     if (now === null) return { id: !hand.cost ? 'none' : !l.turn ? 'costs' : hand.held ? 'holds' : 'goesOn', n: hand.cost };
     return { id: !hand.held ? (again ? 'back' : 'notBack') : again ? (hand.cost ? 'found' : 'without') : hand.found ? 'slips' : 'yet', n: now, p: 10 * Math.round(10 * l.net.open[hand.which] / MOST) };
   };
