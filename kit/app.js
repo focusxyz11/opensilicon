@@ -194,8 +194,8 @@ function yoursAs() {
 const without_ = rule => { if (lawless !== rule) { lawless = rule; ask(); } };
 const putBack = (m, layer) => { for (const k of moved(m)) if (!layer || changes(MACHINES[m].id)[k] === layer) pull(k, PULL[k].start); move = null; };   // a machine, or one layer of it, as it was before a hand changed it
 
-/* all of it as it was is the work it is asked for too, unless somebody asks for just so much (lab/needs.js) */
-const asItWas = (m, layer) => { putBack(m, layer); if (MACHINES[m].job) lesson.anew(); if (!layer && !need.taken) pull('answers', PULL.answers.start); move = null; };
+/* all of it as it was is the work it is asked for too, or as much as somebody asks for (lab/needs.js) */
+const asItWas = (m, layer) => { putBack(m, layer); if (MACHINES[m].job) lesson.anew(); if (!layer) pull('answers', need.taken ? needOf(need.who).n : PULL.answers.start); move = null; };
 
 /* where the visitor wants to be, on every dial (lab/atlas.js, where); the dials get there in order (steer) */
 const aim = { up: 1, open: 0, deep: 0, zoom: TOP, level: 0, made: 0 };
@@ -246,7 +246,7 @@ const words = createWords(host, {
   onTrouble: () => go(onIt(trouble(aim.made))),
   onFewer: () => { pull('answers', PULL.answers.start); move = null; if (focus.keyed()) frame.slider.focus({ preventScroll: true }); },
   onLook: lookHere, onMend: mendHere, onPair: tryHere, onTry: to => { const { who } = caseOf(ill.id), { address, id } = splitThing(to); if (id) { takeUp_(find(address).place, id); return; } ill = null; keepCase(null); putBack(0); serve(true, who); go(to); },   // the machine that was just put right is in hand, and not the one a hand had changed before they came; and it is built for whoever came with it. A question somebody was once stuck on is only looked at: the machine stays, and its owner is still at the whole stack
-  onNeed: what => (ill && !ill.left && what === 'take' ? bring(ill.id, true) : ill && !ill.left && what === 'leave' ? (ill = seeks() ? { ...ill, taken: false, left: true } : null, keepCase(ill)) : ill?.taken && what === 'next' ? (serve(true, whoComes(visit.helped, batch, x => x.id === caseOf(ill.id).who)), ill = null, keepCase(null)) : what === 'next' && nextCase() ? (serve(false), bring(nextCase().id), aim.made && go(HOME)) : what === 'next' ? serve(true, whoComes(visit.helped, batch, serves_)) : serve(what === 'take')),
+  onNeed: attend,
   onPart: layer_ => go(onIt(LAYERS.findIndex(p => p.id === layer_))),
   onAct: a => act(a),
   onPutBack: k => { pull(k, PULL[k].start); move = null; },
@@ -331,10 +331,13 @@ function along_(to) {
 }
 /* to a thing: in this picture at once, in another by going there */
 function seek(to) { const { address, id } = splitThing(to); if (address !== here().address && !words.leads(address)) { go(to); return; } trail.step(); if (address !== here().address || !closeTo(id)) wanted = { address, id }; }
+/* what whoever needs a machine asks of a visitor: to take it up, to leave it, or to let the next one come (kit/need.js) */
+function attend(what) { return (ill && !ill.left && what === 'take' ? bring(ill.id, true) : ill && !ill.left && what === 'leave' ? (ill = seeks() ? { ...ill, taken: false, left: true } : null, keepCase(ill)) : ill?.taken && what === 'next' ? (serve(true, whoComes(visit.helped, batch, x => x.id === caseOf(ill.id).who)), ill = null, keepCase(null)) : what === 'next' && nextCase() ? (serve(false), bring(nextCase().id), aim.made && go(HOME)) : what === 'next' ? serve(true, whoComes(visit.helped, batch, serves_)) : serve(what === 'take')); }
 /* whether a name stands at this very piece, and not at another of its kind */
 const beside = (at, b) => [0, 1, 2].every(k => { const room = Math.max(b[1] - b[0], b[3] - b[2], b[5] - b[4]) * 0.6; return at[k] > b[k * 2] - room && at[k] < b[k * 2 + 1] + room; });
-/* what one can do about whoever stands beside the Mind, once one knows who they are: it is offered in their story */
-const helps = { do: () => { letGo(); (ill && !ill.left ? (ill.taken ? go(HOME) : bring(ill.id, true)) : serve(!need.taken)); }, says: () => word(ill && !ill.left ? (ill.taken ? 'lab.closer.backWhole' : `lab.cases.${ill.id}.take`) : need.taken ? 'lab.needs.leave' : `lab.needs.who.${need.who}.take`) };
+/* what one can do about whoever stands beside the Mind, once one knows who they are: it is offered in their story. Once they have theirs: somebody else, at the whole */
+const hasTheirs = () => need.taken && !ill?.taken && servedAt(aim.made).met;
+const helps = { do: () => { letGo(); (ill && !ill.left ? (ill.taken ? go(HOME) : bring(ill.id, true)) : hasTheirs() ? (attend('next'), go(HOME)) : serve(!need.taken)); }, says: () => word(ill && !ill.left ? (ill.taken ? 'lab.closer.backWhole' : `lab.cases.${ill.id}.take`) : need.taken ? `lab.needs.${hasTheirs() ? 'next' : 'leave'}` : `lab.needs.who.${need.who}.take`) };
 /* what lies in the picture, while it stands still (kit/things.js) */
 function spotsNow() {
   const up = V('up'), open = V('open'), deep = V('deep'), zoom = V('zoom'), level = V('level');

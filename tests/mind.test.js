@@ -173,6 +173,7 @@ test('one thin bar says what it would most likely have said with the numbers it 
   assert.ok(Math.abs(finer.at[1] - finer.at[0] - Math.max(...chancesOf(thinks(food).sums))) < 1e-9, 'as wide as it was likely'); assert.ok(bar().w > 0.9 && bar().text.includes('fish') && m.telling().text.includes('2 bits'));
   for (const [size, room, small] of [[STEP.size, STEP.room, false], [[390, 844], [36, 142, 372, 437], true]]) { run(m, 1, { ...at(2), size, room, small, unit: Math.min(size[1] / 1.12, size[0] / 1.624) }); assert.ok(bar().at[0] > layoutOf(small).table[0] && bar().at[2] > layoutOf(small).at(LAST)[1] + 3.7, 'it lies on the table, before the words'); }
   run(m, 2); assert.ok(!bar() && !m.now().finer); assert.equal(WORDS[widest(m.now().chances)], 'fish', 'and back');
+  for (const bits of [8, 6, 4, 2]) { run(m, 2, at(bits)); assert.equal(!!m.now().finer, WORDS[widest(m.now().chances)] !== 'fish', `${bits} bits: the same word is not said twice`); } run(m, 2);
   /* a hand that makes them coarser while a word is on its way loses nothing */
   for (const s of [0.3, 1.1, 1.8, 2.7, 3.2, 4]) { m.show(food, { at: s }); run(m, 7, at(2)); assert.equal(m.now().step, null); const c = chancesOf(thinks(m.now().row.map(W), [], keptIn(2)).sums); m.now().chances.forEach((v, w) => assert.ok(Math.abs(v - c[w]) < 1e-9, `${s} s`)); run(m, 1); }
 });

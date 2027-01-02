@@ -16,7 +16,7 @@ export function leaving(what) {
 export function arrived() {
   const near = document.documentElement.dataset.from === 'sister';
   let seen = null, stack = null;
-  if (near) { flying(true); addEventListener('pagereveal', e => { const land = () => flying(false); if (e.viewTransition) e.viewTransition.finished.then(land, land); else land(); }, { once: true }); if (!('onpagereveal' in window)) flying(false); }
+  if (near) { flying(true); addEventListener('pagereveal', e => { const land = () => flying(false); if (e.viewTransition) { e.viewTransition.ready.catch(() => {}); e.viewTransition.finished.then(land, land); } else land(); }, { once: true }); if (!('onpagereveal' in window)) flying(false); }
   try { const s = JSON.parse(sessionStorage.getItem(KEY)); sessionStorage.removeItem(KEY); if (near && Date.now() - s.at < LONG) { if (s.seen?.whole) stack = s.seen; else seen = s.seen; } } catch { /* nor here */ }
   return { near, seen, stack };
 }

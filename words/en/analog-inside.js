@@ -30,7 +30,7 @@ export default {
     keeps: 'How long each piece is, how much it trembles, and so where every bead falls.',
     guess: 'That no number takes away, so that the row only ever goes forward. That the marks reach to the largest sum there could be. And how much each piece trembles: carried over from another kind of memory, a month after it was written. Where red begins is our choice too.'
   },
-  labels: { piece: 'a number', reads: 'readings', meant: 'the right sum', one: '{off} off', price: 'what one costs', adder: 'an adder' },
+  labels: { piece: 'a number', reads: 'readings', meant: 'the right sum', one: '{off} off', price: 'a number costs', adder: 'with an adder' },
   parts: {
     piece: { name: 'a number of the mind: {k}', line: 'Click it, and it is missing from the sum.' },
     wire: { name: 'the wire', line: 'All {meetsLeft} currents run together in it.' },
