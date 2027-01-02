@@ -5,6 +5,7 @@
 
 import * as printer from '../engines/tools/print.js';
 import * as carver from '../engines/tools/carve.js';
+import * as filler from '../engines/tools/fill.js';
 
 const round = v => String(Math.round(v)), in100 = v => round(100 * v), long = v => v.toLocaleString('en-US');
 /* a hand that goes by steps that grow: as many for ten to twenty as for a hundred to two hundred */
@@ -26,5 +27,11 @@ export const TOOLS = {
     hand: (h, say) => { const { VOLTS, CUT, digAt } = carver; return { name: say('line.volts.name'), min: 0, max: BY, step: 1, value: () => toHand(h.volts, VOLTS), set: u => { h.volts = fromHand(u, VOLTS); }, says: once(() => h.volts, () => { const d = digAt(h.volts); return say('line.volts.says', { volts: long(h.volts), time: lasts(d.seconds, say), widest: round(d.widest), open: round(CUT.open) }); }), why: say('line.volts.why') }; },
     fill: h => { const { CUT, digAt, leanAt, speedAt } = carver, d = digAt(h.volts); return { lean: leanAt(h.volts).toFixed(1), fast: round(speedAt(h.volts)), open: round(CUT.open), deep: round(CUT.deep), film: round(d.film), filmAll: round(CUT.film), widest: round(d.widest) }; },
     clock: (c, part, say) => say('line.clockCarve', { slower: round(c.slower / 1e6), quicker: round(c.quicker) })
+  },
+  fill: {
+    on: ['fill', 'bath', 'hung', 'round', 'filled'],
+    hand: (h, say) => { const { CURRENT, MIDDLES, fillAt } = filler; return { name: say('line.current.name'), min: 0, max: BY, step: 1, value: () => toHand(h.current, CURRENT), set: u => { h.current = fromHand(u, CURRENT); }, says: once(() => h.current, () => { const d = fillAt(h.current); return say('line.current.says', { current: String(Number(h.current.toPrecision(2))), time: lasts(d.seconds, say), holes: say(`line.current.${['none', 'one', 'some', 'some', 'all'][d.holed]}`, { holed: round(d.holed), trenches: round(MIDDLES.length) }) }); }), why: say('line.current.why') }; },
+    fill: h => { const { CUT, EACH, WAFER, fillAt, rateAt, ampsAt, IN_NM3, atomsAt } = filler, d = fillAt(h.current); return { charges: round(EACH), amps: ampsAt(h.current).toFixed(1), rate: round(rateAt(h.current) * 60), turns: round(WAFER.turns), least: round(WAFER.least), most: round(WAFER.most), settles: round(atomsAt(h.current)), inNm: round(IN_NM3), empty: in100(d.empty), open: round(CUT.open), deep: round(CUT.deep) }; },
+    clock: (c, part, say) => say('line.clockFill', { quicker: round(c.quicker) })
   }
 };

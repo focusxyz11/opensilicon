@@ -48,14 +48,14 @@ export const DRAW = {
       pen.box('shell', x - 2.2, x + 2.2, 2.45, 4.1, -3.5, 0.9, 1 - open); pen.box('plasma', x - 1.5, x + 1.5, 4.1, 4.3, -2.8, 0.2, 1 - open);
     }
   },
-  /* the wafer goes face down into a bath, and copper grows out of every trench */
+  /* four baths, each with an arm that holds a wafer in it; open, all of it sinks, and what stands in one of them is drawn by places/fab/inside/fill.js */
   fill(pen, { open, t, busy }) {
-    front(pen, busy);
-    pen.box('grey', -5.9, 5.9, 0, 1.3, -5.2, -2.9); pen.box('dark', -5.4, -1, 1.3, mix(2.4, 1.4, open), -5, -3.6);
+    if (open > 0.97) return;
+    front(pen, busy, open); pen.box('grey', -5.9, 5.9, 0, mix(1.3, 0.1, open), -5.2, -2.9);
     for (let n = 0; n < 4; n++) {
-      const x = -4.35 + n * 2.9; pen.round('shell', x, -0.9, 1.38, 0, 2.2); pen.round('copper', x, -0.9, 1.18, 2.2, 2.28);
-      const u = (t / 6 + n * 0.25) % 1, down = smooth(0.12, 0.25, u) * (1 - smooth(0.7, 0.85, u)), y = mix(4.4, 2.35, down), done = u > 0.3;
-      pen.round('dark', x, -0.9, 0.32, y + 0.35, y + 2.2); pen.round('grey', x, -0.9, 1.12, y + 0.15, y + 0.35); pen.round(done ? 'copper' : 'wafer', x, -0.9, 1.05, y, y + 0.15);
+      const x = -4.35 + n * 2.9, u = (t / 6 + n * 0.25) % 1, y = mix(4.4, 2.35, smooth(0.12, 0.25, u) * (1 - smooth(0.7, 0.85, u))), k = 1 - open;
+      pen.round('shell', x, -0.9, 1.38, 0, mix(2.2, 0.1, open)); pen.round('copper', x, -0.9, 1.18 * k, 2.2, 2.28);
+      pen.round('dark', x, -0.9, 0.32 * k, y + 0.35, y + 2.2); pen.round('grey', x, -0.9, 1.12 * k, y + 0.15, y + 0.35); pen.round(u > 0.3 ? 'copper' : 'wafer', x, -0.9, 1.05 * k, y, y + 0.15);
     }
   },
   /* pressed on a turning pad until it is flat again: what stands too high is gone */

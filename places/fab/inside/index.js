@@ -4,12 +4,14 @@
 
 import { createPrint } from './print.js';
 import { createCarve } from './carve.js';
+import { createFill } from './fill.js';
 import { LIGHT } from '../../../engines/tools/print.js';
 import { VOLTS } from '../../../engines/tools/carve.js';
+import { CURRENT } from '../../../engines/tools/fill.js';
 
-const MADE = { print: createPrint, carve: createCarve }, smooth = t => t * t * (3 - 2 * t);
+const MADE = { print: createPrint, carve: createCarve, fill: createFill }, smooth = t => t * t * (3 - 2 * t);
 /* what a hand has set in each of them; it stays, whichever of its kind is opened */
-export const HANDS = { print: { light: LIGHT.usual }, carve: { volts: VOLTS.usual } };
+export const HANDS = { print: { light: LIGHT.usual }, carve: { volts: VOLTS.usual }, fill: { current: CURRENT.usual } };
 export const isCut = kind => kind in MADE;
 
 export function createInside(stage, home) {

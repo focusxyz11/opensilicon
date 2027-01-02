@@ -165,7 +165,6 @@ export function createLine(stage, kit) {
   /* the parts of a machine that stands open, in its own measure (places/fab/machines.js) */
   const PARTS = {
     cover: { shower: [-3, 3].map(x => [x - 2, x + 2, 5.95, 7.7, -3.3, 0.7]), film: [-3, 3].map(x => [x - 2.05, x + 2.05, 2.45, 3.2, -3.35, 0.75]) },
-    fill: { bath: [0, 1, 2, 3].map(n => [-4.35 + n * 2.9 - 1.4, -4.35 + n * 2.9 + 1.4, 0, 2.3, -2.3, 0.5]) },
     polish: { pad: [0, 1, 2].map(n => [-3.9 + n * 3.9 - 1.87, -3.9 + n * 3.9 + 1.87, 0, 1.95, -2.7, 1.1]), head: [0, 1, 2].map(n => [-3.9 + n * 3.9 - 1.8, -3.9 + n * 3.9 + 1.1, 1.96, 4.6, -1.8, 0.2]) }
   };
   const partsOf = (i, kind) => { const p = standAt(i); if (isCut(kind)) return inside.partsOf(kind, p.x, p.z); return Object.entries(PARTS[kind]).map(([id, list]) => ({ id, boxes: list.map(([a, b, y0, y1, c, d]) => (p.to > 0 ? [p.x + a, p.x + b, y0, y1, p.z + c, p.z + d] : [p.x - b, p.x - a, y0, y1, p.z - d, p.z - c])) })); };
