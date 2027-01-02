@@ -8,13 +8,13 @@ import { runEngine } from '../engines/contract.js';
 import { mulberry } from '../engines/copies.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
-import grip, { FROM, KINDS, SQUEEZE, asInput as shape, feltAt, outlineOf, tooSoft } from '../engines/grip.js';
+import grip, { FROM, HARD, KINDS, SHARE, SOFT, SQUEEZE, asInput as shape, feltAt, outlineOf, tooSoft } from '../engines/grip.js';
 import looking, { ASKED, CROWD, MIDDLE, NAMES, WIDEST, fits, vaseAt, yoursFor } from '../engines/looking.js';
 import scribe, { COPIES, FIRST, LESSONS, NEAR, armsOf, asInput, lineOf, strays } from '../engines/scribe.js';
 import words from '../words/en/questions.js';
 import { BEGIN, STEP, hidesAt } from '../questions/humans.js';
 import copy from '../questions/copy.js';
-import { feels, forgets } from '../questions/body.js';
+import body, { feels, forgets, keeps, missing } from '../questions/body.js';
 
 test('every way out of these pictures leads to a thing that is there', () => {
   for (const q of ['copy', 'humans', 'body']) {
@@ -127,13 +127,24 @@ test('two who wish: the one fits both from the start, and is ruled out when both
 
 const START = { soft: 0.03, squeeze: 0.08, knows: 0 }, hand = (kind, i, points = outlineOf(kind)) => runEngine(grip, { ...START, kind, ...shape(points), ...i });
 
-test('a hand that knows little: by softness and force, or by a third of the edge; and by nothing alone, as far as it goes', () => {
-  const ways = [{ blind: { soft: 0.1, squeeze: 0.35 }, third: { soft: 0.045, squeeze: 0.08 } }, { blind: { soft: 0.17, squeeze: 0.25 }, third: { soft: 0.06, squeeze: 0.16, way: -1 } }, { blind: { soft: 0.1, squeeze: 0.35 }, third: { soft: 0.045, squeeze: 0.2 } }];
+/* two lifts: what each of them had felt goes along to the next, as questions/body.js hands it on */
+const lifts = (kind, ...ways) => ways.reduce((was, i) => hand(kind, { ...i, hardly: was.hardly, softly: was.softly }), { hardly: -1, softly: -1 });
+/* of the edge, the least with which it rises so soft, however hard it is pressed and whichever way round it was felt */
+const leastAt = (kind, soft) => { for (let k = 0; k <= 50; k++) for (const way of [1, -1]) for (let q = 0; q <= 30; q++) if (hand(kind, { soft, squeeze: SQUEEZE[0] + 0.649 * q / 30, knows: way * k / 50 }).held) return k / 50; return 2; };
+
+test('lifted twice: hard fingers have to feel it and soft ones hardly, in more than one way and in any order; and by nothing alone, as far as it goes', () => {
+  const blind = [[{ soft: 0.08, squeeze: 0.25 }, { soft: 0.1, squeeze: 0.35 }], [{ soft: 0.17, squeeze: 0.25 }, { soft: 0.2, squeeze: 0.4 }], [{ soft: 0.1, squeeze: 0.265 }, { soft: 0.14, squeeze: 0.4 }]], felt = [[{ knows: 1 }, { knows: -0.86 }], [{ knows: 1 }, { knows: -0.84 }], [{ knows: 0.8 }, { knows: -0.7 }]];
+  assert.ok(START.soft < HARD && SHARE <= 1 / 4, 'they begin hard');
   KINDS.forEach((k, kind) => {
     assert.ok(!hand(kind, {}).held, k.id);
-    for (const [name, pull] of [['softer', t => ({ soft: 0.025 * 9.99 ** t })], ['harder', t => ({ squeeze: SQUEEZE[0] + (SQUEEZE[1] - SQUEEZE[0]) * 0.999 * t })], ['felt', t => ({ knows: t })]]) { assert.ok(!hand(kind, pull(1)).passes, `${k.id}, ${name}, as far as it goes`); let n = 0; for (let j = 0; j <= 60; j++) n += hand(kind, pull(j / 60)).passes; assert.ok(n <= 12, `${k.id}, only ${name}: ${n} of 61`); }
-    const { blind, third: { way = 1, ...third } } = ways[kind];
-    assert.ok(hand(kind, blind).passes, `${k.id}, blind`); assert.ok(!hand(kind, third).passes && hand(kind, { ...third, knows: way / 3 }).passes, `${k.id}, a third`);
+    for (const pull of [t => ({ soft: 0.025 * 9.99 ** t }), t => ({ squeeze: SQUEEZE[0] + (SQUEEZE[1] - SQUEEZE[0]) * 0.999 * t }), t => ({ knows: t }), t => ({ knows: -t })]) { let was = { hardly: -1, softly: -1 }; for (let j = 0; j <= 120; j++) { was = hand(kind, { ...pull((j <= 60 ? j : 120 - j) / 60), hardly: was.hardly, softly: was.softly }); assert.ok(!was.passes, `${k.id}, one thing alone, there and back`); } }
+    for (const a of felt[kind]) for (const b of blind[kind]) {
+      const one = lifts(kind, a), two = lifts(kind, b); assert.ok(one.held && one.stiff && !one.passes && two.held && !two.stiff && !two.passes, `${k.id}: once is not enough ${JSON.stringify([a, b])}`);
+      assert.ok(lifts(kind, a, b).passes && lifts(kind, b, a).passes, `${k.id}: in any order`); assert.deepEqual([one.hardly, lifts(kind, a, b).softly], [Math.abs(a.knows), 0]);
+      assert.ok(!lifts(kind, a, { ...b, squeeze: -0.1 }).passes, 'not while it lies there'); assert.ok(!lifts(kind, a, { ...b, knows: 1 }).passes && lifts(kind, a, { ...b, knows: 1 }, b).passes, 'soft ones that feel all of it have shown nothing, until they do with less');
+      const may = Math.abs(a.knows) * SHARE; assert.ok(lifts(kind, a, { ...b, knows: may }).passes && !lifts(kind, a, { ...b, knows: may + 0.01 }).passes, `${k.id}: a quarter, and no more`);
+    }
+    const hard = Math.min(...[SOFT[0], 0.03, HARD].map(s => leastAt(kind, s))); assert.ok(hard >= 0.2, `${k.id}: hard fingers have to feel ${hard}`); assert.equal(leastAt(kind, 0.14), 0, `${k.id}: and soft ones nothing`);
     for (const to of [-1, 1]) assert.ok(hand(kind, { knows: to / 10 }).values.carried > 1.15 * hand(kind, {}).values.carried, `${k.id}, a tenth felt helps, either way round`);
   });
   assert.ok(hand(1, { soft: 0.1, squeeze: 0.35 }).values.hard && !hand(0, { soft: 0.1, squeeze: 0.35 }).values.hard, 'what lifts a stone crushes a fruit');
@@ -147,9 +158,9 @@ test('from the start on a softer finger counts: fewer press too hard, more of th
   });
 });
 
-test('what is carried never jumps: a hand that moves by a pixel feels a little, and by feeling alone it is lifted in a few moves, by chance in many', () => {
+test('what is carried never jumps: a hand that moves by a pixel feels a little, and once hard fingers have lifted it, soft ones do by feeling their way in a few moves, by chance in many', () => {
   /* one pixel of the hand is some 1/150 of the thing, the squeeze that over 1.2, the bend over 0.83 (questions/body.js) */
-  const at = (kind, s) => hand(kind, { soft: Math.min(0.25, 0.025 * 10 ** s.bend), squeeze: Math.min(0.5, s.squeeze), knows: s.knows }), PX = { bend: 1 / 125, squeeze: 1 / 180, knows: 1 / 900 }, LIMIT = { bend: [0, 1], squeeze: [-0.15, 0.5], knows: [-1 / 3, 1 / 3] }, FIRST = { bend: Math.log10(1.2), squeeze: 0.08, knows: 0 }, dials = Object.keys(PX);
+  const at = (kind, s) => hand(kind, { soft: Math.min(0.25, 0.025 * 10 ** s.bend), squeeze: Math.min(0.5, s.squeeze), knows: s.knows, hardly: 0.84 }), PX = { bend: 1 / 125, squeeze: 1 / 180, knows: 1 / 900 }, LIMIT = { bend: [0, 1], squeeze: [-0.15, 0.5], knows: [-0.21, 0.21] }, FIRST = { bend: Math.log10(1.2), squeeze: 0.08, knows: 0 }, dials = Object.keys(PX);
   KINDS.forEach((k, kind) => {
     for (const d of dials) for (const other of [{}, { bend: 0.4 }, { squeeze: 0.25 }]) { let was = null; for (let x = LIMIT[d][0]; x <= LIMIT[d][1]; x += PX[d]) { const { carried } = at(kind, { ...FIRST, ...other, [d]: x }).values; if (was !== null) assert.ok(Math.abs(Math.min(1, carried) - Math.min(1, was)) < 0.05, `${k.id}, ${d} at ${x}: ${was} to ${carried}`); was = carried; } }
     /* takes one of the three, goes on while it helps, turns round if it does not, and leaves it where it was best */
@@ -189,29 +200,39 @@ test('a stone that is turned is the same stone, felt where it was felt', () => {
 test('it rises when its weight is carried and nothing is pressed too hard, and for no other reason; to feel more is never worse', () => {
   for (const kind of [0, 1, 2]) for (let a = 0; a <= 12; a++) for (let b = 0; b <= 12; b++) {
     const i = { soft: 0.025 * 9.99 ** (a / 12), squeeze: 0.04 + 0.459 * b / 12 }; let was = { carried: 0, hard: Infinity };
-    for (let k = 0; k <= 12; k++) { const { values, held, passes } = hand(kind, { ...i, knows: k / 12 }); assert.equal(held, values.carried >= 1 && !values.hard); assert.equal(passes, held && k / 12 <= 1 / 3); assert.ok(values.carried >= was.carried - 1e-9 && values.hard <= was.hard, `${kind} ${JSON.stringify(i)} ${k}`); was = values; }
+    for (let k = 0; k <= 12; k++) { const { values, held, passes } = hand(kind, { ...i, knows: k / 12, hardly: 1 }); assert.equal(held, values.carried >= 1 && !values.hard); assert.equal(passes, held && i.soft > HARD && k / 12 <= SHARE + 1e-9); assert.ok(values.carried >= was.carried - 1e-9 && values.hard <= was.hard, `${kind} ${JSON.stringify(i)} ${k}`); was = values; }
   }
 });
 
-test('there is ground to stand on: near a good grip each hand may move by a fifth of the thing\'s size and more', () => {
+test('there is ground to stand on, for the second lift: near a good grip each hand may move by a fifth of the thing\'s size and more', () => {
   /* the finger goes over 0.83, the hoop over 0.78 of what the thing measures from its middle, as questions/body.js draws them */
   for (const kind of [0, 1, 2]) {
-    const N = 60, won = Array.from({ length: N + 1 }, (_, a) => Array.from({ length: N + 1 }, (_, b) => hand(kind, { soft: Math.min(0.25, 0.025 * 10 ** (a / N)), squeeze: Math.min(0.5, -0.15 + 0.65 * b / N) }).passes)), wide = f => { let most = 0, run = 0; for (let k = 0; k <= N; k++) { run = f(k) ? run + 1 : 0; most = Math.max(most, run); } return most / N; };
+    const N = 60, won = Array.from({ length: N + 1 }, (_, a) => Array.from({ length: N + 1 }, (_, b) => hand(kind, { soft: Math.min(0.25, 0.025 * 10 ** (a / N)), squeeze: Math.min(0.5, -0.15 + 0.65 * b / N), hardly: 1 }).passes)), wide = f => { let most = 0, run = 0; for (let k = 0; k <= N; k++) { run = f(k) ? run + 1 : 0; most = Math.max(most, run); } return most / N; };
     let best = 0; for (let a = 0; a <= N; a++) for (let b = 0; b <= N; b++) if (won[a][b]) best = Math.max(best, Math.min(0.83 * wide(x => won[x][b]), 0.78 * wide(y => won[a][y])));
     assert.ok(best > 0.23, `${KINDS[kind].id}: ${best.toFixed(2)}`);
   }
 });
 
-test('what was felt stays felt when the hand goes back or over the start, and only what is over a third is let go again', () => {
-  const s = { at: 0, one: 0, other: 0 }, go = (...ds) => { ds.forEach(d => { for (let k = 0; k < 20; k++) feels(s, d / 20); }); return [s.at, s.one, s.other].map(x => Math.round(x * 1000) / 1000); };
+test('what was felt stays felt when the hand goes back or over the start, until all of it is forgotten; and with what it was lifted stays then too', () => {
+  const s = { at: 0, one: 0, other: 0, hardly: -1, softly: -1, band: null }, go = (...ds) => { ds.forEach(d => { for (let k = 0; k < 20; k++) feels(s, d / 20); }); return [s.at, s.one, s.other].map(x => Math.round(x * 1000) / 1000); };
   assert.deepEqual(go(0.13), [0.13, 0.13, 0]); assert.deepEqual(go(-0.13), [0, 0.13, 0]); assert.deepEqual(go(-0.1), [-0.1, 0.13, 0.1], 'over the start');
-  assert.deepEqual(go(-0.2), [-0.3, 0.13, 0.3], 'more than a third'); assert.deepEqual(go(0.2), [-0.1, 0.13, 0.203], 'back to a third, and no further'); go(0.1);
-  assert.deepEqual(go(0.9), [0.797, 0.797, 0.203], 'all of it, and no more');
-  go(-0.5); forgets(s); assert.deepEqual(go(0.1), [0.1, 0.1, 0], 'whoever felt too much, from wherever the hand is, can begin again');
+  assert.deepEqual(go(-0.2, 0.2), [-0.1, 0.13, 0.3], 'nothing is let go by going back'); go(0.1);
+  assert.deepEqual(go(0.9), [0.7, 0.7, 0.3], 'all of it, and no more');
+  keeps(s, { hardly: 1, softly: -1 }); assert.deepEqual(s.band.map(x => Math.round(x * 1000) / 1000), [0.7, 0.3], 'where hard fingers had felt it'); const { band } = s;
+  go(-0.5); forgets(s); assert.deepEqual(go(0.1), [0.1, 0.1, 0], 'whoever felt too much, from wherever the hand is, can begin again'); keeps(s, { hardly: 1, softly: 0.1 }); assert.deepEqual([s.hardly, s.softly], [1, 0.1]); assert.equal(s.band, band, 'the mark of the hard ones stays where it was');
   for (const kind of [0, 1, 2]) for (const [a, b] of [[0.1, 0.1], [0.05, 0.25], [0.2, 0.13]]) {
     const at = { soft: 0.05, squeeze: 0.15 }, one = hand(kind, { ...at, knows: a }), two = hand(kind, { ...at, knows: a, also: b });
     assert.ok(two.values.carried >= one.values.carried - 1e-9 && two.values.hard <= one.values.hard && Math.abs(two.felt - a - b) < 1e-12);
     assert.deepEqual(hand(kind, { ...at, knows: a, also: b }).values, hand(kind, { ...at, knows: -b, also: a }).values, 'whichever way round came first');
   }
-  assert.ok(hand(2, { soft: 0.045, squeeze: 0.2, knows: 1 / 6, also: 1 / 6 }).passes && !hand(2, { soft: 0.045, squeeze: 0.2, knows: 0.2, also: 0.2 }).passes);
+  const wet = { soft: 0.1, squeeze: 0.265, hardly: 0.8 }; assert.ok(hand(2, { ...wet, knows: 0.1, also: 0.1 }).passes && !hand(2, { ...wet, knows: 0.12, also: 0.1 }).passes, 'both ways round count');
+});
+
+test('Body: what is missing is said, also while it rises; never more than three numbers, and what hard fingers had felt is one of them once they have lifted it; and its dare names both', () => {
+  const at = (i, was = {}) => hand(0, { ...i, ...was }), read = o => body.read(o, (k, f) => [k, f]), up = { soft: 0.1, squeeze: 0.35 }, hardly = 0.8;
+  assert.equal(missing(at({})), 'labels.shape'); assert.equal(missing(at({ knows: 1 })), 'labels.soft', 'hard fingers have lifted it'); assert.equal(missing(at(up)), 'labels.now', 'soft ones came first'); assert.equal(missing(at({ ...up, knows: 0.5 }, { hardly })), 'labels.soft', 'it rises, and too much was felt'); assert.equal(missing(at({ soft: 0.25, squeeze: 0.1, knows: 0.5 }, { hardly })), 'labels.toofar');
+  for (const o of [at({}), at({ knows: 1 }), at(up, { hardly })]) { const { reads } = read(o); assert.equal(reads.length, 3); assert.equal(reads[2][1], o.hardly < 0 ? 'hard' : 'had'); for (const [, k] of reads) assert.ok(words.body.reads[k], k); }
+  assert.deepEqual(read(at({ ...up, knows: 0.04 }, { hardly })).said, ['labels.gave', { hard: '80%', soft: '4%' }]); assert.equal(read(at({})).said, '');
+  for (const w of ['twice', 'hard', 'soft', 'quarter']) assert.ok(words.body.dare.includes(w), w); assert.match(words.body.won, /\{score\}.*\?$/);
+  const text = readFileSync(new URL('../questions/body.js', import.meta.url), 'utf8'), said = new Set([...text.matchAll(/'labels\.(\w+)'/g)].map(m => m[1])); assert.deepEqual([...said].sort(), Object.keys(words.body.labels).sort(), 'every name has its words, and none is left over');
 });
