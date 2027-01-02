@@ -62,7 +62,7 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
     for (const { id, at, left, light } of list) { let b = parts_.get(id); if (!b) { b = el('button', `part${light ? ' light' : ''}`, say(`things.line.${id}.short`)); b.type = 'button'; b.addEventListener('click', () => look(id)); names.append(b); parts_.set(id, b); } const p = stage.project(...at); /* on a small page only what nobody could guess is named: the sentence below names the rest */
       const on = show > 0.05 && p && (!small || (!light && ['spot', 'trench', 'filled'].includes(id))); if (p && small) p[0] = Math.max(p[0], b.offsetWidth / 2 + 6);
       b.style.opacity = show; b.style.visibility = on ? '' : 'hidden'; if (p) b.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(${left ? 0 : -50}%, 0)`; }
-    if (!list.length) for (const b of parts_.values()) b.style.visibility = 'hidden';
+    for (const [id, b] of parts_) if (!list.some(q => q.id === id)) b.style.visibility = 'hidden';   // those of another machine too, from which one has just come
   };
   const go = i => { focus = { id: state.floor[i], i, part: null }; want = 1; };
   /* any other thing: by its key, and the point that was meant, if one was */
