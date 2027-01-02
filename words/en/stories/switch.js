@@ -9,7 +9,7 @@
    [[words|key]] ties words to another thing of this place, and leads there. Under 80 words in all. */
 export default {
   gate: {
-    is: 'Only a namesake of the gate one layer up: metal, wrapped all the way round each [[sheet]]. The [[skin|oxide]] lies between, so it never touches what it rules.',
+    is: 'Metal, wrapped right round each [[sheet]], with the [[skin|oxide]] between. It lets electrons through or not. Four switches, the Gate one layer up, do so with a 1.',
     size: 'It reaches {glen} along the current. Your fingernail grows that far in about {nailGate}.',
     now: 'On means {supply}. That takes the charge of about {toOpen} electrons.',
     without: 'Nobody could tell the electrons when to cross.',
@@ -89,7 +89,7 @@ export default {
     without: 'There would be nothing to grow a switch on, and the heat would have no way out.'
   },
   pull: {
-    is: 'Metal, wrapped round three [[sheets|atoms]] of silicon. No part of it moves. Only its voltage changes.',
+    is: 'Metal, wrapped round three [[sheets|atoms]] of silicon. It lets electrons through or not. Four switches, the Gate one layer up, do so with a 1.',
     size: 'It reaches {glen} along the current. Your fingernail grows that far in about {nailGate}.',
     now: 'On means {supply}. With that, a switch takes {slowness}.',
     without: 'Electrons at [[one end|from]] would never be told when to cross.',
