@@ -52,7 +52,7 @@ export function createFill(stage) {
   /* its face: the chips, and the copper on them */
   const SHEET = 512, sheet = document.createElement('canvas'); sheet.width = sheet.height = SHEET; const map = new THREE.CanvasTexture(sheet); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
   { const g = sheet.getContext('2d'), a = 26 / 300 * SHEET, b = 33 / 300 * SHEET; g.fillStyle = '#ffffff'; g.fillRect(0, 0, SHEET, SHEET); g.fillStyle = '#d9d9d9'; for (let i = -6; i <= 6; i++) g.fillRect(SHEET / 2 + (i + 0.5) * a - 1.5, 0, 3, SHEET); for (let j = -6; j <= 6; j++) g.fillRect(0, SHEET / 2 + j * b - 1.5, SHEET, 3); map.needsUpdate = true; }
-  const skin = new THREE.MeshStandardMaterial({ map, roughness: 0.5, emissiveMap: map, emissiveIntensity: 0.5 }), COAT = { bare: new THREE.Color('#dfe5ec'), full: new THREE.Color('#e79a5f'), pale: new THREE.Color('#ffffff') };
+  const skin = new THREE.MeshStandardMaterial({ map, roughness: 0.5, emissiveMap: map, emissiveIntensity: 0.5 }), COAT = { bare: new THREE.Color('#efcdb2'), full: new THREE.Color('#e79a5f'), pale: new THREE.Color('#ffffff') };
   { const f = add(new THREE.CircleGeometry(R * 0.97, 64), skin, 0, -0.006, 0, holder, false); f.rotation.x = Math.PI / 2; }
 
   /* many small round things of one kind */
@@ -67,7 +67,7 @@ export function createFill(stage) {
   box(M.shell, X(0) - 0.15, X(wide) + 0.15, -0.08, PIECE.y, BACK_ - 0.15, FRONT + 0.15);
   const spot = new THREE.Group(); group.add(spot);
   const paints = { copper: new THREE.Color(PAINT.copper), glass: new THREE.Color('#cfe0ea'), wire: new THREE.Color('#b98263'), hole: new THREE.Color('#23272f'), bath: new THREE.Color('#8dbccb') };
-  const sheet_ = createSheet(stage, 9000, { roughness: 0.55 }), { tri, quad } = sheet_; spot.add(sheet_.mesh);
+  const sheet_ = createSheet(stage, 9000, { roughness: 0.55 }), { quad } = sheet_; spot.add(sheet_.mesh);
   /* the bath over it and in its trenches, as long as it hangs in it */
   const LOWEST = Y(sky + deep), TALL = Y(-14) - LOWEST, bath = new THREE.Group(); spot.add(bath);
   { const front = add(new THREE.BoxGeometry(wide * U - 0.01, 1, PIECE.deep - 0.04), new THREE.MeshBasicMaterial({ color: '#4fa3c4', transparent: true, opacity: 0.26, fog: false }), X(wide / 2), 0.5, (FRONT + BACK_) / 2, bath, false); front.renderOrder = 4; const back = add(new THREE.BoxGeometry(wide * U - 0.02, 0.995, 0.03), new THREE.MeshBasicMaterial({ color: '#a3c9d4', fog: false }), X(wide / 2), 0.4975, BACK_ + 0.035, bath, false); front.receiveShadow = back.receiveShadow = false; bath.position.y = LOWEST; }
@@ -84,25 +84,8 @@ export function createFill(stage) {
     wet.fill(0); let top = 0; for (let i = 0; i < NX; i++) stack[top++] = i;
     while (top) { const k = stack[--top], raw = v[Math.min(NY - 2, Math.floor(k / NX)) * wide + Math.max(0, Math.min(wide - 1, k % NX - 1))]; if (wet[k] || (raw >= 0.94 && f[k] >= 0.5)) continue; wet[k] = 1; if (f[k] >= 0.5) f[k] = 0.46; const i = k % NX; if (i) stack[top++] = k - 1; if (i < NX - 1) stack[top++] = k + 1; if (k >= NX) stack[top++] = k - NX; if (k < NX * (NY - 1)) stack[top++] = k + NX; }
     sheet_.begin();
-    const P = (x, y) => [X(x), Y(y), FRONT], flat = (x0, x1, y0, y1, z, c) => quad([X(x0), Y(y0), z], [X(x1), Y(y0), z], [X(x1), Y(y1), z], [X(x0), Y(y1), z], Z1, Z1, c), slope = (i, j) => [f[j * NX + Math.max(0, i - 1)] - f[j * NX + Math.min(NX - 1, i + 1)], f[Math.min(NY - 1, j + 1) * NX + i] - f[Math.max(0, j - 1) * NX + i]];
-    const CORNERS = [[0, 0], [1, 0], [1, 1], [0, 1]];
-    for (let j = 0; j < NY - 1; j++) {
-      let from = -1;
-      for (let i = 0; i < NX; i++) {
-        const k = j * NX + i, all = i < NX - 1 && f[k] >= 0.5 && f[k + 1] >= 0.5 && f[k + NX] >= 0.5 && f[k + NX + 1] >= 0.5;
-        if (all) { if (from < 0) from = i; continue; }
-        if (from >= 0) { flat(px(from), px(i), py(j), py(j + 1), FRONT, paints.copper); from = -1; }
-        if (i === NX - 1 || (f[k] < 0.5 && f[k + 1] < 0.5 && f[k + NX] < 0.5 && f[k + NX + 1] < 0.5)) continue;
-        const pts = [], ways = [];   // ways: how its edge faces there, or null where it is a corner of the grid
-        for (let c = 0; c < 4; c++) {
-          const [a0, a1] = CORNERS[c], [b0, b1] = CORNERS[(c + 1) % 4], fa = f[k + a0 + a1 * NX], fb = f[k + b0 + b1 * NX];
-          if (fa >= 0.5) { pts.push(P(px(i + a0), py(j + a1))); ways.push(null); }
-          if (fa >= 0.5 !== fb >= 0.5) { const t = (0.5 - fa) / (fb - fa), ga = slope(i + a0, j + a1), gb = slope(i + b0, j + b1), gx = mix(ga[0], gb[0], t), gy = mix(ga[1], gb[1], t), l = Math.hypot(gx, gy) || 1; pts.push(P(mix(px(i + a0), px(i + b0), t), mix(py(j + a1), py(j + b1), t))); ways.push([gx / l, gy / l, 0, fa >= 0.5]); }
-        }
-        for (let q = 1; q < pts.length - 1; q++) tri(pts[0], pts[q], pts[q + 1], Z1, Z1, Z1, paints.copper);
-        for (let q = 0; q < pts.length; q++) { const e = (q + 1) % pts.length, w0 = ways[q], w1 = ways[e]; if (!w0 || !w1 || !w0[3] || w1[3]) continue; const s0 = pts[q], s1 = pts[e]; quad(s0, s1, [s1[0], s1[1], BACK_], [s0[0], s0[1], BACK_], w0, w1, paints.copper); }
-      }
-    }
+    const flat = (x0, x1, y0, y1, z, c) => quad([X(x0), Y(y0), z], [X(x1), Y(y0), z], [X(x1), Y(y1), z], [X(x0), Y(y1), z], Z1, Z1, c);
+    sheet_.patch(f, NX, NY, (i, j) => [X(px(i)), Y(py(j))], FRONT, paints.copper, (a, b, na, nb) => quad(a, b, [b[0], b[1], BACK_], [a[0], a[1], BACK_], na, nb, paints.copper));
     /* glass, and the wire below, lie over the edge of the copper; the holes are seen through it */
     const E = FRONT + 0.006, side = (x, y0, y1, c, way) => quad([X(x) + way * 0.004, Y(y0), E], [X(x) + way * 0.004, Y(y0), BACK_], [X(x) + way * 0.004, Y(y1), BACK_], [X(x) + way * 0.004, Y(y1), E], [way, 0, 0], [way, 0, 0], c);
     for (let n = 0; n <= wide / pitch; n++) { const x0 = Math.max(0, n * pitch - (pitch - CUT.open) / 2), x1 = Math.min(wide, n * pitch + (pitch - CUT.open) / 2); flat(x0, x1, sky, sky + deep, E, paints.glass); }
@@ -170,14 +153,14 @@ export function createFill(stage) {
       return { quicker: QUICKER, steady: true };
     },
     parts: () => ({
-      plate: [[MID - R - 0.35, MID + R + 0.35, LOW, PLATE + 0.05, Z - R - 0.35, Z + R + 0.3]], hung: [[MID - R - 0.2, MID + R + 0.2, FACE - 0.1, FACE + 0.75, Z - R - 0.2, Z + R + 0.2]], round: [[SIDE - 0.45, SIDE + 0.4, 0.6, OVERHEAD + 0.1, BACK - 0.35, BACK + 0.2], [MID + 0.4, SIDE, OVERHEAD - 0.2, OVERHEAD + 0.2, BACK - 0.2, BACK + 0.2]],
+      plate: [[MID - R - 0.35, MID + R + 0.35, LOW, PLATE + 0.05, Z - R - 0.35, Z + R + 0.3]], hung: [[MID - R - 0.2, MID + R + 0.2, FACE - 0.1 + shaft.position.y, FACE + 0.75 + shaft.position.y, Z - R - 0.2, Z + R + 0.2]], round: [[SIDE - 0.45, SIDE + 0.4, 0.6, OVERHEAD + 0.1, BACK - 0.35, BACK + 0.2], [MID + 0.4, SIDE, OVERHEAD - 0.2, OVERHEAD + 0.2, BACK - 0.2, BACK + 0.2]],
       bath: [[LEFT + 0.1, SIDE - 0.5, PLATE + 0.1, FACE - 0.15, FAR + 0.1, NEAR - 0.05]],
       filled: [[PIECE.x - wide * U / 2 - 0.1, PIECE.x + wide * U / 2 + 0.1, PIECE.y - 0.1, PIECE.y + (high - sky + 14) * U, PIECE.z - PIECE.deep - 0.1, PIECE.z + 0.1]]
     }),
     names: () => [...(shaft.position.y < 0.1 ? [['hung', 0.95, 5.45, Z]] : []), ['round', SIDE - 0.8, 7.15, Z], ['bath', 0.05, 2.9, NEAR], ['plate', MID, LOW - 0.1, NEAR], ['filled', PIECE.x, 0.02, PIECE.z + 0.9]],
     looks: {
       all: { x: 0.35, y: 3.75, z: 0.4, wide: 15.2, high: 9.6, tilt: 0.24, turn: 0.24 },
-      bath: { x: MID, y: 2.9, z: Z, wide: 7.4, high: 5, tilt: 0.1, turn: 0.18 }, plate: { x: MID, y: 1.3, z: Z, wide: 6.4, high: 4, tilt: 0.34, turn: 0.2 }, round: { x: 4, y: 4.3, z: Z, wide: 8.4, high: 8.2, tilt: 0.14, turn: 0.1 }, hung: { x: MID, y: 4.4, z: Z, wide: 6.2, high: 4, tilt: -0.3, turn: 0.2 },
+      bath: { x: MID, y: 2.9, z: Z, wide: 7.4, high: 5, tilt: 0.1, turn: 0.18 }, plate: { x: MID, y: 1.3, z: Z, wide: 6.4, high: 4, tilt: 0.34, turn: 0.2 }, round: { x: 4, y: 4.3, z: Z, wide: 8.4, high: 8.2, tilt: 0.14, turn: 0.1 }, hung: { x: MID, y: 5.1, z: Z, wide: 6.4, high: 4.9, tilt: -0.24, turn: 0.2 },
       filled: { x: PIECE.x + 0.45, y: 2.6, z: PIECE.z, wide: 6.9, high: 5.2, tilt: 0.12, turn: 0.12 }
     }
   };
